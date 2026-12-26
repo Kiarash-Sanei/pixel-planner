@@ -80,3 +80,11 @@ node ../webapp-kit/tools/stability-smoke.mjs mood-pixels
 
 1. 交由常駐窗口「**GH 發布員**」單線排隊執行：建立 `peterkuo/mood-pixels`、推送 `main`、啟用 Pages、線上驗收後投遞 `directory-queue`。
 2. 轉正式版（移除 `Beta` 標記）前：補齊其餘 16 語系的 App 專用標籤，並通過 5 角色黑盒假人驗貨（`webapp-kit/docs/PERSONA-QA.md`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T13:06:28.011Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/mood-pixels（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/mood-pixels/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs mood-pixels --sync --queue` 投遞至 `webApps` 待合批收錄。

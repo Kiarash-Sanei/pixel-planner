@@ -239,7 +239,7 @@
   let undoTimer = 0;
   let toastTimer = 0;
 
-  window.hasUnsavedDraft = () => dirtyNote;
+  window.hasUnsavedDraft = () => dirtyNote || pending > 0 || blocked;
 
   function loadInitialData() {
     let meta = {};
@@ -253,6 +253,7 @@
     sampleDismissed = Boolean(meta.sampleDismissed);
 
     const rawData = readStorage(DATA_KEY);
+    baseline = rawData;
     if (rawData !== null) {
       try {
         const parsed = JSON.parse(rawData);
@@ -268,11 +269,103 @@
     }
   }
 
-  function persistData() {
-    const ok = writeStorage(DATA_KEY, JSON.stringify({ app: APP_ID, schema: 1, entries }));
-    writeStorage(META_KEY, JSON.stringify({ sampleDismissed }));
-    if (!ok) showToast(tr('storageErrorToast'), 2600);
-    return ok;
+  // Keep a short-lived revision marker while other tabs receive the storage
+  // event. An out-of-date tab must never overwrite a more recent revision.
+  function serialized(key, action) {
+    if (!navigator.locks?.request) return Promise.resolve().then(action);
+    const marker = key + ':saved:';
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    return navigator.locks.request(key, async () => {
+      const { held } = await navigator.locks.query();
+      const latest = Math.max(0, ...held.filter(l => l.name.startsWith(marker))
+        .map(l => Number(l.name.slice(marker.length))));
+      if (latest) {
+        for (let i = 0; i < 10; i++) {
+          let current;
+          try { current = JSON.parse(readStorage(key)); }
+          catch { return null; }
+          if (current?.revision >= latest) break;
+          if (i === 9) return null;
+          await delay(10);
+        }
+      }
+      const result = action();
+      if (result) {
+        await new Promise(resolve => {
+          navigator.locks.request(marker + result.revision, {mode:'shared'}, () => {
+            resolve();
+            return delay(1000);
+          }).catch(resolve);
+        });
+      }
+      return result;
+    });
+  }
+
+
+
+
+  let baseline = null;
+  let initial = {};
+  let blocked = false;
+  let revisionCount = 0;
+  let pending = 0;
+
+  function persistData(day = null) {
+    const snapshot = {...entries};
+    const shown = sampleDismissed;
+    const expected = baseline;
+    const sequence = ++revisionCount;
+    pending++;
+    return serialized(DATA_KEY, () => {
+      const raw = readStorage(DATA_KEY);
+      if (blocked || (!day && expected !== raw)) return null;
+      let saved, previous;
+      try {
+        saved = JSON.parse(raw);
+        previous = JSON.parse(baseline);
+      } catch { return null; }
+      const before = previous ? cleanEntriesMap(previous.entries || previous) : initial;
+      let next = snapshot;
+      if (day) {
+        if (baseline && !raw) return null;
+        next = saved ? cleanEntriesMap(saved.entries || saved) : {...initial};
+        // A date is a single record. Independent dates can merge, while a
+        // stale change on the same date must not erase another tab's note.
+        if (JSON.stringify(before[day]) !== JSON.stringify(next[day])) return null;
+        if (snapshot[day]) next[day] = snapshot[day];
+        else delete next[day];
+      }
+      const revision = (Number.isSafeInteger(saved?.revision) ? saved.revision : 0) + 1;
+      const text = JSON.stringify({app:APP_ID, schema:1, entries:next, revision});
+      if (!writeStorage(DATA_KEY, text)) return null;
+      if (!day) writeStorage(META_KEY, JSON.stringify({sampleDismissed:shown}));
+      const rebased = raw !== baseline;
+      baseline = text;
+      return {entries:next,revision,rebased};
+    }).catch(() => null).then(result => {
+      pending--;
+      if (!result) {
+        blocked = dirtyNote = true;
+        undoSnapshot = null;
+        el('undoBar').hidden = true;
+        el('noteState').textContent = tr('writeConflict');
+        showToast(tr('writeConflict'),6000);
+        return false;
+      }
+      if (result.rebased) {
+        undoSnapshot = null;
+        el('undoBar').hidden = true;
+      }
+      if (sequence === revisionCount) {
+        entries = result.entries;
+        if (result.rebased && !dirtyNote) {
+          syncDraftFromSelectedDate();
+          renderAll();
+        }
+      }
+      return true;
+    });
   }
 
   function hasSampleEntries() {
@@ -280,6 +373,7 @@
   }
 
   function showToast(message, durationMs = 1800) {
+    if (blocked) message = tr('writeConflict');
     const toast = el('toast');
     if (!toast) return;
     clearTimeout(toastTimer);
@@ -300,6 +394,7 @@
   function offerUndo(message, prevEntries, prevDismissed) {
     clearTimeout(undoTimer);
     undoSnapshot = {
+      sequence:revisionCount + 1,
       entries: JSON.parse(JSON.stringify(prevEntries)),
       sampleDismissed: prevDismissed
     };
@@ -313,6 +408,7 @@
 
   function applyUndo() {
     if (!undoSnapshot) return;
+    if (pending || undoSnapshot.sequence !== revisionCount) return showToast(tr('writeConflict'));
     clearTimeout(undoTimer);
     entries = undoSnapshot.entries;
     sampleDismissed = undoSnapshot.sampleDismissed;
@@ -383,7 +479,7 @@
       demo: false
     };
     dirtyNote = false;
-    persistData();
+    persistData(selectedDate);
     renderAll();
     if (showSavedFeedback) showToast(tr('savedToast'));
     return true;
@@ -397,12 +493,13 @@
     delete copy[selectedDate];
     offerUndo(tr('removedToast'), prev, prevDismissed);
     entries = copy;
-    persistData();
+    persistData(selectedDate);
     syncDraftFromSelectedDate();
     renderAll();
   }
 
   function selectDate(key, syncMonth = true) {
+    if (blocked) return showToast(tr('writeConflict'),6000);
     const pk = parseKey(key);
     if (!pk) return;
     const tKey = todayKey();
@@ -536,7 +633,8 @@
 
     const hasEntry = Boolean(entries[selectedDate]);
     el('removeEntryBtn').hidden = !hasEntry;
-    if (dirtyNote) el('noteState').textContent = tr('unsavedNote');
+    if (blocked) el('noteState').textContent = tr('writeConflict');
+    else if (dirtyNote) el('noteState').textContent = tr('unsavedNote');
     else if (hasEntry) el('noteState').textContent = tr('savedState');
     else el('noteState').textContent = '';
   }
@@ -1206,6 +1304,7 @@
   document.querySelector('dialog').addEventListener('close', resetClearArm);
 
   loadInitialData();
+  initial = {...entries};
   syncDraftFromSelectedDate();
   renderAll();
 })();

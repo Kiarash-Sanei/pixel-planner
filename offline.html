@@ -1361,7 +1361,7 @@ SOFTWARE.</pre></details>
 
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -3527,6 +3527,27 @@ function detectLanguage(preferences, language) {
   return matchLanguage(primary) || 'en';
 }
 
+for (const [code, text] of Object.entries({
+  "en": "Not saved. Copy your input, reload and check the latest log.",
+  "zh-TW": "未儲存。請先複製輸入，再重整核對最新紀錄。",
+  "zh-CN": "未保存。请复制输入后刷新，核对最新记录。",
+  "ja": "未保存です。入力をコピーし、再読み込みして最新の記録を確認してください。",
+  "ko": "저장되지 않았습니다. 입력을 복사하고 새로고침하여 기록을 확인하세요.",
+  "es": "No se guardó. Copia los datos y recarga para revisar el registro.",
+  "pt": "Não foi salvo. Copie os dados e recarregue para conferir o registro.",
+  "fr": "Non enregistré. Copiez la saisie et rechargez pour vérifier le journal.",
+  "de": "Nicht gespeichert. Eingabe kopieren, neu laden und Einträge prüfen.",
+  "it": "Non salvato. Copia i dati e ricarica per controllare il registro.",
+  "ru": "Не сохранено. Скопируйте данные и обновите страницу для проверки.",
+  "tr": "Kaydedilmedi. Girdiyi kopyalayıp yenileyin ve kaydı denetleyin.",
+  "ar": "لم يتم الحفظ. انسخ المدخلات وأعد التحميل للتحقق من السجل.",
+  "hi": "सहेजा नहीं गया। इनपुट कॉपी करें और रिकॉर्ड जाँचने के लिए पेज फिर लोड करें।",
+  "bn": "সংরক্ষিত হয়নি। লেখা কপি করে পৃষ্ঠা রিলোড করুন ও রেকর্ড দেখুন।",
+  "id": "Tidak tersimpan. Salin masukan dan muat ulang untuk memeriksa catatan.",
+  "vi": "Chưa lưu. Sao chép dữ liệu rồi tải lại để kiểm tra nhật ký.",
+  "th": "ยังไม่ได้บันทึก คัดลอกข้อมูลแล้วโหลดใหม่เพื่อตรวจสอบบันทึก"
+})) messages[code].writeConflict = text;
+
 if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
 </script>
 <script>
@@ -3771,7 +3792,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let undoTimer = 0;
   let toastTimer = 0;
 
-  window.hasUnsavedDraft = () => dirtyNote;
+  window.hasUnsavedDraft = () => dirtyNote || pending > 0 || blocked;
 
   function loadInitialData() {
     let meta = {};
@@ -3785,6 +3806,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     sampleDismissed = Boolean(meta.sampleDismissed);
 
     const rawData = readStorage(DATA_KEY);
+    baseline = rawData;
     if (rawData !== null) {
       try {
         const parsed = JSON.parse(rawData);
@@ -3800,11 +3822,103 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   }
 
-  function persistData() {
-    const ok = writeStorage(DATA_KEY, JSON.stringify({ app: APP_ID, schema: 1, entries }));
-    writeStorage(META_KEY, JSON.stringify({ sampleDismissed }));
-    if (!ok) showToast(tr('storageErrorToast'), 2600);
-    return ok;
+  // Keep a short-lived revision marker while other tabs receive the storage
+  // event. An out-of-date tab must never overwrite a more recent revision.
+  function serialized(key, action) {
+    if (!navigator.locks?.request) return Promise.resolve().then(action);
+    const marker = key + ':saved:';
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    return navigator.locks.request(key, async () => {
+      const { held } = await navigator.locks.query();
+      const latest = Math.max(0, ...held.filter(l => l.name.startsWith(marker))
+        .map(l => Number(l.name.slice(marker.length))));
+      if (latest) {
+        for (let i = 0; i < 10; i++) {
+          let current;
+          try { current = JSON.parse(readStorage(key)); }
+          catch { return null; }
+          if (current?.revision >= latest) break;
+          if (i === 9) return null;
+          await delay(10);
+        }
+      }
+      const result = action();
+      if (result) {
+        await new Promise(resolve => {
+          navigator.locks.request(marker + result.revision, {mode:'shared'}, () => {
+            resolve();
+            return delay(1000);
+          }).catch(resolve);
+        });
+      }
+      return result;
+    });
+  }
+
+
+
+
+  let baseline = null;
+  let initial = {};
+  let blocked = false;
+  let revisionCount = 0;
+  let pending = 0;
+
+  function persistData(day = null) {
+    const snapshot = {...entries};
+    const shown = sampleDismissed;
+    const expected = baseline;
+    const sequence = ++revisionCount;
+    pending++;
+    return serialized(DATA_KEY, () => {
+      const raw = readStorage(DATA_KEY);
+      if (blocked || (!day && expected !== raw)) return null;
+      let saved, previous;
+      try {
+        saved = JSON.parse(raw);
+        previous = JSON.parse(baseline);
+      } catch { return null; }
+      const before = previous ? cleanEntriesMap(previous.entries || previous) : initial;
+      let next = snapshot;
+      if (day) {
+        if (baseline && !raw) return null;
+        next = saved ? cleanEntriesMap(saved.entries || saved) : {...initial};
+        // A date is a single record. Independent dates can merge, while a
+        // stale change on the same date must not erase another tab's note.
+        if (JSON.stringify(before[day]) !== JSON.stringify(next[day])) return null;
+        if (snapshot[day]) next[day] = snapshot[day];
+        else delete next[day];
+      }
+      const revision = (Number.isSafeInteger(saved?.revision) ? saved.revision : 0) + 1;
+      const text = JSON.stringify({app:APP_ID, schema:1, entries:next, revision});
+      if (!writeStorage(DATA_KEY, text)) return null;
+      if (!day) writeStorage(META_KEY, JSON.stringify({sampleDismissed:shown}));
+      const rebased = raw !== baseline;
+      baseline = text;
+      return {entries:next,revision,rebased};
+    }).catch(() => null).then(result => {
+      pending--;
+      if (!result) {
+        blocked = dirtyNote = true;
+        undoSnapshot = null;
+        el('undoBar').hidden = true;
+        el('noteState').textContent = tr('writeConflict');
+        showToast(tr('writeConflict'),6000);
+        return false;
+      }
+      if (result.rebased) {
+        undoSnapshot = null;
+        el('undoBar').hidden = true;
+      }
+      if (sequence === revisionCount) {
+        entries = result.entries;
+        if (result.rebased && !dirtyNote) {
+          syncDraftFromSelectedDate();
+          renderAll();
+        }
+      }
+      return true;
+    });
   }
 
   function hasSampleEntries() {
@@ -3812,6 +3926,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function showToast(message, durationMs = 1800) {
+    if (blocked) message = tr('writeConflict');
     const toast = el('toast');
     if (!toast) return;
     clearTimeout(toastTimer);
@@ -3832,6 +3947,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   function offerUndo(message, prevEntries, prevDismissed) {
     clearTimeout(undoTimer);
     undoSnapshot = {
+      sequence:revisionCount + 1,
       entries: JSON.parse(JSON.stringify(prevEntries)),
       sampleDismissed: prevDismissed
     };
@@ -3845,6 +3961,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function applyUndo() {
     if (!undoSnapshot) return;
+    if (pending || undoSnapshot.sequence !== revisionCount) return showToast(tr('writeConflict'));
     clearTimeout(undoTimer);
     entries = undoSnapshot.entries;
     sampleDismissed = undoSnapshot.sampleDismissed;
@@ -3915,7 +4032,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       demo: false
     };
     dirtyNote = false;
-    persistData();
+    persistData(selectedDate);
     renderAll();
     if (showSavedFeedback) showToast(tr('savedToast'));
     return true;
@@ -3929,12 +4046,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     delete copy[selectedDate];
     offerUndo(tr('removedToast'), prev, prevDismissed);
     entries = copy;
-    persistData();
+    persistData(selectedDate);
     syncDraftFromSelectedDate();
     renderAll();
   }
 
   function selectDate(key, syncMonth = true) {
+    if (blocked) return showToast(tr('writeConflict'),6000);
     const pk = parseKey(key);
     if (!pk) return;
     const tKey = todayKey();
@@ -4068,7 +4186,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     const hasEntry = Boolean(entries[selectedDate]);
     el('removeEntryBtn').hidden = !hasEntry;
-    if (dirtyNote) el('noteState').textContent = tr('unsavedNote');
+    if (blocked) el('noteState').textContent = tr('writeConflict');
+    else if (dirtyNote) el('noteState').textContent = tr('unsavedNote');
     else if (hasEntry) el('noteState').textContent = tr('savedState');
     else el('noteState').textContent = '';
   }
@@ -4738,6 +4857,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   document.querySelector('dialog').addEventListener('close', resetClearArm);
 
   loadInitialData();
+  initial = {...entries};
   syncDraftFromSelectedDate();
   renderAll();
 })();

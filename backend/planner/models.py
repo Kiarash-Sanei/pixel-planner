@@ -1,0 +1,97 @@
+import datetime
+
+from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
+from django.db import models
+from django.db.models import F, Q
+
+
+class Day(models.Model):
+    """One mood entry per user and date."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="days")
+    date = models.DateField()
+    mood = models.PositiveSmallIntegerField()
+    tags = ArrayField(models.CharField(max_length=20), size=5, default=list, blank=True)
+    note = models.CharField(max_length=140, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "date"], name="day_unique_per_user"),
+            models.CheckConstraint(condition=Q(mood__gte=1, mood__lte=5), name="day_mood_range"),
+        ]
+
+
+class Event(models.Model):
+    """A calendar event. A repeating event is one row, expanded when read."""
+
+    class Repeat(models.TextChoices):
+        NONE = ""
+        DAILY = "daily"
+        WEEKLY = "weekly"
+        MONTHLY = "monthly"
+        YEARLY = "yearly"
+
+    class Color(models.TextChoices):
+        GREEN = "green"
+        BLUE = "blue"
+        NAVY = "navy"
+        AMBER = "amber"
+        RED = "red"
+        STONE = "stone"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="events")
+    title = models.CharField(max_length=200, blank=True)
+    description = models.TextField(max_length=4000, blank=True)
+    location = models.CharField(max_length=200, blank=True)
+    color = models.CharField(max_length=10, choices=Color, default=Color.GREEN)
+    all_day = models.BooleanField(default=False)
+    starts_at = models.DateTimeField()
+    # Exclusive. An all-day event ends at 00:00 on the day after its last day.
+    ends_at = models.DateTimeField()
+    repeat = models.CharField(max_length=10, choices=Repeat, default=Repeat.NONE, blank=True)
+    # Last date an occurrence may start on; empty means forever.
+    repeat_until = models.DateField(null=True, blank=True)
+    # Occurrences deleted or edited on their own.
+    skipped_dates = ArrayField(models.DateField(), default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "starts_at"], name="event_user_start")]
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")), name="event_ends_after_start"),
+        ]
+
+    def occurs_on(self, date: datetime.date) -> bool:
+        """Whether an occurrence starts on this date."""
+        first = self.starts_at.date()
+        if date == first:
+            return date not in self.skipped_dates
+        if not self.repeat or date < first or date in self.skipped_dates:
+            return False
+        if self.repeat_until and date > self.repeat_until:
+            return False
+        if self.repeat == self.Repeat.DAILY:
+            return True
+        if self.repeat == self.Repeat.WEEKLY:
+            return (date - first).days % 7 == 0
+        # Like Google Calendar, months without the day (31st, Feb 29) are skipped.
+        if self.repeat == self.Repeat.MONTHLY:
+            return date.day == first.day
+        return (date.month, date.day) == (first.month, first.day)
+
+    def occurrences(self, start: datetime.datetime, end: datetime.datetime):
+        """Start times of occurrences that overlap [start, end)."""
+        length = self.ends_at - self.starts_at
+        if not self.repeat:
+            if self.starts_at < end and self.ends_at > start and self.occurs_on(self.starts_at.date()):
+                yield self.starts_at
+            return
+        date = max((start - length).date(), self.starts_at.date())
+        while date <= end.date():
+            begins = datetime.datetime.combine(date, self.starts_at.time())
+            if begins < end and begins + length > start and self.occurs_on(date):
+                yield begins
+            date += datetime.timedelta(days=1)

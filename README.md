@@ -13,7 +13,7 @@ Live at https://mood-pixels-nine.vercel.app (login required).
 - **Mood log** on the day page: five moods, up to 5 tags and a 140-character note
 - **Jalali dates** next to the Gregorian ones
 - **Year and month views** with mood filters, streak, average, top tag, hours done and hearts on dates
-- **Google Calendar**: subscribe to all events through a secret link that can be turned off
+- **Google Calendar**: subscribe to all events, or a range of dates, through a secret link that can be turned off
 - **Mood backups** as JSON, and the year as a PNG with hours done, without notes, tags or titles
 - **Profile** with a picture, name, nickname and password change
 - **Login** for one user. There is no sign-up
@@ -71,7 +71,7 @@ Forgot the password? Set `APP_PASSWORD` and run `python manage.py ensure_user --
 | Table | One row per | Main fields |
 |---|---|---|
 | `auth_user` | user | username, password hash |
-| `planner_profile` | user | name, nickname, avatar, calendar_token, calendar_zone |
+| `planner_profile` | user | name, nickname, avatar, calendar_token, calendar_zone, calendar_from, calendar_to |
 | `planner_day` | user and date | mood 1–5, tags, note |
 | `planner_diaryentry` | user and date | text (HTML) |
 | `planner_dateplan` | user and date | person, description |
@@ -89,7 +89,7 @@ All paths need a login except the first three and the calendar feed. Send the `c
 | `GET`, `PUT`, `DELETE /api/profile/avatar/` | The picture, sent as a base64 JPEG |
 | `PUT /api/profile/password/` | Change the password |
 | `GET`, `POST`, `DELETE /api/calendar/` | Read, turn on or turn off the calendar link |
-| `GET /api/calendar/<token>/` | All events as iCalendar |
+| `GET /api/calendar/<token>/` | The chosen events as iCalendar |
 | `GET`, `POST`, `PUT /api/days/` | Read, merge or replace all moods |
 | `PUT`, `DELETE /api/days/<date>/` | Change one day's mood |
 | `GET`, `PUT /api/diary/<date>/` | Read or write a day's diary |

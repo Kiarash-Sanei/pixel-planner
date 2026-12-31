@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { errorText } from '@/shared/lib/api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useRequest } from '@/shared/hooks/useRequest';
 import { todayKey } from '@/shared/lib/dates';
 import { formatJalali } from '@/shared/lib/jalali';
+import ConfirmButton from '@/shared/ui/ConfirmButton';
+import Dialog from '@/shared/ui/Dialog';
 import Dropdown from '@/shared/ui/Dropdown';
+import FormError from '@/shared/ui/FormError';
 import { useNotices } from '@/shared/ui/Notices';
 import { CHOICES, fetchCalendarLink, googleAddUrl, presetRange, removeCalendarLink, saveCalendarLink,
   type Choice } from './google-link';
@@ -22,27 +25,12 @@ export default function GoogleCalendar() {
 
 function LinkDialog({ onClose }: { onClose: () => void }) {
   const { notify } = useNotices();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [path, setPath] = useState<string | null>(null);
   const [choice, setChoice] = useState<Choice>('all');
   const [dates, setDates] = useState(() => presetRange('month', todayKey()));
-  const [busy, setBusy] = useState(true);
-  const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState('');
-
-  const run = async (work: () => Promise<void>) => {
-    setBusy(true);
-    setError('');
-    try {
-      await work();
-    } catch (reason) {
-      setError(errorText(reason));
-    }
-    setBusy(false);
-  };
+  const { busy, error, run } = useRequest(true);
 
   useEffect(() => {
-    dialog.current?.showModal();
     run(async () => {
       const { path, from, to } = await fetchCalendarLink();
       setPath(path);
@@ -54,7 +42,7 @@ function LinkDialog({ onClose }: { onClose: () => void }) {
       });
       setChoice(same ?? 'custom');
     });
-  }, []);
+  }, [run]);
 
   const choose = (next: Choice) => {
     setChoice(next);
@@ -90,22 +78,14 @@ function LinkDialog({ onClose }: { onClose: () => void }) {
     notify('Link copied');
   });
 
-  const remove = () => {
-    if (!confirming) return setConfirming(true);
-    run(async () => {
-      await removeCalendarLink();
-      setPath(null);
-      setConfirming(false);
-      notify('Calendar link turned off');
-    });
-  };
+  const remove = () => run(async () => {
+    await removeCalendarLink();
+    setPath(null);
+    notify('Calendar link turned off');
+  });
 
   return (
-    <dialog ref={dialog} onClose={onClose} aria-labelledby="google-title">
-      <div className="dialog-head">
-        <h2 id="google-title">Google Calendar</h2>
-        <button type="button" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
-      </div>
+    <Dialog title="Google Calendar" onClose={onClose}>
       <form className="form" onSubmit={add}>
         <Dropdown label="Which events?" value={choice} options={CHOICES} onChange={choose} />
         {choice === 'custom' && (
@@ -124,18 +104,14 @@ function LinkDialog({ onClose }: { onClose: () => void }) {
           <p className="dialog-hint">Google checks for changes by itself, which can take up to a day. Moods, diary and date details are not included.</p>
           <p className="dialog-hint">This uses a secret link. Anyone who has it can read your events, so don&apos;t share it. You can turn it off here.</p>
         </div>
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError>{error}</FormError>
         <div className="dialog-btn-row">
           <button type="submit" className="btn-primary" disabled={busy}>Add to Google Calendar</button>
           {path && <button type="button" className="btn-soft" disabled={busy || (range !== null && !(range.from && range.to))} onClick={save}>Save dates only</button>}
           {path && <button type="button" className="btn-soft" disabled={busy} onClick={copy}>Copy link</button>}
-          {path && (
-            <button type="button" className="btn-danger-ghost" disabled={busy} onClick={remove}>
-              {confirming ? 'Tap again to turn off' : 'Turn off link'}
-            </button>
-          )}
+          {path && <ConfirmButton label="Turn off link" confirmLabel="Tap again to turn off" disabled={busy} onConfirm={remove} />}
         </div>
       </form>
-    </dialog>
+    </Dialog>
   );
 }

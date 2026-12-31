@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { errorText } from '@/shared/lib/api';
+import { useRequest } from '@/shared/hooks/useRequest';
+import ConfirmButton from '@/shared/ui/ConfirmButton';
+import FormError from '@/shared/ui/FormError';
 import { Heart } from '@/shared/ui/icons';
 import { deleteDatePlan, saveDatePlan, type DatePlan } from './date-plans';
 import type { PlanEvent } from './events';
@@ -18,20 +20,7 @@ type Props = {
 /** Marks the day as a date: who with, what about, and which events belong to it. */
 export default function DateCard({ date, plan, events, onChange, onAddEvent, onOpenEvent }: Props) {
   const [form, setForm] = useState<DatePlan | null>(null);
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  const run = async (work: () => Promise<void>) => {
-    setBusy(true);
-    setError('');
-    try {
-      await work();
-    } catch (reason) {
-      setError(errorText(reason));
-    }
-    setBusy(false);
-  };
+  const { busy, error, setError, run } = useRequest();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -41,14 +30,10 @@ export default function DateCard({ date, plan, events, onChange, onAddEvent, onO
     });
   };
 
-  const remove = () => {
-    if (!confirming) return setConfirming(true);
-    run(async () => {
-      await deleteDatePlan(date);
-      setConfirming(false);
-      onChange(null);
-    });
-  };
+  const remove = () => run(async () => {
+    await deleteDatePlan(date);
+    onChange(null);
+  });
 
   if (form) {
     return (
@@ -61,7 +46,7 @@ export default function DateCard({ date, plan, events, onChange, onAddEvent, onO
           <textarea dir="auto" rows={3} maxLength={4000} value={form.description}
             onChange={e => setForm({ ...form, description: e.target.value })} />
         </label>
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError>{error}</FormError>
         <div className="dialog-btn-row">
           <button type="submit" className="btn-soft" disabled={busy}>Save date</button>
           <button type="button" className="btn-soft" onClick={() => { setForm(null); setError(''); }}>Cancel</button>
@@ -93,11 +78,11 @@ export default function DateCard({ date, plan, events, onChange, onAddEvent, onO
           ))}
         </ul>
       )}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError>{error}</FormError>
       <div className="dialog-btn-row">
         <button type="button" className="btn-soft-sm" onClick={onAddEvent}>+ Add to the date</button>
-        <button type="button" className="btn-soft-sm" onClick={() => { setConfirming(false); setForm(plan); }}>Edit date</button>
-        <button type="button" className="btn-soft-sm" disabled={busy} onClick={remove}>{confirming ? 'Tap again to remove' : 'Remove date'}</button>
+        <button type="button" className="btn-soft-sm" onClick={() => setForm(plan)}>Edit date</button>
+        <ConfirmButton className="btn-soft-sm" label="Remove date" confirmLabel="Tap again to remove" disabled={busy} onConfirm={remove} />
       </div>
     </div>
   );

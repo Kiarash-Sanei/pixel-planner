@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { errorText } from '@/shared/lib/api';
+import { useState, type FormEvent } from 'react';
+import { useRequest } from '@/shared/hooks/useRequest';
+import ConfirmButton from '@/shared/ui/ConfirmButton';
+import Dialog from '@/shared/ui/Dialog';
 import Dropdown from '@/shared/ui/Dropdown';
+import FormError from '@/shared/ui/FormError';
 import { KINDS, REPEATS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent,
   type EventInput, type Kind, type PlanEvent, type Scope } from './events';
 
@@ -17,16 +20,11 @@ type Props = {
 };
 
 export default function EventDialog({ event, initial, onDate, onClose, onDone }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState(initial);
   const [scope, setScope] = useState<Scope>('this');
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const { busy, error, run } = useRequest();
   const series = Boolean(event?.repeat);
   const onlyThis = series && scope === 'this';
-
-  useEffect(() => { dialog.current?.showModal(); }, []);
 
   const set = (change: Partial<EventInput>) => setForm(current => ({ ...current, ...change }));
   // Moving the start keeps the length.
@@ -35,37 +33,23 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
 
   const startDate = form.starts_at.slice(0, 10);
 
-  const run = async (work: () => Promise<unknown>, message: string) => {
-    setBusy(true);
-    setError('');
-    try {
-      await work();
-      onDone(message);
-    } catch (reason) {
-      setError(errorText(reason));
-      setBusy(false);
-    }
-  };
-
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const input = { ...form, title: form.title.trim(), repeat_until: form.repeat ? form.repeat_until : null };
-    run(() => (event ? updateEvent(event, input, scope) : createEvent(input)), event ? 'Event updated' : 'Event added');
+    run(async () => {
+      await (event ? updateEvent(event, input, scope) : createEvent(input));
+      onDone(event ? 'Event updated' : 'Event added');
+    });
   };
 
-  const remove = () => {
-    if (!confirming) return setConfirming(true);
-    if (event) run(() => deleteEvent(event, scope), 'Event deleted');
-  };
+  const remove = (target: PlanEvent) => run(async () => {
+    await deleteEvent(target, scope);
+    onDone('Event deleted');
+  });
 
   return (
-    <dialog ref={dialog} aria-labelledby="event-heading" onClose={onClose}>
+    <Dialog title={event ? 'Edit event' : 'New event'} onClose={onClose}>
       <form className="form" onSubmit={submit}>
-        <div className="dialog-head">
-          <h2 id="event-heading">{event ? 'Edit event' : 'New event'}</h2>
-          <button type="button" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
-        </div>
-
         <label>Title
           <input type="text" dir="auto" maxLength={200} value={form.title} autoFocus onChange={e => set({ title: e.target.value })} />
         </label>
@@ -118,16 +102,15 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
           </fieldset>
         )}
 
-        {error && <p className="form-error" role="alert">{error}</p>}
+        <FormError>{error}</FormError>
         <div className="logger-footer">
           <button type="submit" className="btn-primary" disabled={busy}>Save</button>
           {event && (
-            <button type="button" className="btn-danger-ghost" disabled={busy} onClick={remove}>
-              {!confirming ? 'Delete' : series && scope === 'all' ? 'Delete the whole series?' : 'Tap again to delete'}
-            </button>
+            <ConfirmButton label="Delete" confirmLabel={series && scope === 'all' ? 'Delete the whole series?' : 'Tap again to delete'}
+              disabled={busy} onConfirm={() => remove(event)} />
           )}
         </div>
       </form>
-    </dialog>
+    </Dialog>
   );
 }

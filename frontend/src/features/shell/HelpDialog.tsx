@@ -1,40 +1,11 @@
-'use client';
-
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import ConfirmButton from '@/shared/ui/ConfirmButton';
+import Dialog from '@/shared/ui/Dialog';
 
 const REPO_URL = 'https://github.com/Kiarash-Sanei/mood-pixels';
 
-type Props = {
-  ref: RefObject<HTMLDialogElement | null>;
-  onClearAll: () => void;
-};
-
-export default function HelpDialog({ ref, onClearAll }: Props) {
-  const [armed, setArmed] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const disarm = () => {
-    clearTimeout(timer.current);
-    setArmed(false);
-  };
-  const clear = () => {
-    if (armed) {
-      disarm();
-      onClearAll();
-      return;
-    }
-    setArmed(true);
-    timer.current = setTimeout(() => setArmed(false), 4000);
-  };
-
+export default function HelpDialog({ onClose, onClearAll }: { onClose: () => void; onClearAll: () => void }) {
   return (
-    <dialog ref={ref} aria-labelledby="help-heading" onClose={disarm}>
-      <form method="dialog" className="dialog-head">
-        <h2 id="help-heading">Help</h2>
-        <button aria-label="Close">×</button>
-      </form>
-
+    <Dialog title="Help" onClose={onClose}>
       <section className="dialog-section">
         <h3>About Mood Pixels</h3>
         <p>Select any day in the calendar to set its mood, write its diary and plan it hour by hour. Click or drag on the timeline to add an event, drag an event to move it, or drag its bottom edge to change its length.</p>
@@ -46,9 +17,7 @@ export default function HelpDialog({ ref, onClearAll }: Props) {
         <h3>Clear moods</h3>
         <p>Removes every mood, tag and note. Your diary, events and dates stay.</p>
         <div className="dialog-btn-row">
-          <button type="button" className="btn-danger-ghost" onClick={clear}>
-            {armed ? 'Tap again to confirm' : 'Clear all moods'}
-          </button>
+          <ConfirmButton label="Clear all moods" confirmLabel="Tap again to confirm" onConfirm={onClearAll} />
         </div>
       </section>
 
@@ -66,6 +35,6 @@ export default function HelpDialog({ ref, onClearAll }: Props) {
           <a href="/LICENSE.txt">© 2026 TaiOne · MIT License</a>
         </div>
       </footer>
-    </dialog>
+    </Dialog>
   );
 }

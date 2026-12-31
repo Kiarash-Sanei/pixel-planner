@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import ProfileMenu from '@/features/account/ProfileMenu';
 import { useSession } from '@/features/account/SessionProvider';
 import { errorText } from '@/shared/lib/api';
@@ -12,7 +12,7 @@ import HelpDialog from './HelpDialog';
 export default function Shell({ children }: { children: ReactNode }) {
   const { entries, mergeAll, replaceAll, logOut } = useSession();
   const { notify, offerUndo } = useNotices();
-  const help = useRef<HTMLDialogElement>(null);
+  const [helping, setHelping] = useState(false);
 
   const attempt = async (work: () => Promise<unknown>) => {
     try {
@@ -23,7 +23,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   };
 
   const clearAll = () => attempt(async () => {
-    help.current?.close();
+    setHelping(false);
     if (!Object.keys(entries).length) return notify('There are no moods to clear.');
     await replaceAll({});
     offerUndo('All moods cleared', () => mergeAll(entries));
@@ -34,12 +34,12 @@ export default function Shell({ children }: { children: ReactNode }) {
       <header className="topbar">
         <div className="brand"><Link href="/">Mood Pixels</Link></div>
         <div className="header-actions">
-          <button id="help" type="button" aria-label="Help" aria-haspopup="dialog" onClick={() => help.current?.showModal()}>?</button>
+          <button id="help" type="button" aria-label="Help" aria-haspopup="dialog" onClick={() => setHelping(true)}>?</button>
           <ProfileMenu onLogOut={() => attempt(logOut)} />
         </div>
       </header>
       {children}
-      <HelpDialog ref={help} onClearAll={clearAll} />
+      {helping && <HelpDialog onClose={() => setHelping(false)} onClearAll={clearAll} />}
     </main>
   );
 }

@@ -3,11 +3,15 @@ import { api } from './api';
 export const COLORS = ['green', 'blue', 'navy', 'amber', 'red', 'stone'] as const;
 export const REPEATS = { '': 'Does not repeat', daily: 'Every day', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
 
+export type Kind = 'serious' | 'fun';
+export const KINDS: Record<Kind, string> = { serious: 'Serious', fun: 'Fun' };
+
 export type EventInput = {
   title: string;
   description: string;
   location: string;
   color: (typeof COLORS)[number];
+  kind: Kind;
   all_day: boolean;
   /** Wall-clock times, YYYY-MM-DDTHH:MM. The end is exclusive. */
   starts_at: string;
@@ -16,7 +20,7 @@ export type EventInput = {
   repeat_until: string | null;
 };
 /** One occurrence. `occurrence` is its start date, which identifies it within a repeating event. */
-export type PlanEvent = EventInput & { id: number; occurrence: string };
+export type PlanEvent = EventInput & { id: number; occurrence: string; done: boolean };
 export type Scope = 'this' | 'all';
 
 const target = (event: PlanEvent, scope: Scope) => `events/${event.id}/?occurrence=${event.occurrence}&scope=${scope}`;
@@ -26,6 +30,17 @@ export const fetchEvents = async (from: string, to: string) =>
 export const createEvent = (input: EventInput) => api('POST', 'events/', input);
 export const updateEvent = (event: PlanEvent, input: EventInput, scope: Scope) => api('PUT', target(event, scope), input);
 export const deleteEvent = (event: PlanEvent, scope: Scope) => api('DELETE', target(event, scope));
+
+export const markDone = (event: PlanEvent, done: boolean) =>
+  api('PUT', `events/${event.id}/done/?occurrence=${event.occurrence}`, { done });
+
+/** Minutes of done events. */
+export type Hours = Record<Kind, number>;
+export const fetchHours = async (from: string, to: string) =>
+  (await api<{ hours: Record<string, Hours> }>('GET', `hours/?from=${from}&to=${to}`)).hours;
+
+/** 90 → "1.5", 100 → "1.7" */
+export const inHours = (minutes: number) => String(Math.round(minutes / 6) / 10);
 
 // Wall-clock arithmetic. Treating the text as UTC on the way in and out keeps
 // daylight-saving changes from moving anything.

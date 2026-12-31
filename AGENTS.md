@@ -3,12 +3,14 @@
 Next.js frontend at the root, Django and Postgres API in `backend/`, deployed together on Vercel through `vercel.json`.
 
 - Check changes with `npm run build` (it also type-checks) and `python manage.py test` in `backend/`.
-- One user, created by `manage.py ensure_user`. Do not add sign-up.
-- Every query must be scoped to `request.user`.
+- One user, created by `manage.py ensure_user`, which runs on every deploy and must never reset an existing password. Do not add sign-up.
+- Every query must be scoped to `request.user`. The one exception is `calendar_feed`, where the secret token stands in for the login.
 - Event times are wall-clock times without a time zone. Dates are local `YYYY-MM-DD` keys from `lib/dates.ts`; never derive them from the current time with `toISOString()`.
-- A repeating event is one row, expanded in `Event.occurrences`. Event ends are exclusive.
+- A repeating event is one row, expanded in `Event.occurrences`. Event ends are exclusive. `done_dates` and `skipped_dates` hold occurrence start dates.
 - API paths end with a slash.
-- Keep the mood backup format compatible with existing files. The year PNG must never contain notes or tags.
+- Keep the mood backup format compatible with existing files. The year PNG must never contain notes, tags or titles.
+- The diary is HTML. Only show it through `components/RichText.tsx`, which drops unknown tags; never inject it into the page.
+- Dark theme only. Use the color variables in `app/globals.css`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

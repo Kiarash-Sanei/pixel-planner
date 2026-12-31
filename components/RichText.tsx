@@ -56,8 +56,8 @@ export default function RichText({ label, placeholder, initial, onChange }: Prop
   return (
     <div className="rich-text">
       <div className="rich-tools" role="toolbar" aria-label="Formatting">
-        {TOOLS.map(({ label, icon, run }, index) => (
-          <button key={label} type="button" aria-label={label} title={label} aria-pressed={tools?.[index].on} disabled={!tools || tools[index].off}
+        {TOOLS.map(({ label, icon, run, enabled }, index) => (
+          <button key={label} type="button" aria-label={label} title={label} aria-pressed={tools?.[index].on} disabled={!editor || (tools ? tools[index].off : Boolean(enabled))}
             onMouseDown={event => event.preventDefault()} // Keep the selection.
             onClick={() => editor && run(editor)}>{icon}</button>
         ))}

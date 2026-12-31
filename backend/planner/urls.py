@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import converters  # noqa: F401  Registers <date:...>.
-from .api import account, agents, calendar, dates, diary, events, moods
+from .api import account, agents, calendar, dates, diary, events, moods, oauth
 from .mcp.protocol import endpoint
 
 urlpatterns = [
@@ -25,6 +25,10 @@ urlpatterns = [
     path("hours/", events.hours),
     path("agents/", agents.collection),
     path("agents/<int:agent_id>/", agents.agent),
+    path("oauth/register/", oauth.register),
+    path("oauth/approval/", oauth.approval),
+    path("oauth/token/", oauth.token),
+    path("oauth/revoke/", oauth.revoke),
     path("mcp/", endpoint),
     path("mcp", endpoint),  # Agents don't follow the redirect to the ending slash.
 ]

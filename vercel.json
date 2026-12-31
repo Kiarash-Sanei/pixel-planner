@@ -5,6 +5,7 @@
     "api": { "root": "backend/", "entrypoint": "config.wsgi:app" }
   },
   "rewrites": [
+    { "source": "/.well-known/oauth-(.*)", "destination": { "service": "api" } },
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/(.*)", "destination": { "service": "web" } }
   ]

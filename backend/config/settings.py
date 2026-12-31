@@ -82,5 +82,10 @@ OAUTH2_PROVIDER = {
         "IMPLICIT_GRANT", "PASSWORD_GRANT", "PKCE_METHOD", "PKCE_REQUIRED", "ACCESS_TOKEN_TRANSPORT", "AUTHZ_RESPONSE_ISS",
         "TOKEN_STORAGE", "REFRESH_TOKEN", "REDIRECT_URI_MATCHING")},
     "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 60 * 60,
+    "REFRESH_TOKEN_EXPIRE_SECONDS": 60 * 60 * 24 * 90,
+    "AUTHORIZATION_CODE_EXPIRE_SECONDS": 60,
+    "ALLOW_LOCALHOST_LOOPBACK": True,  # Claude Code returns to http://localhost on any free port.
+    "CIMD_ENABLED": True,  # Agents may introduce themselves with the address of a page about them.
     "OIDC_ISS_ENDPOINT": SITE_URL,
 }

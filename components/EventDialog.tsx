@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorText } from '@/lib/api';
 import { KINDS, REPEATS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent,
   type EventInput, type Kind, type PlanEvent, type Scope } from '@/lib/events';
+import Dropdown from './Dropdown';
 
 type Props = {
   /** The event being edited, or null for a new one. */
@@ -93,11 +94,7 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
 
         {!onlyThis && (
           <div className="form-row">
-            <label>Repeat
-              <select value={form.repeat} onChange={e => set({ repeat: e.target.value as EventInput['repeat'] })}>
-                {Object.entries(REPEATS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
+            <Dropdown label="Repeat" value={form.repeat} options={REPEATS} onChange={repeat => set({ repeat })} />
             {form.repeat && (
               <label>Until (optional)
                 <input type="date" min={startDate} value={form.repeat_until ?? ''} onChange={e => set({ repeat_until: e.target.value || null })} />

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { errorText } from '@/lib/api';
 import { formatDay, formatWeekday, isDateKey, parts, shiftDay, toDate } from '@/lib/dates';
 import type { Entry } from '@/lib/entries';
+import { formatJalali } from '@/lib/jalali';
 import { ChevronLeft, ChevronRight } from './icons';
 import Logger, { type Draft } from './Logger';
 import { useNotices } from './Notices';
@@ -86,6 +87,7 @@ export default function DayPanel({ date, today }: Props) {
         </button>
         <div className="date-center">
           <h1 id="day-heading" className="date-title">{isToday ? `Today · ${formatDay(day)}` : formatDay(day)}</h1>
+          <p className="date-jalali">{formatJalali(date)}</p>
           <div className="date-sub-row">
             <span>{formatWeekday(day)}, {parts(date).year}</span>
             <input ref={picker} type="date" className="sr-date-input" aria-label="Pick date" tabIndex={-1} value={date}

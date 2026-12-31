@@ -244,6 +244,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   font-variant-numeric: tabular-nums;
 }
 
+.date-jalali { margin: 2px 0 0; font-size: 0.92rem; color: var(--accent); }
+
 .date-sub-row {
   display: flex;
   align-items: center;
@@ -790,6 +792,10 @@ textarea {
 .mg-cell.dimmed { opacity: 0.18; }
 .mg-cell.today { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .mg-cell.selected { outline: 2.5px solid var(--ink); outline-offset: 1px; z-index: 1; }
+
+.mg-jalali { font-size: 0.68rem; font-weight: 400; opacity: 0.72; line-height: 1; }
+.month-nav small { display: block; font-weight: 400; color: var(--accent); text-align: center; }
+.caption-jalali { color: var(--accent); }
 
 .mg-dot {
   width: 4px;

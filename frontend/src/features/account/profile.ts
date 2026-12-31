@@ -1,4 +1,5 @@
 import { api } from '@/shared/lib/api';
+import { THEME } from '@/shared/lib/theme';
 
 export type Profile = { username: string; name: string; nickname: string; avatar: string | null };
 
@@ -18,7 +19,7 @@ export async function uploadAvatar(file: File): Promise<Profile> {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIZE;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#1c211d'; // Behind transparent pictures; JPEG has no transparency.
+  ctx.fillStyle = THEME.surface; // Behind transparent pictures; JPEG has no transparency.
   ctx.fillRect(0, 0, SIZE, SIZE);
   const side = Math.min(picture.width, picture.height);
   ctx.imageSmoothingQuality = 'high';

@@ -1,8 +1,10 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { fetchDays, mergeDays, putDay, replaceDays } from '@/features/moods/api';
 import { sameEntry, type Entries, type Entry } from '@/features/moods/entries';
-import { LOGGED_OUT, api, errorText, fetchDays, mergeDays, putDay, replaceDays } from '@/shared/lib/api';
+import { LOGGED_OUT, api, errorText } from '@/shared/lib/api';
+import LoginForm from './LoginForm';
 import type { Profile } from './profile';
 
 type Session = {
@@ -113,7 +115,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
   }, [accept, show]);
 
   if (status.is === 'ready') return <Context value={{ profile: status.profile, entries, ...actions }}>{children}</Context>;
-  if (status.is === 'guest') return <Login onDone={load} />;
+  if (status.is === 'guest') return <LoginForm onDone={load} />;
   return (
     <main className="login">
       {status.is === 'loading' ? <p role="status">Loading…</p> : (
@@ -122,41 +124,6 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
           <button type="button" className="btn-primary" onClick={() => { setStatus({ is: 'loading' }); load(); }}>Try again</button>
         </div>
       )}
-    </main>
-  );
-}
-
-function Login({ onDone }: { onDone: () => Promise<void> }) {
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError('');
-    try {
-      await api('POST', 'login/', { username: form.get('username'), password: form.get('password') });
-      await onDone();
-    } catch (reason) {
-      setError(errorText(reason));
-      setBusy(false);
-    }
-  };
-
-  return (
-    <main className="login">
-      <form className="panel form" onSubmit={submit}>
-        <h1>Mood Pixels</h1>
-        <label>Username
-          <input type="text" name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" required autoFocus />
-        </label>
-        <label>Password
-          <input type="password" name="password" autoComplete="current-password" required />
-        </label>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
-      </form>
     </main>
   );
 }

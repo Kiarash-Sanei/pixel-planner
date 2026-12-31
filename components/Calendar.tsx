@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { MONTHS, WEEKDAYS, daysInMonth, isDateKey, parts, shiftDay, shiftMonth, toKey } from '@/lib/dates';
+import { formatJalali, jalali } from '@/lib/jalali';
 import type { Entries } from '@/lib/entries';
 import { moodLabel, tagLabel, type Mood } from '@/lib/moods';
 
@@ -37,9 +38,10 @@ function useDayCells({ entries, today, selected, filter, onMove, onOpen }: Props
       key === today && 'today',
       key === selected && 'selected',
     ].filter(Boolean).join(' ');
+    const name = `${key} · ${formatJalali(key)}`;
     const label = entry
-      ? [key, moodLabel(entry.mood), entry.tags.map(tagLabel).join(', ')].filter(Boolean).join(' · ')
-      : `${key} · No entry yet`;
+      ? [name, moodLabel(entry.mood), entry.tags.map(tagLabel).join(', ')].filter(Boolean).join(' · ')
+      : `${name} · No mood logged`;
     return {
       role: 'gridcell',
       className,
@@ -122,6 +124,7 @@ export function MonthGrid({ month, ...props }: Props & { month: number }) {
             return (
               <div key={day} {...cell(key, 'mg-cell', visible)}>
                 <span>{day}</span>
+                <span className="mg-jalali">{jalali(key).day}</span>
                 {entry && (entry.note || entry.tags.length > 0) && <span className="mg-dot" aria-hidden="true" />}
               </div>
             );

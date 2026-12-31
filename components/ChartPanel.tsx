@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { MAX_YEAR, MIN_YEAR, formatMonth, parts } from '@/lib/dates';
 import { streak, yearStats } from '@/lib/entries';
+import { formatJalali, formatJalaliMonth } from '@/lib/jalali';
 import { download, yearPoster } from '@/lib/files';
 import { MOODS, moodLabel, tagLabel, type Mood } from '@/lib/moods';
 import { MonthGrid, YearGrid } from './Calendar';
@@ -83,7 +84,7 @@ export default function ChartPanel({ today }: { today: string }) {
           <div className="month-nav">
             <button type="button" className="icon-btn" aria-label="Previous month" disabled={year <= MIN_YEAR && month === 1}
               onClick={() => (month === 1 ? go(year - 1, 12) : go(year, month - 1))}><ChevronLeft /></button>
-            <strong>{formatMonth(new Date(year, month - 1, 1))}</strong>
+            <strong>{formatMonth(new Date(year, month - 1, 1))}<small>{formatJalaliMonth(year, month)}</small></strong>
             <button type="button" className="icon-btn" aria-label="Next month"
               disabled={year >= MAX_YEAR && month === 12}
               onClick={() => (month === 12 ? go(year + 1, 1) : go(year, month + 1))}><ChevronRight /></button>
@@ -95,6 +96,7 @@ export default function ChartPanel({ today }: { today: string }) {
       <p className="chart-hint">Select a day to set its mood and plan it.</p>
       <div className="caption-strip" aria-live="polite">
         <strong>{selected}</strong>
+        <span className="caption-jalali">{formatJalali(selected)}</span>
         {entry ? (
           <>
             <span className={`swatch swatch-${entry.mood}`} />

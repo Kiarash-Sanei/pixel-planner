@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Mood Pixels</title>
+  <rect width="64" height="64" rx="14" fill="#141815"/>
+  <rect x="11" y="11" width="12" height="12" rx="3" fill="#79a385"/>
+  <rect x="26" y="11" width="12" height="12" rx="3" fill="#cdc6b6"/>
+  <rect x="41" y="11" width="12" height="12" rx="3" fill="#d99a3e"/>
+  <rect x="11" y="26" width="12" height="12" rx="3" fill="#7b93a6"/>
+  <rect x="26" y="26" width="12" height="12" rx="3" fill="#d99a3e"/>
+  <rect x="41" y="26" width="12" height="12" rx="3" fill="#79a385"/>
+  <rect x="11" y="41" width="12" height="12" rx="3" fill="#5f7099"/>
+  <rect x="26" y="41" width="12" height="12" rx="3" fill="#79a385"/>
+  <rect x="41" y="41" width="12" height="12" rx="3" fill="#cdc6b6"/>
+</svg>

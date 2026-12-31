@@ -987,6 +987,14 @@ footer a {
   cursor: pointer;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* Login and forms */
 .login {
   width: min(100%, 22rem);

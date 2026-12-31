@@ -48,6 +48,7 @@ export default function ChartPanel({ today }: { today: string }) {
 
   return (
     <section className="panel" aria-labelledby="chart-heading">
+      <h1 className="sr-only">Mood calendar</h1>
       <div className="chart-head">
         <div className="year-nav">
           <button type="button" className="icon-btn" aria-label="Previous year" disabled={year <= MIN_YEAR}
@@ -56,6 +57,7 @@ export default function ChartPanel({ today }: { today: string }) {
           <button type="button" className="icon-btn" aria-label="Next year" disabled={year >= MAX_YEAR}
             onClick={() => go(year + 1, month)}><ChevronRight /></button>
         </div>
+        <button type="button" className="btn-soft" onClick={() => grid.onOpen(today)}>Open today</button>
         <div className="view-switch" role="group" aria-label="Calendar view">
           <button type="button" className={mode === 'year' ? 'seg-btn active' : 'seg-btn'} aria-pressed={mode === 'year'}
             onClick={() => setMode('year')}>Year</button>
@@ -90,7 +92,7 @@ export default function ChartPanel({ today }: { today: string }) {
         </div>
       )}
 
-      <p className="chart-hint">Select a day to open its plan.</p>
+      <p className="chart-hint">Select a day to set its mood and plan it.</p>
       <div className="caption-strip" aria-live="polite">
         <strong>{selected}</strong>
         {entry ? (

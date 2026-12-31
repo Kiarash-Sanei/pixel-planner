@@ -920,7 +920,7 @@ textarea {
 /* Help Dialog */
 dialog {
   color: inherit;
-  width: min(92vw, 30rem);
+  width: min(92vw, 34rem);
   max-height: 86dvh;
   overflow: auto;
   border: 1px solid var(--line);

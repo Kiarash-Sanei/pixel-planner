@@ -6,6 +6,7 @@ import { errorText } from '@/lib/api';
 import { MAX_YEAR, MIN_YEAR, formatMonth, parts } from '@/lib/dates';
 import { streak, yearStats } from '@/lib/entries';
 import { formatJalali, formatJalaliMonth } from '@/lib/jalali';
+import { fetchDatePlans, type DatePlan } from '@/lib/date-plans';
 import { fetchHours, inHours, type Hours } from '@/lib/events';
 import { download, yearPoster } from '@/lib/files';
 import { MOODS, moodLabel, tagLabel, type Mood } from '@/lib/moods';
@@ -25,13 +26,20 @@ export default function ChartPanel({ today }: { today: string }) {
   const selected = moved ?? today;
   const { year, month } = view;
   const [hours, setHours] = useState<Record<string, Hours>>({});
+  const [dates, setDates] = useState<Record<string, DatePlan>>({});
   useEffect(() => {
     let current = true;
     setHours({});
+    setDates({});
     // Wait a moment, so clicking through years doesn't fetch each one.
     const timer = setTimeout(() => {
-      fetchHours(`${year}-01-01`, `${year + 1}-01-01`)
-        .then(found => current && setHours(found))
+      const range = [`${year}-01-01`, `${year + 1}-01-01`] as const;
+      Promise.all([fetchHours(...range), fetchDatePlans(...range)])
+        .then(([foundHours, foundDates]) => {
+          if (!current) return;
+          setHours(foundHours);
+          setDates(foundDates);
+        })
         .catch(error => current && notify(errorText(error), 6000));
     }, 150);
     return () => {
@@ -43,7 +51,7 @@ export default function ChartPanel({ today }: { today: string }) {
   const stats = yearStats(entries, year);
   const entry = entries[selected];
   const grid = {
-    entries, today, selected, year, filter,
+    entries, dates, today, selected, year, filter,
     onMove: (key: string) => {
       setMoved(key);
       setView(parts(key));
@@ -123,6 +131,7 @@ export default function ChartPanel({ today }: { today: string }) {
             {entry.note && <span className="caption-muted">— {entry.note}</span>}
           </>
         ) : <span className="caption-muted">No mood logged.</span>}
+        {dates[selected] && <span className="caption-date">♥ Date with <bdi>{dates[selected].person}</bdi></span>}
         {hours[selected] && (
           <span className="caption-muted">{inHours(hours[selected].serious)}h serious · {inHours(hours[selected].fun)}h fun</span>
         )}

@@ -1104,6 +1104,30 @@ input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 button.plan-event:hover:not(:disabled),
 button.all-day-event:hover:not(:disabled) { background: var(--event); filter: brightness(1.08); }
 .plan-event .resize { position: absolute; inset: auto 0 0; height: 7px; cursor: ns-resize; }
+/* Dates */
+.date-start { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.date-start svg,
+.date-card h3 svg { color: #ff9db0; flex-shrink: 0; }
+.date-card { margin-top: 12px; padding: 12px 14px; border: 1px solid #7a4a56; border-radius: var(--radius-sm); background: #2b2024; }
+.date-card h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.date-card ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.date-card .mini-link { text-align: start; padding-inline: 0; font-size: 0.88rem; }
+.date-description { margin: 6px 0 0; font-size: 0.9rem; white-space: pre-line; overflow-wrap: anywhere; }
+.caption-date { color: #ff9db0; }
+.is-date { position: relative; }
+.is-date::after {
+  content: "♥" / "";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1;
+  color: #ffb3c1;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.mg-cell.is-date::after { inset: 4px 6px auto auto; font-size: 13px; }
+
 /* Done and hours */
 .kind-switch { justify-self: start; }
 .kind-switch .active { background: var(--accent); color: var(--accent-ink); }

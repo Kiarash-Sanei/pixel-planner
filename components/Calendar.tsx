@@ -4,10 +4,12 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { MONTHS, WEEKDAYS, daysInMonth, isDateKey, parts, shiftDay, shiftMonth, toKey } from '@/lib/dates';
 import { formatJalali, jalali } from '@/lib/jalali';
 import type { Entries } from '@/lib/entries';
+import type { DatePlan } from '@/lib/date-plans';
 import { moodLabel, tagLabel, type Mood } from '@/lib/moods';
 
 type Props = {
   entries: Entries;
+  dates: Record<string, DatePlan>;
   today: string;
   selected: string;
   year: number;
@@ -17,7 +19,7 @@ type Props = {
 };
 
 /** Behavior shared by both views: one tab stop, arrow keys, state classes and labels. */
-function useDayCells({ entries, today, selected, filter, onMove, onOpen }: Props, fallback: string,
+function useDayCells({ entries, dates, today, selected, filter, onMove, onOpen }: Props, fallback: string,
   moves: Record<string, (key: string) => string>) {
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -35,13 +37,17 @@ function useDayCells({ entries, today, selected, filter, onMove, onOpen }: Props
       base,
       future && 'future',
       !future && filter && entry?.mood !== filter && 'dimmed',
+      dates[key] && 'is-date',
       key === today && 'today',
       key === selected && 'selected',
     ].filter(Boolean).join(' ');
     const name = `${key} · ${formatJalali(key)}`;
-    const label = entry
-      ? [name, moodLabel(entry.mood), entry.tags.map(tagLabel).join(', ')].filter(Boolean).join(' · ')
-      : `${name} · No mood logged`;
+    const label = [
+      name,
+      entry ? moodLabel(entry.mood) : 'No mood logged',
+      entry?.tags.map(tagLabel).join(', '),
+      dates[key] && `Date with ${dates[key].person}`,
+    ].filter(Boolean).join(' · ');
     return {
       role: 'gridcell',
       className,

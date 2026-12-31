@@ -6,6 +6,7 @@ dependencies = [
   "django>=6.1,<6.2",
   "dj-database-url>=3,<4",
   "psycopg[binary]>=3.3,<4",
+  "nh3>=0.3,<0.4",
   "tzdata",
 ]
 

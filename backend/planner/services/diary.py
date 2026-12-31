@@ -1,8 +1,18 @@
+import nh3
 from django.db import transaction
 
 from .problem import Problem, lock
 
 MAX_LENGTH = 100_000
+
+# Exactly what the site's editor can write. Anything else is dropped, and its text kept.
+TAGS = {"p", "br", "h2", "h3", "strong", "em", "u", "s", "code", "pre", "ul", "ol", "li", "blockquote", "hr", "a"}
+ATTRIBUTES = {"a": {"href", "target"}, "ol": {"start", "type"}, "code": {"class"}, "*": {"dir"}}
+
+
+def clean(html):
+    return nh3.clean(html, tags=TAGS, attributes=ATTRIBUTES, url_schemes={"http", "https", "mailto", "tel"},
+                     link_rel="noopener noreferrer nofollow")
 
 
 def read(user, date):
@@ -14,7 +24,7 @@ def write(user, date, text, base):
     """Save the editor's HTML and return what was kept. `base` is the text the edit started from; empty text deletes."""
     if not isinstance(text, str) or len(text) > MAX_LENGTH or "\x00" in text:
         raise Problem("This diary entry is too long.")
-    text = text if text.strip() else ""
+    text = clean(text) if text.strip() else ""
     with transaction.atomic():
         lock(user)
         if base != read(user, date):

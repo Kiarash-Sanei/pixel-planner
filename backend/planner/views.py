@@ -178,6 +178,8 @@ def event_json(event, start):
         "description": event.description,
         "location": event.location,
         "color": event.color,
+        "kind": event.kind,
+        "done": start.date() in event.done_dates,
         "all_day": event.all_day,
         "starts_at": stamp(start),
         "ends_at": stamp(start + (event.ends_at - event.starts_at)),
@@ -234,7 +236,9 @@ def event(request, event_id):
             if request.method == "DELETE":
                 row.delete()
                 return HttpResponse(status=204)
+            was_done = row.starts_at.date() in row.done_dates
             row = valid_event(request.json, row)
+            row.done_dates = [row.starts_at.date()] if was_done else []
             row.save()
             return JsonResponse(event_json(row, row.starts_at))
 
@@ -246,28 +250,70 @@ def event(request, event_id):
             row.delete()
             return HttpResponse(status=204)
 
+        was_done = date in row.done_dates
         if only_this:
             single = None
             if request.method == "PUT":
                 body = {**request.json, "repeat": "", "repeat_until": None}
                 single = valid_event(body, Event(user=request.user))
+                single.done_dates = [single.starts_at.date()] if was_done else []
                 single.save()
             row.skipped_dates = [*row.skipped_dates, date]
-            row.save(update_fields=["skipped_dates", "updated_at"])
+            row.done_dates = [day for day in row.done_dates if day != date]
+            row.save(update_fields=["skipped_dates", "done_dates", "updated_at"])
             return JsonResponse(event_json(single, single.starts_at)) if single else HttpResponse(status=204)
 
         # The form shows this occurrence's times. Apply the same shift to the
         # series start, so earlier occurrences stay in the series.
         first = row.starts_at.date()
         old_repeat = row.repeat
-        skipped = row.skipped_dates
+        skipped, done = row.skipped_dates, row.done_dates
         row = valid_event(request.json, row)
         length = row.ends_at - row.starts_at
         shift = row.starts_at.date() - date
         if row.repeat:  # A series that stops repeating stays on the date being edited.
             row.starts_at = datetime.datetime.combine(first + shift, row.starts_at.time())
             row.ends_at = row.starts_at + length
-        # Skipped dates only make sense for the pattern they were made in.
-        row.skipped_dates = [day + shift for day in skipped] if row.repeat == old_repeat else []
+        # These dates only make sense for the pattern they were made in.
+        same = row.repeat == old_repeat
+        row.skipped_dates = [day + shift for day in skipped] if same else []
+        row.done_dates = [day + shift for day in done if same or day == date]
         row.save()
     return JsonResponse(event_json(row, row.starts_at))
+
+
+@api("PUT")
+def event_done(request, event_id):
+    """Mark one occurrence as done or not done."""
+    done = request.json.get("done")
+    if not isinstance(done, bool):
+        raise ApiError("`done` must be true or false.")
+    date = parse_date(request.GET.get("occurrence"), "occurrence")
+    with transaction.atomic():
+        row = get_object_or_404(request.user.events.select_for_update(), pk=event_id)
+        if not row.occurs_on(date):
+            raise ApiError("That event no longer exists. Reload the page.", 409)
+        row.done_dates = [day for day in row.done_dates if day != date] + ([date] if done else [])
+        row.save(update_fields=["done_dates", "updated_at"])
+    return JsonResponse(event_json(row, datetime.datetime.combine(date, row.starts_at.time())))
+
+
+@api("GET")
+def hours(request):
+    """Minutes of done events per day and kind, for days in [from, to). All-day events have no hours."""
+    first, last = parse_date(request.GET.get("from"), "from"), parse_date(request.GET.get("to"), "to")
+    if not datetime.timedelta(0) < last - first <= datetime.timedelta(days=366):
+        raise ApiError("Ask for between 1 and 366 days.")
+    totals = {}
+    for row in request.user.events.filter(all_day=False).exclude(done_dates=[]):
+        for date in row.done_dates:
+            begins = datetime.datetime.combine(date, row.starts_at.time())
+            ends = begins + (row.ends_at - row.starts_at)
+            while begins < ends:  # Split events that cross midnight.
+                midnight = datetime.datetime.combine(begins.date() + datetime.timedelta(days=1), datetime.time.min)
+                until = min(ends, midnight)
+                if first <= begins.date() < last:
+                    day = totals.setdefault(begins.date().isoformat(), {"serious": 0, "fun": 0})
+                    day[row.kind] += int((until - begins).total_seconds() // 60)
+                begins = until
+    return JsonResponse({"hours": totals})

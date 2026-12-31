@@ -10,7 +10,7 @@ MAX_LENGTH = datetime.timedelta(days=31)
 class EventForm(forms.ModelForm):
     class Meta:
         model = Event
-        fields = ["title", "description", "location", "color", "all_day", "starts_at", "ends_at", "repeat", "repeat_until"]
+        fields = ["title", "description", "location", "color", "kind", "all_day", "starts_at", "ends_at", "repeat", "repeat_until"]
 
     def clean(self):
         data = super().clean()

@@ -19,7 +19,7 @@ class ApiTest(TestCase):
         return response.status_code, response.json() if response.content else None
 
     def make(self, **fields):
-        body = {"title": "Standup", "color": "blue", "all_day": False, "repeat": "", "repeat_until": None,
+        body = {"title": "Standup", "color": "blue", "kind": "serious", "all_day": False, "repeat": "", "repeat_until": None,
                 "starts_at": "2026-12-28T09:00", "ends_at": "2026-12-28T09:30", **fields}
         return self.call("post", "events/", body)
 
@@ -94,7 +94,7 @@ class ApiTest(TestCase):
         self.assertEqual([t for t, _ in self.on("2026-12-31", "2027-01-01")], ["late"])
 
     def test_invalid_events_rejected(self):
-        for fields in [{"ends_at": "2026-12-28T09:00"}, {"starts_at": "nope"}, {"repeat": "hourly"}, {"color": "pink"},
+        for fields in [{"ends_at": "2026-12-28T09:00"}, {"starts_at": "nope"}, {"repeat": "hourly"}, {"color": "pink"}, {"kind": "dull"},
                        {"all_day": True}, {"ends_at": "2027-03-01T00:00"}, {"repeat": "daily", "repeat_until": "2026-12-01"}]:
             self.assertEqual(self.make(**fields)[0], 400, fields)
 
@@ -124,6 +124,39 @@ class ApiTest(TestCase):
         self.call("delete", f"events/{event['id']}/?occurrence=2027-01-05")
         self.assertEqual(self.on("2026-12-28", "2027-01-13"), [])
 
+    def done(self, event_id, date, value=True):
+        return self.call("put", f"events/{event_id}/done/?occurrence={date}", {"done": value})[0]
+
+    def hours(self):
+        return self.call("get", "hours/?from=2026-12-01&to=2027-02-01")[1]["hours"]
+
+    def test_hours_count_only_done_events_and_split_at_midnight(self):
+        self.make()
+        late = self.make(kind="fun", starts_at="2026-12-31T23:00", ends_at="2027-01-01T01:30")[1]
+        whole = self.make(all_day=True, starts_at="2026-12-31T00:00", ends_at="2027-01-01T00:00")[1]
+        self.assertEqual(self.hours(), {})
+        self.assertEqual((self.done(late["id"], "2026-12-31"), self.done(whole["id"], "2026-12-31")), (200, 200))
+        self.assertEqual(self.hours(), {"2026-12-31": {"serious": 0, "fun": 60}, "2027-01-01": {"serious": 0, "fun": 90}})
+        self.done(late["id"], "2026-12-31", False)
+        self.assertEqual(self.hours(), {})
+        self.assertEqual(self.done(late["id"], "2026-12-30"), 409)
+
+    def test_done_follows_edits(self):
+        single = self.make()[1]
+        self.done(single["id"], "2026-12-28")
+        self.call("put", f"events/{single['id']}/", {**single, "starts_at": "2026-12-29T09:00", "ends_at": "2026-12-29T10:00"})
+        self.assertEqual(self.hours(), {"2026-12-29": {"serious": 60, "fun": 0}})
+        self.call("delete", f"events/{single['id']}/")
+        series = self.make(repeat="daily")[1]
+        self.done(series["id"], "2026-12-29")
+        self.done(series["id"], "2026-12-30")
+        path = f"events/{series['id']}/?occurrence=2026-12-30"
+        body = {**series, "kind": "fun", "starts_at": "2026-12-30T12:00", "ends_at": "2026-12-30T13:00"}
+        self.call("put", path + "&scope=this", body)
+        self.assertEqual(self.hours(), {"2026-12-29": {"serious": 30, "fun": 0}, "2026-12-30": {"serious": 0, "fun": 60}})
+        self.call("delete", f"events/{series['id']}/?occurrence=2026-12-29&scope=this")
+        self.assertEqual(self.hours(), {"2026-12-30": {"serious": 0, "fun": 60}})
+
     def test_users_are_isolated(self):
         event = self.make()[1]
         self.call("put", "days/2026-12-31/", {"entry": {"mood": 1}, "base": None})
@@ -131,4 +164,5 @@ class ApiTest(TestCase):
         stranger.force_login(self.other)
         self.assertEqual(self.call("get", "days/", client=stranger)[1], {"days": {}})
         self.assertEqual(self.call("get", "events/?from=2026-12-28&to=2026-12-29", client=stranger)[1], {"events": []})
+        self.assertEqual(self.call("put", f"events/{event['id']}/done/?occurrence=2026-12-28", {"done": True}, stranger)[0], 404)
         self.assertEqual(stranger.delete(f"/api/events/{event['id']}/").status_code, 404)

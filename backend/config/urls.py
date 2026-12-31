@@ -12,4 +12,6 @@ urlpatterns = [
     path("api/diary/<date:date>/", views.diary),
     path("api/events/", views.events),
     path("api/events/<int:event_id>/", views.event),
+    path("api/events/<int:event_id>/done/", views.event_done),
+    path("api/hours/", views.hours),
 ]

@@ -1,0 +1,119 @@
+import json
+
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
+
+
+class ApiTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user("KIA", password="secret-pass")
+        cls.other = get_user_model().objects.create_user("other", password="other-pass")
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def call(self, method, path, body=None, client=None):
+        response = (client or self.client).generic(
+            method.upper(), f"/api/{path}", "" if body is None else json.dumps(body), content_type="application/json")
+        return response.status_code, response.json() if response.content else None
+
+    def make(self, **fields):
+        body = {"title": "Standup", "color": "blue", "all_day": False, "repeat": "", "repeat_until": None,
+                "starts_at": "2026-12-28T09:00", "ends_at": "2026-12-28T09:30", **fields}
+        return self.call("post", "events/", body)
+
+    def on(self, first, last):
+        status, body = self.call("get", f"events/?from={first}&to={last}")
+        self.assertEqual(status, 200)
+        return [(e["title"], e["starts_at"]) for e in body["events"]]
+
+    # Login
+
+    def test_login_required_everywhere(self):
+        guest = Client()
+        for method, path in [("get", "days/"), ("put", "days/"), ("put", "days/2026-12-31/"), ("get", "events/"),
+                             ("post", "events/"), ("put", "events/1/"), ("delete", "events/1/")]:
+            self.assertEqual(self.call(method, path, client=guest)[0], 401)
+
+    def test_login_logout(self):
+        guest = Client()
+        self.assertEqual(self.call("get", "me/", client=guest), (200, {"username": None}))
+        self.assertEqual(self.call("post", "login/", {"username": "KIA", "password": "no"}, guest)[0], 401)
+        self.assertEqual(self.call("post", "login/", {"username": " kia ", "password": "secret-pass"}, guest), (200, {"username": "KIA"}))
+        self.assertEqual(self.call("get", "me/", client=guest)[1], {"username": "KIA"})
+        self.assertEqual(self.call("post", "logout/", {}, guest)[0], 204)
+        self.assertEqual(self.call("get", "days/", client=guest)[0], 401)
+
+    def test_csrf_is_enforced(self):
+        strict = Client(enforce_csrf_checks=True)
+        self.assertEqual(strict.post("/api/login/", "{}", content_type="application/json").status_code, 403)
+
+    # Moods
+
+    def test_day_lifecycle_and_conflicts(self):
+        entry = {"mood": 4, "tags": ["work"], "note": "hi"}
+        self.assertEqual(self.call("put", "days/2026-12-31/", {"entry": entry, "base": None}), (200, entry))
+        self.assertEqual(self.call("put", "days/2026-12-31/", {"entry": entry, "base": None})[0], 409)
+        self.assertEqual(self.call("get", "days/")[1], {"days": {"2026-12-31": entry}})
+        self.assertEqual(self.call("delete", "days/2026-12-31/", {"base": entry})[0], 204)
+        self.assertEqual(self.call("get", "days/")[1], {"days": {}})
+
+    def test_merge_and_replace(self):
+        self.call("post", "days/", {"days": {"2026-12-01": {"mood": 1}, "2026-12-02": {"mood": 2}}})
+        merged = self.call("post", "days/", {"days": {"2026-12-02": {"mood": 5}}})[1]["days"]
+        self.assertEqual({k: v["mood"] for k, v in merged.items()}, {"2026-12-01": 1, "2026-12-02": 5})
+        self.assertEqual(self.call("put", "days/", {"days": {}})[1], {"days": {}})
+
+    def test_bad_days_rejected(self):
+        for entry in [None, {"mood": 6}, {"mood": True}, {"mood": 1, "tags": ["x"] * 6}, {"mood": 1, "note": "x" * 141}]:
+            self.assertEqual(self.call("put", "days/2026-12-31/", {"entry": entry, "base": None})[0], 400, entry)
+        self.assertEqual(self.client.get("/api/days/2026-02-30/").status_code, 404)
+
+    # Events
+
+    def test_event_crosses_midnight_and_ends_at_24(self):
+        self.make(title="late", starts_at="2026-12-30T23:00", ends_at="2026-12-31T01:00")
+        self.make(title="day", starts_at="2026-12-30T00:00", ends_at="2026-12-31T00:00", all_day=True)
+        self.assertEqual([t for t, _ in self.on("2026-12-30", "2026-12-31")], ["day", "late"])
+        self.assertEqual([t for t, _ in self.on("2026-12-31", "2027-01-01")], ["late"])
+
+    def test_invalid_events_rejected(self):
+        for fields in [{"ends_at": "2026-12-28T09:00"}, {"starts_at": "nope"}, {"repeat": "hourly"}, {"color": "pink"},
+                       {"all_day": True}, {"ends_at": "2027-03-01T00:00"}, {"repeat": "daily", "repeat_until": "2026-12-01"}]:
+            self.assertEqual(self.make(**fields)[0], 400, fields)
+
+    def test_repeats(self):
+        self.make(title="d", repeat="daily", repeat_until="2026-12-30")
+        self.assertEqual(len(self.on("2026-12-20", "2027-01-20")), 3)
+        self.make(title="m", starts_at="2027-01-31T10:00", ends_at="2027-01-31T11:00", repeat="monthly")
+        self.assertEqual(self.on("2027-02-01", "2027-04-01"), [("m", "2027-03-31T10:00")])
+        self.make(title="w", starts_at="2028-01-03T23:00", ends_at="2028-01-04T01:00", repeat="weekly")
+        self.assertEqual(self.on("2028-01-11", "2028-01-12"), [("w", "2028-01-10T23:00")])
+
+    def test_change_one_occurrence(self):
+        event = self.make(repeat="daily")[1]
+        body = {**event, "title": "Moved", "starts_at": "2026-12-29T12:00", "ends_at": "2026-12-29T13:00"}
+        self.assertEqual(self.call("put", f"events/{event['id']}/?scope=this&occurrence=2026-12-29", body)[0], 200)
+        self.assertEqual(self.call("delete", f"events/{event['id']}/?scope=this&occurrence=2026-12-30")[0], 204)
+        self.assertEqual(self.on("2026-12-28", "2027-01-01"),
+                         [("Standup", "2026-12-28T09:00"), ("Moved", "2026-12-29T12:00"), ("Standup", "2026-12-31T09:00")])
+        self.assertEqual(self.call("delete", f"events/{event['id']}/?scope=this&occurrence=2026-12-30")[0], 409)
+
+    def test_change_series_from_a_later_occurrence(self):
+        event = self.make(repeat="weekly")[1]
+        body = {**event, "starts_at": "2027-01-05T10:00", "ends_at": "2027-01-05T11:00"}
+        self.call("put", f"events/{event['id']}/?occurrence=2027-01-04", body)
+        self.assertEqual([s for _, s in self.on("2026-12-28", "2027-01-13")],
+                         ["2026-12-29T10:00", "2027-01-05T10:00", "2027-01-12T10:00"])
+        self.call("delete", f"events/{event['id']}/?occurrence=2027-01-05")
+        self.assertEqual(self.on("2026-12-28", "2027-01-13"), [])
+
+    def test_users_are_isolated(self):
+        event = self.make()[1]
+        self.call("put", "days/2026-12-31/", {"entry": {"mood": 1}, "base": None})
+        stranger = Client()
+        stranger.force_login(self.other)
+        self.assertEqual(self.call("get", "days/", client=stranger)[1], {"days": {}})
+        self.assertEqual(self.call("get", "events/?from=2026-12-28&to=2026-12-29", client=stranger)[1], {"events": []})
+        self.assertEqual(stranger.delete(f"/api/events/{event['id']}/").status_code, 404)

@@ -1,11 +1,11 @@
 export type Mood = 1 | 2 | 3 | 4 | 5;
 
-export const MOODS: { value: Mood; label: string; color: string }[] = [
-  { value: 1, label: 'Rough', color: '#5f7099' },
-  { value: 2, label: 'Low', color: '#7b93a6' },
-  { value: 3, label: 'Calm', color: '#cdc6b6' },
-  { value: 4, label: 'Good', color: '#79a385' },
-  { value: 5, label: 'Great', color: '#d99a3e' },
+export const MOODS: { value: Mood; label: string; color: string; ink: string }[] = [
+  { value: 1, label: 'Rough', color: '#5f7099', ink: '#ffffff' },
+  { value: 2, label: 'Low', color: '#7b93a6', ink: '#1b242b' },
+  { value: 3, label: 'Calm', color: '#cdc6b6', ink: '#243028' },
+  { value: 4, label: 'Good', color: '#79a385', ink: '#16241b' },
+  { value: 5, label: 'Great', color: '#d99a3e', ink: '#261c0c' },
 ];
 
 export const moodLabel = (mood: Mood) => MOODS[mood - 1].label;

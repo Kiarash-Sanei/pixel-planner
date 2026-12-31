@@ -1,5 +1,6 @@
 import { MONTHS, daysInMonth, toKey } from './dates';
 import { streak, yearStats, type Entries } from './entries';
+import { inHours, type Hours } from './events';
 import { MOODS } from './moods';
 
 export const backupJson = (entries: Entries) =>
@@ -14,10 +15,10 @@ export function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Year poster. Colors and totals only: notes and tags must never be drawn. */
-export function yearPoster(entries: Entries, year: number, today: string): Promise<Blob | null> {
+/** Year poster. Colors, hours and totals only: notes, tags and titles must never be drawn. */
+export function yearPoster(entries: Entries, hours: Record<string, Hours>, year: number, today: string): Promise<Blob | null> {
   const width = 1080;
-  const height = 1350;
+  const height = 1420;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -69,6 +70,13 @@ export function yearPoster(entries: Entries, year: number, today: string): Promi
       const entry = entries[key];
       const color = entry ? MOODS[entry.mood - 1].color : key > today ? '#212722' : '#2a312c';
       box(gridX + (month - 1) * (cell.w + cell.gapX), y, cell.w, cell.h, 6, color);
+      const done = hours[key];
+      if (!done) continue;
+      // Done hours: serious on the left, fun on the right.
+      const cellX = gridX + (month - 1) * (cell.w + cell.gapX);
+      const cellInk = entry ? MOODS[entry.mood - 1].ink : ink;
+      if (done.serious) text(inHours(done.serious), cellX + 5, y + 18, font(600, 14), cellInk);
+      if (done.fun) text(inHours(done.fun), cellX + cell.w - 5, y + 18, font(600, 14), cellInk, 'right');
     }
   }
 
@@ -81,7 +89,10 @@ export function yearPoster(entries: Entries, year: number, today: string): Promi
   }
   const { logged, average } = yearStats(entries, year);
   text(`Logged: ${logged}   ·   Avg: ${average}   ·   Streak: ${streak(entries, today)}`,
-    left, footY + 50, font(500, 21), muted);
+    left, footY + 54, font(500, 21), muted);
+  const total = Object.values(hours).reduce((sum, day) => ({ serious: sum.serious + day.serious, fun: sum.fun + day.fun }), { serious: 0, fun: 0 });
+  text(`Hours done: ${inHours(total.serious)} serious   ·   ${inHours(total.fun)} fun   (in each day: serious left, fun right)`,
+    left, footY + 88, font(500, 21), muted);
 
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }

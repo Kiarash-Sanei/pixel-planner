@@ -10,11 +10,13 @@ type Props = {
   /** The event being edited, or null for a new one. */
   event: PlanEvent | null;
   initial: EventInput;
+  /** Whether the day is marked as a date. */
+  onDate: boolean;
   onClose: () => void;
   onDone: (message: string) => void;
 };
 
-export default function EventDialog({ event, initial, onClose, onDone }: Props) {
+export default function EventDialog({ event, initial, onDate, onClose, onDone }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState(initial);
   const [scope, setScope] = useState<Scope>('this');
@@ -89,6 +91,11 @@ export default function EventDialog({ event, initial, onClose, onDone }: Props) 
         <label className="check-row">
           <input type="checkbox" checked={form.all_day} onChange={e => toggleAllDay(e.target.checked)} /> All day
         </label>
+        {(onDate || initial.part_of_date) && (
+          <label className="check-row">
+            <input type="checkbox" checked={form.part_of_date} onChange={e => set({ part_of_date: e.target.checked })} /> Part of the date
+          </label>
+        )}
         {form.all_day ? (
           <div className="form-row">
             <label>First day

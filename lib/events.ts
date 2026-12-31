@@ -12,6 +12,7 @@ export type EventInput = {
   location: string;
   color: (typeof COLORS)[number];
   kind: Kind;
+  part_of_date: boolean;
   all_day: boolean;
   /** Wall-clock times, YYYY-MM-DDTHH:MM. The end is exclusive. */
   starts_at: string;

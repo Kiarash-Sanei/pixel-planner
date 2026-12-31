@@ -2,9 +2,11 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { errorText } from '@/lib/api';
+import { fetchDatePlans, type DatePlan } from '@/lib/date-plans';
 import { formatDay, shiftDay, toDate } from '@/lib/dates';
 import { DAY, addMinutes, clock, KINDS, fetchEvents, inHours, layOut, markDone, minutesBetween, updateEvent,
   type EventInput, type Kind, type PlanEvent } from '@/lib/events';
+import DateCard from './DateCard';
 import EventDialog from './EventDialog';
 import { Check } from './icons';
 import { useNotices } from './Notices';
@@ -21,6 +23,7 @@ const place = (start: number, end: number): CSSProperties => ({ top: `${start / 
 export default function Planner({ date, isToday }: { date: string; isToday: boolean }) {
   const { notify } = useNotices();
   const [events, setEvents] = useState<PlanEvent[] | null>(null);
+  const [datePlan, setDatePlan] = useState<DatePlan | null>(null);
   const [failure, setFailure] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -35,9 +38,11 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
   const load = useCallback(async () => {
     const request = ++requests.current;
     try {
-      const found = await fetchEvents(date, shiftDay(date, 1));
+      const next = shiftDay(date, 1);
+      const [found, dates] = await Promise.all([fetchEvents(date, next), fetchDatePlans(date, next)]);
       if (request !== requests.current) return;
       setEvents(found);
+      setDatePlan(dates[date] ?? null);
       setFailure('');
     } catch (error) {
       if (request === requests.current) setFailure(errorText(error));
@@ -64,9 +69,10 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
     if (node) node.scrollTop = node.scrollHeight * ((isToday ? Math.max(0, currentMinute() - 90) : 7 * 60) / DAY);
   }, [isToday]);
 
-  const openNew = (start: number, end: number, all_day = false) => setEditor({
+  const openNew = (start: number, end: number, change: Partial<EventInput> = {}) => setEditor({
     event: null,
-    initial: { title: '', description: '', location: '', color: 'green', kind: 'serious', all_day, starts_at: at(start), ends_at: at(end), repeat: '', repeat_until: null },
+    initial: { title: '', description: '', location: '', color: 'green', kind: 'serious', part_of_date: false, all_day: false,
+      starts_at: at(start), ends_at: at(end), repeat: '', repeat_until: null, ...change },
   });
   const openEvent = (event: PlanEvent, change: Partial<EventInput> = {}) => {
     const { id, occurrence, done, ...input } = event;
@@ -179,6 +185,11 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
         ))}
       </div>
 
+      {events && (
+        <DateCard date={date} plan={datePlan} onChange={setDatePlan} events={events.filter(event => event.part_of_date)}
+          onAddEvent={() => openNew(19 * 60, 21 * 60, { part_of_date: true, kind: 'fun' })} onOpenEvent={event => openEvent(event)} />
+      )}
+
       {failure && (
         <p className="form-error" role="alert">{failure} <button type="button" className="mini-link" onClick={load}>Try again</button></p>
       )}
@@ -194,7 +205,7 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
               </button>
             </span>
           ))}
-          <button type="button" className="all-day-add" aria-label="Add an all-day event" onClick={() => openNew(0, DAY, true)}>+</button>
+          <button type="button" className="all-day-add" aria-label="Add an all-day event" onClick={() => openNew(0, DAY, { all_day: true })}>+</button>
         </div>
       </div>
 
@@ -244,7 +255,7 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
       </div>
 
       {editor && (
-        <EventDialog event={editor.event} initial={editor.initial} onClose={() => setEditor(null)}
+        <EventDialog event={editor.event} initial={editor.initial} onDate={datePlan !== null} onClose={() => setEditor(null)}
           onDone={message => {
             setEditor(null);
             notify(message);

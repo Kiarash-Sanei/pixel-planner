@@ -37,11 +37,19 @@ else:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+# The address people and agents use, whichever server answers.
+if ON_VERCEL:
+    SITE_URL = f"https://{os.environ.get('VERCEL_PROJECT_PRODUCTION_URL', '')}"
+else:
+    SITE_URL = os.environ.get("SITE_URL", "http://localhost:3000")
+MCP_URL = f"{SITE_URL}/api/mcp/"
+
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.postgres",
+    "oauth2_provider",
     "planner",
 ]
 MIDDLEWARE = [
@@ -64,3 +72,15 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
 # Plans are wall-clock times: 09:00 stays 09:00 wherever you open the app.
 USE_TZ = False
 TIME_ZONE = "UTC"
+
+# Logging in AI agents. Their permissions are the scopes.
+OAUTH2_PROVIDER_APPLICATION_MODEL = "oauth2_provider.Application"
+OAUTH2_PROVIDER = {
+    "SCOPES": dict.fromkeys(["read", "private", "write", "delete", "account"], ""),
+    # Follow today's security advice for OAuth (RFC 9700): the code flow with PKCE only, and only hashes of tokens stored.
+    **{f"COMPLIANT_BCP_RFC9700_{rule}": True for rule in (
+        "IMPLICIT_GRANT", "PASSWORD_GRANT", "PKCE_METHOD", "PKCE_REQUIRED", "ACCESS_TOKEN_TRANSPORT", "AUTHZ_RESPONSE_ISS",
+        "TOKEN_STORAGE", "REFRESH_TOKEN", "REDIRECT_URI_MATCHING")},
+    "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    "OIDC_ISS_ENDPOINT": SITE_URL,
+}

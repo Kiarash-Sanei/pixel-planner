@@ -148,3 +148,34 @@ class Event(models.Model):
             if begins < end and begins + length > start and self.occurs_on(date):
                 yield begins
             date += datetime.timedelta(days=1)
+
+
+class AgentConnection(models.Model):
+    """An AI agent the user approved. Without this row its tokens are refused."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="agent_connections")
+    application = models.ForeignKey(settings.OAUTH2_PROVIDER_APPLICATION_MODEL, models.CASCADE, related_name="+")
+    permissions = ArrayField(models.CharField(max_length=20))
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "application"], name="agent_unique_per_user")]
+
+
+class AgentAction(models.Model):
+    """Something an agent changed. Says what and when, never the text."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="agent_actions")
+    agent = models.CharField(max_length=255)  # Its name, which outlives the connection.
+    tool = models.CharField(max_length=50)
+    target = models.CharField(max_length=100, blank=True)  # A date or an ID.
+    at = models.DateTimeField(auto_now_add=True)
+
+
+class Throttle(models.Model):
+    """How often something happened since `starts_at`. See services/limits.py."""
+
+    key = models.CharField(max_length=300, primary_key=True)
+    starts_at = models.DateTimeField()
+    count = models.PositiveIntegerField()

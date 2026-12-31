@@ -14,6 +14,7 @@ HELP = [
     "Each event is serious or fun. Marking it as done counts its hours for the day and the year.",
     "A day can be a date: a person, a description and the events that belong to it. Date days show a heart in the calendar.",
     "Google Calendar can subscribe to the events through a secret link. Moods, diary and date details are not included.",
+    "AI agents are connected and disconnected in the profile menu, under Connected agents.",
     "The site can be installed as an app: in Safari with Share, Add to Home Screen; in Chrome with the menu, Install.",
     "Source code: https://github.com/Kiarash-Sanei/mood-pixels",
 ]

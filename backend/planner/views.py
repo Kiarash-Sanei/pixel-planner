@@ -22,6 +22,7 @@ from .models import DatePlan, Day, Event, Profile
 MAX_DAYS = 10000
 MAX_DIARY = 100_000
 MAX_AVATAR_BYTES = 200_000
+MAX_CALENDAR_RANGE = datetime.timedelta(days=5 * 366)
 MAX_RANGE = datetime.timedelta(days=62)
 
 
@@ -167,20 +168,30 @@ def calendar_link(request):
         zone = request.json.get("zone")
         if not isinstance(zone, str) or zone not in zoneinfo.available_timezones():
             raise ApiError("Unknown time zone.")
+        first, last = request.json.get("from"), request.json.get("to")
+        if first is not None or last is not None:
+            first, last = parse_date(first, "from"), parse_date(last, "to")
+            if not datetime.timedelta(0) <= last - first <= MAX_CALENDAR_RANGE:
+                raise ApiError("Pick a last day after the first, at most 5 years later.")
+        row.calendar_from, row.calendar_to = first, last
         row.calendar_zone = zone
         row.calendar_token = row.calendar_token or secrets.token_urlsafe(32)
         row.save()
     elif request.method == "DELETE" and row.calendar_token:
         row.calendar_token = None
         row.save()
-    return JsonResponse({"path": f"/api/calendar/{row.calendar_token}/" if row.calendar_token else None})
+    return JsonResponse({
+        "path": f"/api/calendar/{row.calendar_token}/" if row.calendar_token else None,
+        "from": row.calendar_from,
+        "to": row.calendar_to,
+    })
 
 
 @api("GET", "HEAD", public=True)
 def calendar_feed(request, token):
-    """Every event as iCalendar. Google can't log in, so knowing the token is the permission."""
+    """The events in the chosen range as iCalendar. Google can't log in, so knowing the token is the permission."""
     row = get_object_or_404(Profile.objects.select_related("user"), calendar_token=token)
-    return HttpResponse(calendar_text(row.user.events.order_by("pk"), row.calendar_zone),
+    return HttpResponse(calendar_text(row.user.events.order_by("pk"), row.calendar_zone, row.calendar_from, row.calendar_to),
                         content_type="text/calendar; charset=utf-8")
 
 

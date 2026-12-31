@@ -15,6 +15,7 @@ from django.db.models import Exists, OuterRef
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
+from oauth2_provider.cimd import SafeMetadataFetcher
 from oauth2_provider.exceptions import FatalClientError, OAuthToolkitError
 from oauth2_provider.models import Application, Grant
 from oauth2_provider.oauth2_backends import get_oauthlib_core
@@ -143,6 +144,21 @@ def register(request):
         "response_types": ["code"],
         "token_endpoint_auth_method": method,
     }, status=201)
+
+
+class ClientDocumentFetcher(SafeMetadataFetcher):
+    """Reads the page an agent uses as its ID (`CIMD_METADATA_FETCHER` in the settings).
+
+    Agents list every grant they know, and Claude's page has one this site doesn't offer. The library
+    refuses such a page, so keep only the grants offered here. The others stay unusable.
+    """
+
+    def fetch(self, client_id):
+        page, max_age = super().fetch(client_id)
+        grants = page.get("grant_types")
+        if isinstance(grants, list) and "authorization_code" in grants:
+            page = {**page, "grant_types": [name for name in grants if name in ("authorization_code", "refresh_token")]}
+        return page, max_age
 
 
 # Approval

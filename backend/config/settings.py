@@ -89,5 +89,6 @@ OAUTH2_PROVIDER = {
     "AUTHORIZATION_CODE_EXPIRE_SECONDS": 60,
     "ALLOW_LOCALHOST_LOOPBACK": True,  # Claude Code returns to http://localhost on any free port.
     "CIMD_ENABLED": True,  # Agents may introduce themselves with the address of a page about them.
+    "CIMD_METADATA_FETCHER": "planner.api.oauth.ClientDocumentFetcher",
     "OIDC_ISS_ENDPOINT": SITE_URL,
 }

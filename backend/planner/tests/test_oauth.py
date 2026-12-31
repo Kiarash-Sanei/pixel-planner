@@ -129,6 +129,27 @@ class OAuthTest(McpTest):
             asked = self.call("get", f"oauth/approval/?{self.query(address, redirect_uri='http://localhost:5555/callback')}")
         self.assertEqual((asked[0], asked[1].get("verified_site"), asked[1].get("returns_to")), (200, "claude.ai", "an app on this device"), asked)
 
+    def test_client_documents_with_other_grants(self):
+        """Claude's page also lists a way to log in that this site doesn't offer."""
+        address, back = "https://claude.ai/oauth/mcp-oauth-client-metadata", "https://claude.ai/api/mcp/auth_callback"
+        extra = "urn:ietf:params:oauth:grant-type:jwt-bearer"
+        page = {"client_id": address, "client_name": "Claude", "redirect_uris": [back], "token_endpoint_auth_method": "none",
+                "grant_types": ["authorization_code", "refresh_token", extra]}
+        with mock.patch("oauth2_provider.cimd.SafeMetadataFetcher.fetch", return_value=(page, 3600)):
+            status, asked = self.call("get", f"oauth/approval/?{self.query(address, redirect_uri=back)}")
+            self.assertEqual((status, asked.get("verified_site"), asked.get("returns_to")), (200, "claude.ai", "claude.ai"), asked)
+            code = self.approve(address, redirect_uri=back)["code"]
+            status, given = self.exchange(grant_type="authorization_code", code=code, redirect_uri=back, client_id=address,
+                                          code_verifier=VERIFIER, resource=settings.MCP_URL)
+            self.assertEqual(status, 200, given)
+            self.assertEqual(self.exchange(grant_type="refresh_token", refresh_token=given["refresh_token"], client_id=address)[0], 200)
+            self.assertEqual(self.exchange(grant_type=extra, assertion="x", client_id=address)[0], 400)
+
+        address = "https://other.example/client.json"
+        page = {**page, "client_id": address, "grant_types": [extra]}
+        with mock.patch("oauth2_provider.cimd.SafeMetadataFetcher.fetch", return_value=(page, 3600)):
+            self.assertEqual(self.call("get", f"oauth/approval/?{self.query(address, redirect_uri=back)}")[0], 400)
+
     def test_registration_is_checked(self):
         for wrong in ({"redirect_uris": []}, {"redirect_uris": ["http://example.com/"]}, {"redirect_uris": ["javascript:alert(1)"]},
                       {"grant_types": ["client_credentials"]}, {"token_endpoint_auth_method": "private_key_jwt"}):

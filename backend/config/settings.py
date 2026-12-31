@@ -6,14 +6,16 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Local settings; real environment variables win.
-if (BASE_DIR / ".env").exists():
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
+# Local settings; real environment variables win. Never read on the live site.
+if not ON_VERCEL and (BASE_DIR / ".env").exists():
     for line in (BASE_DIR / ".env").read_text().splitlines():
         key, separator, value = line.partition("=")
         if separator and not key.lstrip().startswith("#"):
             os.environ.setdefault(key.strip(), value.strip())
 
-DEBUG = os.environ.get("DEBUG") == "1"
+DEBUG = not ON_VERCEL and os.environ.get("DEBUG") == "1"
 
 SECRET_KEY = os.environ.get("SECRET_KEY") or ("local-development-only" if DEBUG else "")
 if not SECRET_KEY:

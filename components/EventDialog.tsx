@@ -76,7 +76,7 @@ export default function EventDialog({ event, initial, onClose, onDone }: Props) 
         </div>
 
         <label>Title
-          <input type="text" maxLength={200} value={form.title} autoFocus onChange={e => set({ title: e.target.value })} />
+          <input type="text" dir="auto" maxLength={200} value={form.title} autoFocus onChange={e => set({ title: e.target.value })} />
         </label>
 
         <label className="check-row">
@@ -120,10 +120,10 @@ export default function EventDialog({ event, initial, onClose, onDone }: Props) 
         )}
 
         <label>Location
-          <input type="text" maxLength={200} value={form.location} onChange={e => set({ location: e.target.value })} />
+          <input type="text" dir="auto" maxLength={200} value={form.location} onChange={e => set({ location: e.target.value })} />
         </label>
         <label>Description
-          <textarea rows={3} maxLength={4000} value={form.description} onChange={e => set({ description: e.target.value })} />
+          <textarea dir="auto" rows={3} maxLength={4000} value={form.description} onChange={e => set({ description: e.target.value })} />
         </label>
 
         <fieldset className="color-row">

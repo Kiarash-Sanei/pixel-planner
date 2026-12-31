@@ -80,7 +80,7 @@ export default function Logger(props: Props) {
           ))}
         </div>
         <form className="custom-tag-row" autoComplete="off" onSubmit={submitTag}>
-          <input type="text" maxLength={MAX_TAG_LENGTH} placeholder="Add a short tag…" aria-label="Add a short tag"
+          <input type="text" dir="auto" maxLength={MAX_TAG_LENGTH} placeholder="Add a short tag…" aria-label="Add a short tag"
             value={tagText} onChange={e => setTagText(e.target.value)} />
           <button type="submit" className="btn-soft">Add</button>
         </form>
@@ -91,7 +91,7 @@ export default function Logger(props: Props) {
           <label htmlFor="note" className="field-label">One-line note (optional)</label>
           <span className="field-meta">{dirty ? 'Unsaved changes' : saved ? 'Saved' : ''}</span>
         </div>
-        <textarea id="note" rows={2} maxLength={MAX_NOTE_LENGTH} placeholder="What stood out today?" value={value.note}
+        <textarea id="note" dir="auto" rows={2} maxLength={MAX_NOTE_LENGTH} placeholder="What stood out today?" value={value.note}
           onChange={e => onEdit({ ...value, note: e.target.value })}
           onKeyDown={e => {
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {

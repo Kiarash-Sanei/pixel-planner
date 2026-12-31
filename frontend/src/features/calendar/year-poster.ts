@@ -1,16 +1,10 @@
 import { streak, yearStats, type Entries } from '@/features/moods/entries';
 import { MOODS } from '@/features/moods/moods';
-import { inHours, type Hours } from '@/features/planner/events';
+import { inHours, sumHours, type Hours } from '@/features/planner/events';
 import { MONTHS, daysInMonth, toKey } from '@/shared/lib/dates';
+import { THEME } from '@/shared/lib/theme';
 
-export function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+const { ink, muted } = THEME;
 
 /** Year poster. Colors, hours and totals only: notes, tags and titles must never be drawn. */
 export function yearPoster(entries: Entries, hours: Record<string, Hours>, year: number, today: string): Promise<Blob | null> {
@@ -22,8 +16,6 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
   const ctx = canvas.getContext('2d');
   if (!ctx) return Promise.resolve(null);
 
-  const ink = '#ecebe3';
-  const muted = '#a3aca4';
   const font = (weight: number, size: number) => `${weight} ${size}px system-ui, -apple-system, sans-serif`;
   const box = (x: number, y: number, w: number, h: number, radius: number, color: string) => {
     ctx.fillStyle = color;
@@ -40,10 +32,10 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
 
   const card = 56;
   const left = card * 2;
-  ctx.fillStyle = '#141815';
+  ctx.fillStyle = THEME.bg;
   ctx.fillRect(0, 0, width, height);
-  box(card, card, width - card * 2, height - card * 2, 28, '#1c211d');
-  ctx.strokeStyle = '#323a34';
+  box(card, card, width - card * 2, height - card * 2, 28, THEME.surface);
+  ctx.strokeStyle = THEME.line;
   ctx.lineWidth = 3;
   ctx.stroke();
 
@@ -65,7 +57,7 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
       if (day > daysInMonth(year, month)) continue;
       const key = toKey(year, month, day);
       const entry = entries[key];
-      const color = entry ? MOODS[entry.mood - 1].color : key > today ? '#212722' : '#2a312c';
+      const color = entry ? MOODS[entry.mood - 1].color : key > today ? THEME.futureCell : THEME.emptyCell;
       box(gridX + (month - 1) * (cell.w + cell.gapX), y, cell.w, cell.h, 6, color);
       const done = hours[key];
       if (!done) continue;
@@ -87,7 +79,7 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
   const { logged, average } = yearStats(entries, year);
   text(`Logged: ${logged}   ·   Avg: ${average}   ·   Streak: ${streak(entries, today)}`,
     left, footY + 54, font(500, 21), muted);
-  const total = Object.values(hours).reduce((sum, day) => ({ serious: sum.serious + day.serious, fun: sum.fun + day.fun }), { serious: 0, fun: 0 });
+  const total = sumHours(hours);
   text(`Hours done: ${inHours(total.serious)} serious   ·   ${inHours(total.fun)} fun   (in each day: serious left, fun right)`,
     left, footY + 88, font(500, 21), muted);
 

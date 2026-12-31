@@ -5,7 +5,7 @@ import Planner from '@/features/planner/Planner';
 import { useToday } from '@/shared/hooks/useToday';
 import DayPanel from './DayPanel';
 
-export default function DayView({ date }: { date: string }) {
+export default function DayPage({ date }: { date: string }) {
   const today = useToday();
   return today && (
     <div className="workbench">

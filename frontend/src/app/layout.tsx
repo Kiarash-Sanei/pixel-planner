@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import SessionProvider from '@/features/account/SessionProvider';
 import Shell from '@/features/shell/Shell';
 import NoticesProvider from '@/shared/ui/Notices';
+import { THEME } from '@/shared/lib/theme';
 import '@/styles/index.css';
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Mood Pixels' },
 };
 
-export const viewport: Viewport = { themeColor: '#141815', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: THEME.bg, viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

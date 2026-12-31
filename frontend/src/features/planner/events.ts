@@ -37,6 +37,9 @@ export type Hours = Record<Kind, number>;
 export const fetchHours = async (from: string, to: string) =>
   (await api<{ hours: Record<string, Hours> }>('GET', `hours/?from=${from}&to=${to}`)).hours;
 
+export const sumHours = (days: Record<string, Hours>): Hours => Object.values(days)
+  .reduce((sum, day) => ({ serious: sum.serious + day.serious, fun: sum.fun + day.fun }), { serious: 0, fun: 0 });
+
 /** 90 → "1.5", 100 → "1.7" */
 export const inHours = (minutes: number) => String(Math.round(minutes / 6) / 10);
 

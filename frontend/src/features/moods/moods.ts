@@ -10,7 +10,7 @@ export const MOODS: { value: Mood; label: string; color: string; ink: string }[]
 
 export const moodLabel = (mood: Mood) => MOODS[mood - 1].label;
 
-// Entries store the key, so backups from the original app keep working.
+// Entries store the key, so a label can change without touching saved days.
 export const PRESET_TAGS: Record<string, string> = {
   work: 'Work',
   rest: 'Rest',

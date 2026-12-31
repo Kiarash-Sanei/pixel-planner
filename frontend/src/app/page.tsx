@@ -1,5 +1,5 @@
-import Home from '@/features/calendar/CalendarPage';
+import CalendarPage from '@/features/calendar/CalendarPage';
 
 export default function Page() {
-  return <Home />;
+  return <CalendarPage />;
 }

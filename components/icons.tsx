@@ -13,6 +13,9 @@ function Icon({ size, stroke = 1.9, children }: { size: number; stroke?: number;
 export const ChevronLeft = () => <Icon size={18}><path d="m15 18-6-6 6-6" /></Icon>;
 export const ChevronRight = () => <Icon size={18}><path d="m9 18 6-6-6-6" /></Icon>;
 export const Check = () => <Icon size={14} stroke={3}><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>;
+export const Heart = () => (
+  <Icon size={16} stroke={2}><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" /></Icon>
+);
 export const Lock = () => (
   <Icon size={15}>
     <rect width="18" height="11" x="3" y="11" rx="2" />

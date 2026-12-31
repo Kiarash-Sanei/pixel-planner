@@ -2,6 +2,8 @@ import base64
 import binascii
 import datetime
 import json
+import secrets
+import zoneinfo
 from functools import wraps
 
 from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
@@ -14,6 +16,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .forms import DatePlanForm, EventForm, ProfileForm, clean_day
+from .ics import calendar_text
 from .models import DatePlan, Day, Event, Profile
 
 MAX_DAYS = 10000
@@ -151,6 +154,34 @@ def password(request):
     request.user.save(update_fields=["password"])
     update_session_auth_hash(request, request.user)
     return HttpResponse(status=204)
+
+
+# Calendar link
+
+
+@api("GET", "POST", "DELETE")
+def calendar_link(request):
+    """The secret address other calendars can read. POST turns it on, DELETE makes the old address stop working."""
+    row = Profile.objects.filter(user=request.user).first() or Profile(user=request.user)
+    if request.method == "POST":
+        zone = request.json.get("zone")
+        if not isinstance(zone, str) or zone not in zoneinfo.available_timezones():
+            raise ApiError("Unknown time zone.")
+        row.calendar_zone = zone
+        row.calendar_token = row.calendar_token or secrets.token_urlsafe(32)
+        row.save()
+    elif request.method == "DELETE" and row.calendar_token:
+        row.calendar_token = None
+        row.save()
+    return JsonResponse({"path": f"/api/calendar/{row.calendar_token}/" if row.calendar_token else None})
+
+
+@api("GET", "HEAD", public=True)
+def calendar_feed(request, token):
+    """Every event as iCalendar. Google can't log in, so knowing the token is the permission."""
+    row = get_object_or_404(Profile.objects.select_related("user"), calendar_token=token)
+    return HttpResponse(calendar_text(row.user.events.order_by("pk"), row.calendar_zone),
+                        content_type="text/calendar; charset=utf-8")
 
 
 # Moods

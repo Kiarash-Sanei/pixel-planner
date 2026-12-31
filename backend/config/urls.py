@@ -10,6 +10,8 @@ urlpatterns = [
     path("api/profile/", views.profile),
     path("api/profile/avatar/", views.avatar),
     path("api/profile/password/", views.password),
+    path("api/calendar/", views.calendar_link),
+    path("api/calendar/<str:token>/", views.calendar_feed),
     path("api/days/", views.days),
     path("api/days/<date:date>/", views.day),
     path("api/diary/<date:date>/", views.diary),

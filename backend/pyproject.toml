@@ -1,0 +1,13 @@
+[project]
+name = "mood-pixels-backend"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+  "django>=6.1,<6.2",
+  "dj-database-url>=3,<4",
+  "psycopg[binary]>=3.3,<4",
+]
+
+# Vercel runs this after installing dependencies, before the new version goes live.
+[tool.vercel.scripts]
+build = "python manage.py migrate --noinput && python manage.py ensure_user"

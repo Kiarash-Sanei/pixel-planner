@@ -38,7 +38,7 @@ class DiaryEntry(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="diary")
     date = models.DateField()
-    text = models.TextField()
+    text = models.TextField()  # HTML from the editor. Only show it through the editor, which drops unknown tags.
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

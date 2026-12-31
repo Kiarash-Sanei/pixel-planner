@@ -17,7 +17,7 @@ from .forms import DatePlanForm, EventForm, ProfileForm, clean_day
 from .models import DatePlan, Day, Event, Profile
 
 MAX_DAYS = 10000
-MAX_DIARY = 20000
+MAX_DIARY = 100_000
 MAX_AVATAR_BYTES = 200_000
 MAX_RANGE = datetime.timedelta(days=62)
 
@@ -214,13 +214,13 @@ def day(request, date):
 
 @api("GET", "PUT")
 def diary(request, date):
-    """Read or write one day's diary. `base` is the text the edit started from; empty text deletes the entry."""
+    """Read or write one day's diary, as the editor's HTML. `base` is the text the edit started from; empty text deletes the entry."""
     if request.method == "GET":
         entry = request.user.diary.filter(date=date).first()
         return JsonResponse({"text": entry.text if entry else ""})
     text = request.json.get("text")
     if not isinstance(text, str) or len(text) > MAX_DIARY or "\x00" in text:
-        raise ApiError(f"A diary entry can have up to {MAX_DIARY:,} characters.")
+        raise ApiError("This diary entry is too long.")
     with transaction.atomic():
         get_user_model().objects.select_for_update().get(pk=request.user.pk)
         entry = request.user.diary.filter(date=date).first()

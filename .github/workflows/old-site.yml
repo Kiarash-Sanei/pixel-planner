@@ -1,0 +1,32 @@
+# Publishes old-site/ to GitHub Pages, which forwards the app's first address to Vercel.
+name: Redirect the old site
+
+on:
+  push:
+    branches: [main]
+    paths: [old-site/**, .github/workflows/old-site.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp old-site/index.html old-site/404.html # Old links to any page forward too.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: old-site
+      - id: deployment
+        uses: actions/deploy-pages@v5

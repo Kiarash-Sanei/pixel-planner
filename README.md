@@ -25,6 +25,7 @@ Live at https://mood-pixels-nine.vercel.app (login required).
 | `app/`, `components/`, `lib/` | Next.js and React frontend |
 | `backend/` | Django API under `/api/`, with Postgres |
 | `vercel.json` | Runs both as one Vercel project on one domain |
+| `old-site/` | Forwards the old GitHub Pages address to the live site |
 
 ## Development
 

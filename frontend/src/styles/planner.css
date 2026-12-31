@@ -1,0 +1,99 @@
+/* Day planner */
+.event-serious { --event: #4a5a8a; --event-ink: #ffffff; }
+.event-fun { --event: #8a5a1c; --event-ink: #ffffff; }
+.plan-event { background: var(--event); color: var(--event-ink); }
+
+.chart-hint { margin: 10px 0 0; font-size: 0.82rem; color: var(--muted); }
+.plan-title { margin: 0; font-size: 1.18rem; font-weight: 650; }
+.hour-label { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.plan-scroll { border-top: 1px solid var(--line-strong); margin-top: 12px; }
+.plan-scroll { max-height: max(420px, 72dvh); overflow-y: auto; padding-block: 10px; }
+.plan-body { position: relative; height: 1200px; }
+.plan-body > .hour-label { position: absolute; transform: translateY(-50%); }
+.plan-grid {
+  position: absolute;
+  inset: 0 4px 0 46px;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 50px),
+    repeating-linear-gradient(to bottom, transparent 0 25px, var(--surface-alt) 25px 26px, transparent 26px 50px);
+}
+.plan-event {
+  position: absolute;
+  min-width: 0;
+  min-height: 20px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-align: start;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  box-shadow: 0 0 0 1px var(--surface);
+}
+.plan-event strong { font-weight: 600; }
+.plan-event span { font-size: 0.74rem; opacity: 0.9; }
+.plan-event.short { flex-direction: row; gap: 6px; padding-block: 1px; white-space: nowrap; }
+.plan-event.moving { opacity: 0.85; z-index: 3; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+button.plan-event:hover:not(:disabled) { background: var(--event); filter: brightness(1.08); }
+.plan-event .resize { position: absolute; inset: auto 0 0; height: 7px; cursor: ns-resize; }
+/* Dates */
+.date-start { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.date-start svg,
+.date-card h3 svg { color: #ff9db0; flex-shrink: 0; }
+.date-card { margin-top: 12px; padding: 12px 14px; border: 1px solid #7a4a56; border-radius: var(--radius-sm); background: #2b2024; }
+.date-card h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.date-card ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.date-card .mini-link { text-align: start; padding-inline: 0; font-size: 0.88rem; }
+.date-description { margin: 6px 0 0; font-size: 0.9rem; white-space: pre-line; overflow-wrap: anywhere; }
+.caption-date { color: #ff9db0; }
+.is-date { position: relative; }
+.is-date::after {
+  content: "♥" / "";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1;
+  color: #ffb3c1;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.mg-cell.is-date::after { inset: 4px 6px auto auto; font-size: 13px; }
+
+/* Done and hours */
+.kind-switch { justify-self: start; }
+.kind-switch .active { background: var(--accent); color: var(--accent-ink); }
+.hours-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
+.hours-serious strong { color: #a9b9e0; }
+.hours-fun strong { color: var(--m5); }
+.done-button {
+  min-width: 0;
+  min-height: 0;
+  width: 26px;
+  height: 20px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  background: rgba(20, 24, 21, 0.55);
+  color: rgba(236, 235, 227, 0.75);
+}
+.done-button svg { opacity: 0; }
+.done-button:hover svg { opacity: 0.6; }
+.done-button.is-done { background: var(--ink); color: var(--bg); }
+.done-button.is-done svg { opacity: 1; }
+.plan-grid .done-button { position: absolute; z-index: 2; margin-top: 3px; }
+.plan-event { padding-inline-end: 34px; }
+.plan-event.done { opacity: 0.62; }
+.plan-event.done strong { text-decoration: line-through; }
+
+.now-line { position: absolute; inset-inline: -4px 0; height: 2px; background: #ff7a6b; pointer-events: none; z-index: 2; }
+.now-line::before { content: ""; position: absolute; inset-inline-start: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }

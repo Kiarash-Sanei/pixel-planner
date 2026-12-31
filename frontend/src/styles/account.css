@@ -1,0 +1,25 @@
+/* Profile */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.avatar-large { width: 84px; height: 84px; font-size: 2rem; }
+.avatar-button { width: var(--tap-min); padding: 0; display: grid; place-items: center; border-radius: 50%; background: none; }
+.avatar-row { display: flex; align-items: center; gap: 16px; }
+.profile-menu {
+  position: absolute;
+  inset: calc(var(--top-gap) + 52px) max(16px, calc((100% - 70rem) / 2)) auto auto;
+  margin: 0;
+  width: 264px;
+}
+.profile-who { display: flex; align-items: center; gap: 12px; padding: 10px 12px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.profile-who div { min-width: 0; display: grid; justify-items: start; overflow-wrap: anywhere; }
+.profile-who div span { font-size: 0.82rem; color: var(--muted); }

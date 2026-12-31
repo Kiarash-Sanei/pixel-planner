@@ -1,0 +1,24 @@
+/* Login and forms */
+.login {
+  width: min(100%, 22rem);
+  margin-block: auto;
+  text-align: center;
+}
+.login .form { text-align: start; }
+.login h1 { margin: 0; font-size: 1.32rem; }
+
+.form { display: grid; gap: 12px; }
+.form label { display: grid; gap: 4px; font-size: 0.86rem; font-weight: 600; min-width: 0; }
+.form input:not([type="checkbox"], [type="radio"]) { min-height: var(--tap-min); font-weight: 400; }
+.form textarea { font-weight: 400; }
+.form .dialog-head { margin: 0; }
+dialog .form { gap: 16px; }
+dialog .form label,
+dialog .dropdown { gap: 6px; }
+.form-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.form .check-row { display: flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 500; }
+.form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.form legend { padding: 0 0 4px; font-size: 0.86rem; font-weight: 600; }
+.form-error { margin: 0; color: var(--danger); font-size: 0.88rem; }
+input[type="checkbox"],
+input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }

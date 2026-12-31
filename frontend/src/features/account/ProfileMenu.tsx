@@ -1,18 +1,19 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Key, LogOut, User } from '@/shared/ui/icons';
+import AgentsDialog from '@/features/agents/AgentsDialog';
+import { Key, LogOut, Robot, User } from '@/shared/ui/icons';
 import Avatar from './Avatar';
 import PasswordDialog from './PasswordDialog';
 import { shownName } from './profile';
 import ProfileDialog from './ProfileDialog';
 import { useSession } from './SessionProvider';
 
-/** The avatar in the header, its menu, and the two dialogs it opens. */
+/** The avatar in the header, its menu, and the dialogs it opens. */
 export default function ProfileMenu({ onLogOut }: { onLogOut: () => void }) {
   const { profile } = useSession();
   const menu = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<'profile' | 'password' | null>(null);
+  const [open, setOpen] = useState<'profile' | 'password' | 'agents' | null>(null);
   const choose = (action: () => void) => () => {
     menu.current?.hidePopover();
     action();
@@ -33,10 +34,12 @@ export default function ProfileMenu({ onLogOut }: { onLogOut: () => void }) {
         </div>
         <button type="button" className="menu-item" onClick={choose(() => setOpen('profile'))}><User />Edit profile</button>
         <button type="button" className="menu-item" onClick={choose(() => setOpen('password'))}><Key />Change password</button>
+        <button type="button" className="menu-item" onClick={choose(() => setOpen('agents'))}><Robot />Connected agents</button>
         <button type="button" className="menu-item" onClick={choose(onLogOut)}><LogOut />Log out</button>
       </div>
       {open === 'profile' && <ProfileDialog onClose={() => setOpen(null)} />}
       {open === 'password' && <PasswordDialog onClose={() => setOpen(null)} />}
+      {open === 'agents' && <AgentsDialog onClose={() => setOpen(null)} />}
     </>
   );
 }

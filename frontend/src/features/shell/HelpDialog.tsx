@@ -14,6 +14,11 @@ export default function HelpDialog({ onClose, onClearAll }: { onClose: () => voi
       </section>
 
       <section className="dialog-section">
+        <h3>AI agents</h3>
+        <p>Claude, ChatGPT and other agents can use your planner for you. Open the profile menu and choose “Connected agents” to add one, see what it changed, or disconnect it.</p>
+      </section>
+
+      <section className="dialog-section">
         <h3>Clear moods</h3>
         <p>Removes every mood, tag and note. Your diary, events and dates stay.</p>
         <div className="dialog-btn-row">

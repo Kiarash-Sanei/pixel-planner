@@ -14,6 +14,7 @@ export const ChevronRight = () => <Icon size={18}><path d="m9 18 6-6-6-6" /></Ic
 export const ChevronDown = () => <Icon size={18}><path d="m6 9 6 6 6-6" /></Icon>;
 export const User = () => <Icon size={18}><circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></Icon>;
 export const Key = () => <Icon size={18}><circle cx="8" cy="15" r="4" /><path d="m11 12 8.5-8.5M16 7l3 3" /></Icon>;
+export const Robot = () => <Icon size={18}><rect width="16" height="11" x="4" y="8" rx="3" /><path d="M12 8V4M9 13v1M15 13v1M1.5 12.5v3M22.5 12.5v3" /></Icon>;
 export const LogOut = () => <Icon size={18}><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H10" /></Icon>;
 export const Check = () => <Icon size={14} stroke={3}><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>;
 export const Heart = () => (

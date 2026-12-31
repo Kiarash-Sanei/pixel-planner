@@ -61,6 +61,10 @@ def occurrence_of(event, date):
         raise Problem(GONE, 409)
 
 
+def found(user, event_id):
+    return get_object_or_404(user.events, pk=event_id)
+
+
 def locked(user, event_id):
     return get_object_or_404(user.events.select_for_update(), pk=event_id)
 

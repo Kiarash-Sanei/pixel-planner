@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Mood Pixels' },
 };
 
-export const viewport: Viewport = { themeColor: '#f5f3ec', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#141815', viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

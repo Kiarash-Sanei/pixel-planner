@@ -23,6 +23,18 @@ class Day(models.Model):
         ]
 
 
+class DiaryEntry(models.Model):
+    """What the user wrote about a day. Separate from Day, which needs a mood."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="diary")
+    date = models.DateField()
+    text = models.TextField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "date"], name="diary_unique_per_user")]
+
+
 class Event(models.Model):
     """A calendar event. A repeating event is one row, expanded when read."""
 

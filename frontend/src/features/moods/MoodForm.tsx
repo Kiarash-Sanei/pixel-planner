@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { MoodIcon } from '@/shared/ui/icons';
 import { MAX_NOTE_LENGTH, MAX_TAGS, MAX_TAG_LENGTH } from './entries';
+import MoodIcon from './MoodIcon';
 import { MOODS, PRESET_TAGS, sameTag, tagLabel, type Mood } from './moods';
 
 export type Draft = { mood: Mood | null; tags: string[]; note: string };
@@ -17,7 +17,7 @@ type Props = {
   notify: (message: string) => void;
 };
 
-export default function Logger(props: Props) {
+export default function MoodForm(props: Props) {
   const { value, saved, dirty, onEdit, onSave, onRemove, notify } = props;
   const [tagText, setTagText] = useState('');
 

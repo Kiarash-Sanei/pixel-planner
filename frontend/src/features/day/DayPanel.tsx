@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '@/features/account/SessionProvider';
 import type { Entry } from '@/features/moods/entries';
-import Logger, { type Draft } from '@/features/moods/MoodForm';
+import MoodForm, { type Draft } from '@/features/moods/MoodForm';
 import { errorText } from '@/shared/lib/api';
 import { formatDay, formatWeekday, isDateKey, parts, shiftDay, toDate } from '@/shared/lib/dates';
 import { formatJalali } from '@/shared/lib/jalali';
@@ -102,7 +102,7 @@ export default function DayPanel({ date, today }: Props) {
       </div>
 
       {date > today ? <p className="prompt-line">You can log a mood once this day arrives.</p> : (
-        <Logger value={value} saved={Boolean(saved)} dirty={Boolean(edit)} notify={notify}
+        <MoodForm value={value} saved={Boolean(saved)} dirty={Boolean(edit)} notify={notify}
           onEdit={draft => setEdit({ draft, base })} onSave={save} onRemove={remove} />
       )}
     </section>

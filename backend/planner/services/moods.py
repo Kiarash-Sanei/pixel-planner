@@ -37,6 +37,19 @@ def save_days(user, raw, replace=False):
                                 update_fields=["mood", "tags", "note", "updated_at"])
 
 
+@transaction.atomic
+def edit_day(user, date, changes):
+    """Change only some of a day's fields, or remove it with None. Returns the entry before and after."""
+    lock(user)
+    current = user.days.filter(date=date).first()
+    before = day_json(current) if current else None
+    if changes is not None:
+        if not before and "mood" not in changes:
+            raise Problem("Choose a `mood` too: this day has none yet.")
+        changes = {**(before or {}), **changes}
+    return before, change_day(user, date, before, changes)
+
+
 def change_day(user, date, base, entry):
     """Save one day, or remove it when `entry` is None. `base` is the entry the edit started from."""
     with transaction.atomic():

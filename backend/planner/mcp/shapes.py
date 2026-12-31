@@ -11,6 +11,7 @@ PRESET_TAGS = {"work": "Work", "rest": "Rest", "move": "Exercise", "focus": "Foc
                "family": "Family", "sleep": "Sleep", "outside": "Outdoors"}
 TAG_KEYS = {label.lower(): key for key, label in PRESET_TAGS.items()}
 DAY = datetime.timedelta(days=1)
+VERSION = {"type": "string", "description": "The `version` you got when you read it. Refused if it changed since then."}
 
 
 def day_facts(date):
@@ -25,6 +26,18 @@ def tag_key(tag):
     """Presets are stored by key, whatever name or capitals were used."""
     tag = tag.strip()
     return TAG_KEYS.get(tag.lower(), tag)
+
+
+def read_mood_fields(fields):
+    """The agent's names as the values that are stored."""
+    read = dict(fields)
+    if "mood" in read:
+        read["mood"] = MOODS.index(read["mood"]) + 1
+    if "tags" in read:
+        read["tags"] = [tag_key(tag) for tag in read["tags"]]
+        if len({tag.lower() for tag in read["tags"]}) < len(read["tags"]):
+            raise Problem("A tag appears twice.")
+    return read
 
 
 def mood_facts(day):

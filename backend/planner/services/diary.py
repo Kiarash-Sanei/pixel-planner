@@ -20,6 +20,12 @@ def read(user, date):
     return entry.text if entry else ""
 
 
+def lock_and_read(user, date):
+    """For changing text inside a transaction without missing what someone else writes meanwhile."""
+    lock(user)
+    return read(user, date)
+
+
 def write(user, date, text, base):
     """Save the editor's HTML and return what was kept. `base` is the text the edit started from; empty text deletes."""
     if not isinstance(text, str) or len(text) > MAX_LENGTH or "\x00" in text:

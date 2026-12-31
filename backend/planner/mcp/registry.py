@@ -79,7 +79,7 @@ def choice(description, *values):
     return {"enum": list(values), "description": description}
 
 
-def tool(title, needs, required=(), read_only=None, **params):
+def tool(title, needs, required=(), /, read_only=None, **params):
     """Declare a tool. Its name and description come from the function."""
     needs = tuple(needs.split())
     dates = tuple((name, param["is"]) for name, param in params.items() if "is" in param)

@@ -420,7 +420,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
 input:not([type="checkbox"], [type="radio"]),
-select,
 textarea {
   width: 100%;
   min-width: 0;
@@ -434,7 +433,6 @@ textarea {
 }
 
 input:not([type="checkbox"], [type="radio"]):focus,
-select:focus,
 textarea:focus {
   border-color: var(--accent);
   outline: none;
@@ -1065,7 +1063,7 @@ button.menu-item:hover:not(:disabled) { background: var(--line-strong); }
 .avatar-row { display: flex; align-items: center; gap: 16px; }
 .profile-menu {
   position: absolute;
-  inset: 90px max(16px, calc((100% - 70rem) / 2)) auto auto;
+  inset: calc(var(--top-gap) + 52px) max(16px, calc((100% - 70rem) / 2)) auto auto;
   margin: 0;
   width: 264px;
 }
@@ -1084,8 +1082,7 @@ button.menu-item:hover:not(:disabled) { background: var(--line-strong); }
 
 .form { display: grid; gap: 12px; }
 .form label { display: grid; gap: 4px; font-size: 0.86rem; font-weight: 600; min-width: 0; }
-.form input:not([type="checkbox"], [type="radio"]),
-.form select { min-height: var(--tap-min); font-weight: 400; }
+.form input:not([type="checkbox"], [type="radio"]) { min-height: var(--tap-min); font-weight: 400; }
 .form textarea { font-weight: 400; }
 .form .dialog-head { margin: 0; }
 dialog .form { gap: 16px; }

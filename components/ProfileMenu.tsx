@@ -90,7 +90,7 @@ function ProfileDialog({ onClose }: { onClose: () => void }) {
       <form className="form" onSubmit={submit}>
         <div className="dialog-head">
           <h2 id="profile-title">Edit profile</h2>
-          <button type="button" className="btn-soft-sm" onClick={onClose}>Close</button>
+          <button type="button" aria-label="Close" onClick={onClose}>×</button>
         </div>
         <div className="avatar-row">
           <Avatar profile={profile} large />
@@ -144,7 +144,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
       <form className="form" onSubmit={submit}>
         <div className="dialog-head">
           <h2 id="password-title">Change password</h2>
-          <button type="button" className="btn-soft-sm" onClick={onClose}>Close</button>
+          <button type="button" aria-label="Close" onClick={onClose}>×</button>
         </div>
         <input type="text" name="username" autoComplete="username" value={profile.username} readOnly hidden />
         <label>Current password

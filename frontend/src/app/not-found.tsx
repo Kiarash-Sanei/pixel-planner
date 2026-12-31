@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Shell from '@/features/shell/Shell';
 
-export const metadata: Metadata = { title: 'Page not found · Mood Pixels' };
+export const metadata: Metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (

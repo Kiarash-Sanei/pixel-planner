@@ -7,7 +7,7 @@ type Props = { params: Promise<{ date: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { date } = await params;
-  return isDateKey(date) ? { title: `${formatLong(toDate(date))} · Mood Pixels` } : {};
+  return isDateKey(date) ? { title: formatLong(toDate(date)), robots: { index: false } } : {};
 }
 
 export default async function Page({ params }: Props) {

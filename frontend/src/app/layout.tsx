@@ -2,15 +2,18 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import SessionProvider from '@/features/account/SessionProvider';
 import NoticesProvider from '@/shared/ui/Notices';
+import { SITE } from '@/shared/lib/site';
 import { THEME } from '@/shared/lib/theme';
 import '@/styles/index.css';
 
 export const metadata: Metadata = {
-  title: 'Mood Pixels',
-  description: 'A private daily planner, diary and mood tracker.',
-  manifest: '/manifest.webmanifest',
-  icons: { icon: '/icons/app-192.png', apple: '/icons/app-180.png' },
-  appleWebApp: { capable: true, title: 'Mood Pixels' },
+  metadataBase: new URL(SITE.url),
+  title: { default: `${SITE.name}: daily planner, diary and mood tracker`, template: `%s · ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  appleWebApp: { capable: true, title: SITE.name },
+  openGraph: { type: 'website', siteName: SITE.name, title: SITE.name, description: SITE.tagline, url: '/', locale: 'en_US' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = { themeColor: THEME.bg, viewportFit: 'cover' };

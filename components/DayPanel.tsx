@@ -13,10 +13,10 @@ import { useSession } from './Session';
 const BLANK: Draft = { mood: null, tags: [], note: '' };
 
 type Edit = { draft: Draft; base?: Entry };
-type Props = { date: string; today: string; planLink?: boolean };
+type Props = { date: string; today: string };
 
 /** Date navigation plus the mood log for one day. Give it `key={date}`. */
-export default function DayPanel({ date, today, planLink }: Props) {
+export default function DayPanel({ date, today }: Props) {
   const { entries, saveDay } = useSession();
   const { notify, offerUndo } = useNotices();
   const router = useRouter();
@@ -92,7 +92,6 @@ export default function DayPanel({ date, today, planLink }: Props) {
               onChange={event => open(event.target.value)} />
             <button type="button" className="mini-link" onClick={openPicker}>Pick date</button>
             {!isToday && <button type="button" className="mini-link" onClick={() => open(today)}>Today</button>}
-            {planLink && <button type="button" className="mini-link" onClick={() => open(date)}>Open plan</button>}
           </div>
         </div>
         <button type="button" className="icon-btn" aria-label="Next day" onClick={() => open(shiftDay(date, 1))}>

@@ -2,14 +2,9 @@
 
 import { useToday } from '@/lib/today';
 import ChartPanel from './ChartPanel';
-import DayPanel from './DayPanel';
 
+/** The calendar. Moods are only set on a day's own page. */
 export default function Home() {
   const today = useToday();
-  return today && (
-    <div className="workbench">
-      <DayPanel key={today} date={today} today={today} planLink />
-      <ChartPanel today={today} />
-    </div>
-  );
+  return today && <ChartPanel today={today} />;
 }

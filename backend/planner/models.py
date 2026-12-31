@@ -16,6 +16,9 @@ class Profile(models.Model):
     # Secret part of the address Google Calendar reads the events from. Empty means the link is off.
     calendar_token = models.CharField(max_length=64, null=True, unique=True)
     calendar_zone = models.CharField(max_length=64, default="UTC")
+    # First and last day the link covers. Both empty means every event.
+    calendar_from = models.DateField(null=True)
+    calendar_to = models.DateField(null=True)
     updated_at = models.DateTimeField(auto_now=True)
 
 

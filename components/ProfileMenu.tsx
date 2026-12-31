@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { errorText } from '@/lib/api';
 import { changePassword, deleteAvatar, saveNames, shownName, uploadAvatar, type Profile } from '@/lib/profile';
+import { Key, LogOut, User } from './icons';
 import { useNotices } from './Notices';
 import { useSession } from './Session';
 
@@ -28,7 +29,7 @@ export default function ProfileMenu({ onLogOut }: { onLogOut: () => void }) {
       <button type="button" className="avatar-button" popoverTarget="profile-menu" aria-label={`Profile: ${shownName(profile)}`}>
         <Avatar profile={profile} />
       </button>
-      <div id="profile-menu" ref={menu} popover="auto" className="profile-menu">
+      <div id="profile-menu" ref={menu} popover="auto" className="menu profile-menu">
         <div className="profile-who">
           <Avatar profile={profile} />
           <div>
@@ -36,9 +37,9 @@ export default function ProfileMenu({ onLogOut }: { onLogOut: () => void }) {
             <span dir="auto">{[profile.name !== shownName(profile) && profile.name, profile.username].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
-        <button type="button" onClick={choose(() => setOpen('profile'))}>Edit profile</button>
-        <button type="button" onClick={choose(() => setOpen('password'))}>Change password</button>
-        <button type="button" onClick={choose(onLogOut)}>Log out</button>
+        <button type="button" className="menu-item" onClick={choose(() => setOpen('profile'))}><User />Edit profile</button>
+        <button type="button" className="menu-item" onClick={choose(() => setOpen('password'))}><Key />Change password</button>
+        <button type="button" className="menu-item" onClick={choose(onLogOut)}><LogOut />Log out</button>
       </div>
       {open === 'profile' && <ProfileDialog onClose={() => setOpen(null)} />}
       {open === 'password' && <PasswordDialog onClose={() => setOpen(null)} />}

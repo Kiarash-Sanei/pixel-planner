@@ -6,13 +6,10 @@ const REPO_URL = 'https://github.com/Kiarash-Sanei/mood-pixels';
 
 type Props = {
   ref: RefObject<HTMLDialogElement | null>;
-  onExportJson: () => void;
-  onImport: (file: File) => void;
   onClearAll: () => void;
 };
 
-export default function HelpDialog({ ref, onExportJson, onImport, onClearAll }: Props) {
-  const file = useRef<HTMLInputElement>(null);
+export default function HelpDialog({ ref, onClearAll }: Props) {
   const [armed, setArmed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -46,18 +43,8 @@ export default function HelpDialog({ ref, onExportJson, onImport, onClearAll }: 
       </section>
 
       <section className="dialog-section">
-        <h3>Mood backup</h3>
-        <p>Importing merges a backup by date, and you can undo it. Backups contain moods, tags and notes, but not events, diary or dates.</p>
-        <div className="dialog-btn-row">
-          <button type="button" className="btn-soft" onClick={onExportJson}>Export JSON</button>
-          <button type="button" className="btn-soft" onClick={() => file.current?.click()}>Import JSON</button>
-          <input ref={file} type="file" accept=".json,application/json" hidden
-            onChange={e => {
-              const source = e.target.files?.[0];
-              e.target.value = '';
-              if (source) onImport(source);
-            }} />
-        </div>
+        <h3>Clear moods</h3>
+        <p>Removes every mood, tag and note. Your diary, events and dates stay.</p>
         <div className="dialog-btn-row">
           <button type="button" className="btn-danger-ghost" onClick={clear}>
             {armed ? 'Tap again to confirm' : 'Clear all moods'}

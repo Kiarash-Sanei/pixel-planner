@@ -3,9 +3,6 @@ import { streak, yearStats, type Entries } from './entries';
 import { inHours, type Hours } from './events';
 import { MOODS } from './moods';
 
-export const backupJson = (entries: Entries) =>
-  JSON.stringify({ app: 'mood-pixels', schema: 1, exportedAt: new Date().toISOString(), entries }, null, 2);
-
 export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

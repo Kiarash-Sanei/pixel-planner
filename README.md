@@ -14,7 +14,7 @@ Live at https://mood-pixels-nine.vercel.app (login required).
 - **Jalali dates** next to the Gregorian ones
 - **Year and month views** with mood filters, streak, average, top tag, hours done and hearts on dates
 - **Google Calendar**: subscribe to all events, or a range of dates, through a secret link that can be turned off
-- **Mood backups** as JSON, and the year as a PNG with hours done, without notes, tags or titles
+- **The year as a PNG** with hours done, without notes, tags or titles
 - **Profile** with a picture, name, nickname and password change
 - **Login** for one user. There is no sign-up
 

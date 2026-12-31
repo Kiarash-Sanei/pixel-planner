@@ -3,15 +3,10 @@
 import Link from 'next/link';
 import { useRef, type ReactNode } from 'react';
 import { errorText } from '@/lib/api';
-import { todayKey } from '@/lib/dates';
-import { cleanEntries } from '@/lib/entries';
-import { backupJson, download } from '@/lib/files';
 import HelpDialog from './HelpDialog';
 import { useNotices } from './Notices';
 import ProfileMenu from './ProfileMenu';
 import { useSession } from './Session';
-
-const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 /** Header, account actions and Help, around every page. */
 export default function Shell({ children }: { children: ReactNode }) {
@@ -34,26 +29,6 @@ export default function Shell({ children }: { children: ReactNode }) {
     offerUndo('All moods cleared', () => mergeAll(entries));
   });
 
-  const importFile = (source: File) => attempt(async () => {
-    if (source.size > MAX_IMPORT_BYTES) return notify('File too large (max 2 MB).');
-    let incoming;
-    try {
-      incoming = cleanEntries(JSON.parse(await source.text()));
-    } catch {
-      return notify('Invalid backup file.');
-    }
-    const count = Object.keys(incoming).length;
-    if (!count) return notify('No moods found in that file.');
-    await mergeAll(incoming);
-    help.current?.close();
-    offerUndo(`Imported ${count} ${count === 1 ? 'mood' : 'moods'}`, () => replaceAll(entries));
-  });
-
-  const exportJson = () => {
-    download(new Blob([backupJson(entries)], { type: 'application/json' }), `mood-pixels-backup-${todayKey()}.json`);
-    notify('JSON backup downloaded');
-  };
-
   return (
     <main className="shell">
       <header className="topbar">
@@ -64,7 +39,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       {children}
-      <HelpDialog ref={help} onExportJson={exportJson} onImport={importFile} onClearAll={clearAll} />
+      <HelpDialog ref={help} onClearAll={clearAll} />
     </main>
   );
 }

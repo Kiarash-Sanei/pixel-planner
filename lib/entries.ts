@@ -1,53 +1,14 @@
-import { isDateKey, shiftDay } from './dates';
-import { sameTag, type Mood } from './moods';
+import { shiftDay } from './dates';
+import { type Mood } from './moods';
 
 export const MAX_TAGS = 5;
 export const MAX_TAG_LENGTH = 20;
 export const MAX_NOTE_LENGTH = 140;
-const MAX_ENTRIES = 10000;
 
 export type Entry = { mood: Mood; tags: string[]; note: string };
 export type Entries = Record<string, Entry>;
 
 export const sameEntry = (a?: Entry, b?: Entry) => JSON.stringify(a) === JSON.stringify(b);
-
-function cleanEntry(raw: unknown): Entry | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const { mood, tags, note, demo } = raw as Record<string, unknown>;
-  // The original app marked its built-in sample data this way. Never load it.
-  if (demo) return null;
-  const value = Number(mood);
-  if (!Number.isInteger(value) || value < 1 || value > 5) return null;
-
-  const kept: string[] = [];
-  for (const item of Array.isArray(tags) ? tags : []) {
-    if (typeof item !== 'string') continue;
-    const tag = item.trim().slice(0, MAX_TAG_LENGTH);
-    if (tag && !kept.some(t => sameTag(t, tag))) kept.push(tag);
-    if (kept.length === MAX_TAGS) break;
-  }
-  return {
-    mood: value as Mood,
-    tags: kept,
-    note: typeof note === 'string' ? note.trim().slice(0, MAX_NOTE_LENGTH) : '',
-  };
-}
-
-/** Accepts a stored record or backup file: `{ entries: {...} }` or a bare date map. */
-export function cleanEntries(raw: unknown): Entries {
-  const result: Entries = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return result;
-  const nested = (raw as { entries?: unknown }).entries;
-  const source = nested && typeof nested === 'object' ? nested : raw;
-  let count = 0;
-  for (const [key, value] of Object.entries(source)) {
-    const entry = isDateKey(key) ? cleanEntry(value) : null;
-    if (!entry) continue;
-    result[key] = entry;
-    if (++count === MAX_ENTRIES) break;
-  }
-  return result;
-}
 
 export function streak(entries: Entries, today: string): number {
   // Today still counts as open until it is logged.

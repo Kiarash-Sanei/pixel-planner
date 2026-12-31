@@ -8,7 +8,7 @@ Next.js frontend at the root, Django and Postgres API in `backend/`, deployed to
 - Event times are wall-clock times without a time zone. Dates are local `YYYY-MM-DD` keys from `lib/dates.ts`; never derive them from the current time with `toISOString()`.
 - A repeating event is one row, expanded in `Event.occurrences`. Event ends are exclusive. `done_dates` and `skipped_dates` hold occurrence start dates.
 - API paths end with a slash.
-- Keep the mood backup format compatible with existing files. The year PNG must never contain notes, tags or titles.
+- All data lives in the database. Do not store it in the browser or add JSON files for it. The year PNG must never contain notes, tags or titles.
 - The diary is HTML. Only show it through `components/RichText.tsx`, which drops unknown tags; never inject it into the page.
 - Dark theme only. Use the color variables in `app/globals.css`.
 

@@ -10,6 +10,7 @@ import logging
 import re
 
 from django.conf import settings
+from django.core.exceptions import RequestDataTooBig
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
@@ -94,6 +95,8 @@ def _error(rpc_id, error):
 def _parse(request):
     try:
         message = json.loads(request.body)
+    except RequestDataTooBig:
+        raise RpcError(INVALID, "That is too large to send at once.", 413)
     except ValueError:
         raise RpcError(PARSE, "The body is not valid JSON.", 400)
     if not isinstance(message, dict) or message.get("jsonrpc") != "2.0" or not isinstance(message.get("method"), str) \

@@ -1,5 +1,6 @@
 import datetime
 import secrets
+from urllib.parse import urlencode
 
 from ..ics import calendar_text
 from .account import profile_of
@@ -15,6 +16,11 @@ def link_json(profile):
         "from": profile.calendar_from,
         "to": profile.calendar_to,
     }
+
+
+def google_address(address):
+    """Google's page for adding a calendar. It asks the user to confirm."""
+    return "https://calendar.google.com/calendar/r?" + urlencode({"cid": address.replace("https://", "webcal://").replace("http://", "webcal://")})
 
 
 def turn_on(user, zone, first=None, last=None):

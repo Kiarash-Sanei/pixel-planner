@@ -1,1 +1,1 @@
-from . import account, dates, diary, events, look, moods  # noqa: F401
+from . import account, calendar, dates, diary, events, look, moods  # noqa: F401

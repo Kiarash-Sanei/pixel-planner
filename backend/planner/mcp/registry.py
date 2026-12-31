@@ -1,5 +1,6 @@
 """How tools are declared, checked and called."""
 
+import contextlib
 import datetime
 import json
 import re
@@ -30,6 +31,7 @@ class Tool:
     dates: tuple
     run: Callable
     read_only: bool
+    atomic: bool
     validator: Draft202012Validator = field(repr=False)
 
     def listed(self):
@@ -79,8 +81,8 @@ def choice(description, *values):
     return {"enum": list(values), "description": description}
 
 
-def tool(title, needs, required=(), /, read_only=None, **params):
-    """Declare a tool. Its name and description come from the function."""
+def tool(title, needs, required=(), /, read_only=None, atomic=True, **params):
+    """Declare a tool. Its name and description come from the function. Atomic ones change nothing if they fail."""
     needs = tuple(needs.split())
     dates = tuple((name, param["is"]) for name, param in params.items() if "is" in param)
     params = {name: {key: value for key, value in param.items() if key != "is"} for name, param in params.items()}
@@ -91,7 +93,7 @@ def tool(title, needs, required=(), /, read_only=None, **params):
         Draft202012Validator.check_schema(schema)
         TOOLS[function.__name__] = Tool(
             function.__name__, title, " ".join(function.__doc__.split()), needs, schema, dates, function,
-            read_only if read_only is not None else not {"write", "delete", "account"} & set(needs), Draft202012Validator(schema))
+            read_only if read_only is not None else not {"write", "delete", "account"} & set(needs), atomic, Draft202012Validator(schema))
         return function
 
     return declare
@@ -145,7 +147,7 @@ def call(agent, name, arguments):
             given.pop("calendar", None)
     given = {re.sub("^from$", "first", re.sub("^to$", "last", key)): value for key, value in given.items()}
     try:
-        with transaction.atomic():
+        with transaction.atomic() if found.atomic else contextlib.nullcontext():
             answer = found.run(agent, **given)
             if not found.read_only:
                 target = next((given[key] for key in ("date", "occurrence", "starts_at", "event_id", "agent_id") if given.get(key)), "")

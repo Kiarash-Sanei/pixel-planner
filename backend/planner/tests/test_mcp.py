@@ -37,7 +37,7 @@ class McpTest(ApiTest):
                                  headers={"Authorization": f"Bearer {token or self.token}", **{k: v for k, v in extra.items() if v is not None}})
         return response.status_code, response.json() if response.content else None
 
-    def use(self, name, token=None, **arguments):
+    def use(self, name, token=None, /, **arguments):
         """A tool's answer. Fails the test if the tool refused."""
         arguments = {key.rstrip("_"): value for key, value in arguments.items()}
         status, body = self.send("tools/call", {"name": name, "arguments": arguments}, token)
@@ -45,7 +45,7 @@ class McpTest(ApiTest):
         self.assertFalse(body["result"]["isError"], body["result"]["content"][0]["text"])
         return body["result"]["structuredContent"]
 
-    def refused(self, name, token=None, **arguments):
+    def refused(self, name, token=None, /, **arguments):
         """Why a tool refused."""
         arguments = {key.rstrip("_"): value for key, value in arguments.items()}
         result = self.send("tools/call", {"name": name, "arguments": arguments}, token)[1]["result"]

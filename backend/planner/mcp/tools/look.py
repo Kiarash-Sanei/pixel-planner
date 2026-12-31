@@ -1,10 +1,11 @@
 """Reading and finding things. None of these change anything."""
 
+import base64
 import datetime
 
-from ...services import clock, dates, diary, events, jalali, moods, richtext, stats
+from ...services import clock, dates, diary, events, jalali, moods, poster, richtext, stats
 from ...services.problem import Problem, version_of
-from ..registry import PERMISSION_HELP, choice, date, number, text, tool
+from ..registry import PERMISSION_HELP, Images, choice, date, number, text, tool
 from ..shapes import DAY, MOODS, PRESET_TAGS, day_facts, event_facts, events_facts, mood_facts, span, tag_name, versions, without_empty
 
 PAGE = 200
@@ -228,3 +229,10 @@ def search(agent, query, first=None, last=None):
 def convert_date(agent, date):
     """The same day in the Gregorian and the Jalali calendar, with its weekday."""
     return {**day_facts(date), "jalali_words": jalali.words(date)}
+
+
+@tool("Get the year image", "read", ["year"], year=number("A Gregorian year, 1970 to 2100.", minimum=1970, maximum=2100))
+def get_year_image(agent, year):
+    """The year as a PNG picture: a pixel per day colored by mood, with done hours and totals. No notes, tags or titles."""
+    picture = poster.year_png(agent.user, year, clock.today(agent.user))
+    return Images({"year": year}, (base64.b64encode(picture).decode(), "image/png"))

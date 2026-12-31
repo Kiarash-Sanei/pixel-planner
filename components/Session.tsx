@@ -2,10 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { LOGGED_OUT, api, errorText, fetchDays, mergeDays, putDay, replaceDays } from '@/lib/api';
+import type { Profile } from '@/lib/profile';
 import { sameEntry, type Entries, type Entry } from '@/lib/entries';
 
 type Session = {
-  username: string;
+  profile: Profile;
+  setProfile: (profile: Profile) => void;
   entries: Entries;
   /** Shows at once, then saves. Rejects, and puts the old entry back, if the server refuses. */
   saveDay: (date: string, entry: Entry | null, base?: Entry) => Promise<void>;
@@ -17,7 +19,7 @@ type Session = {
 const Context = createContext<Session | null>(null);
 export const useSession = () => useContext(Context)!;
 
-type Status = { is: 'loading' } | { is: 'guest' } | { is: 'error'; message: string } | { is: 'ready'; username: string };
+type Status = { is: 'loading' } | { is: 'guest' } | { is: 'error'; message: string } | { is: 'ready'; profile: Profile };
 
 export default function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>({ is: 'loading' });
@@ -38,10 +40,10 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     try {
-      const { username } = await api<{ username: string | null }>('GET', 'me/');
-      if (!username) return setStatus({ is: 'guest' });
+      const profile = await api<Profile | { username: null }>('GET', 'me/');
+      if (profile.username === null) return setStatus({ is: 'guest' });
       accept(await fetchDays());
-      setStatus({ is: 'ready', username });
+      setStatus({ is: 'ready', profile });
     } catch (error) {
       setStatus({ is: 'error', message: errorText(error) });
     }
@@ -83,6 +85,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
       return next;
     };
     return {
+      setProfile: (profile: Profile) => setStatus({ is: 'ready', profile }),
       saveDay: async (date: string, entry: Entry | null, base?: Entry) => {
         if (!sameEntry(shown.current[date], base)) {
           throw Error('This day was changed somewhere else. Copy your note, then reload.');
@@ -109,7 +112,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [accept, show]);
 
-  if (status.is === 'ready') return <Context value={{ username: status.username, entries, ...actions }}>{children}</Context>;
+  if (status.is === 'ready') return <Context value={{ profile: status.profile, entries, ...actions }}>{children}</Context>;
   if (status.is === 'guest') return <Login onDone={load} />;
   return (
     <main className="login">

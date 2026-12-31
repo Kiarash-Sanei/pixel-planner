@@ -1,6 +1,6 @@
 # Mood Pixels
 
-A private daily planner, diary and mood tracker. Plan any day from 00:00 to 24:00, write about it, log how it felt, and watch the year fill with color.
+A private daily planner, diary and mood tracker. Plan any day from 00:00 to 24:00, write about it, log how it felt, and watch the year fill with color. AI agents such as Claude and ChatGPT can do all of it for you.
 
 Live at https://mood-pixels-nine.vercel.app (login required).
 
@@ -15,6 +15,7 @@ Live at https://mood-pixels-nine.vercel.app (login required).
 - **Year and month views** with mood filters, streak, average, top tag, hours done and hearts on dates
 - **Google Calendar**: subscribe to all events, or a range of dates, through a secret link that can be turned off
 - **The year as a PNG** with hours done, without notes, tags or titles
+- **AI agents**: an [MCP](https://modelcontextprotocol.io) server with 36 tools covers everything on the site. You choose what each agent may do, see what it changed, and can disconnect it. See [Connect an AI agent](docs/mcp.md)
 - **Profile** with a picture, name, nickname and password change
 - **Login** for one user. There is no sign-up
 
@@ -22,8 +23,13 @@ Live at https://mood-pixels-nine.vercel.app (login required).
 
 | Path | Contents |
 |---|---|
-| `app/`, `components/`, `lib/` | Next.js and React frontend |
-| `backend/` | Django API under `/api/`, with Postgres |
+| `frontend/src/app/` | Next.js pages, icon, social image and manifest |
+| `frontend/src/features/` | One folder per part of the site: `calendar`, `planner`, `diary`, `moods`, `account`, `agents` and so on |
+| `frontend/src/shared/`, `styles/` | Helpers and controls that several features use, and the CSS |
+| `backend/planner/services/` | What the app does and its rules. The API and the agent tools both call these |
+| `backend/planner/api/` | The site's JSON API and the agents' login |
+| `backend/planner/mcp/` | The MCP server and its tools |
+| `docs/mcp.md` | How to connect an AI agent |
 | `vercel.json` | Runs both as one Vercel project on one domain |
 | `old-site/` | Forwards the old GitHub Pages address to the live site |
 
@@ -38,7 +44,7 @@ createdb mood_pixels
 cd backend
 cp .env.example .env   # then set DATABASE_URL and APP_PASSWORD
 python3 -m venv .venv
-.venv/bin/pip install "django>=6.1,<6.2" "dj-database-url>=3,<4" "psycopg[binary]>=3.3,<4" tzdata
+.venv/bin/pip install $(.venv/bin/python -c "import tomllib; print(*(d.replace(' ', '') for d in tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']))")
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py ensure_user
 .venv/bin/python manage.py runserver 8000
@@ -47,11 +53,12 @@ python3 -m venv .venv
 Frontend, in another terminal:
 
 ```sh
+cd frontend
 npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. Run the API tests with `.venv/bin/python manage.py test` in `backend/`.
+Then open http://localhost:3000. Run `.venv/bin/python manage.py test` in `backend/` for the tests, and `npm run build` in `frontend/` to check the types. Agents on your computer can use `http://localhost:3000/api/mcp/`.
 
 ## Deployment
 
@@ -71,15 +78,20 @@ Forgot the password? Set `APP_PASSWORD` and run `python manage.py ensure_user --
 | Table | One row per | Main fields |
 |---|---|---|
 | `auth_user` | user | username, password hash |
-| `planner_profile` | user | name, nickname, avatar, calendar_token, calendar_zone, calendar_from, calendar_to |
+| `planner_profile` | user | name, nickname, avatar, time_zone, calendar_token, calendar_zone, calendar_from, calendar_to |
 | `planner_day` | user and date | mood 1–5, tags, note |
 | `planner_diaryentry` | user and date | text (HTML) |
 | `planner_dateplan` | user and date | person, description |
+| `planner_clearedday` | mood that was cleared | code to restore it, date, mood, tags, note |
+| `planner_agentconnection` | connected agent | permissions, last_used_at |
+| `planner_agentaction` | change by an agent | agent, tool, target, at |
+| `planner_throttle` | limited action | how often it happened lately |
+| `oauth2_provider_*` | agent, code or token | tokens are stored as hashes only |
 | `planner_event` | event or series | title, description, location, kind, part_of_date, starts_at, ends_at, repeat, repeat_until, skipped_dates, done_dates |
 
 ## API
 
-All paths need a login except the first three and the calendar feed. Send the `csrftoken` cookie back as `X-CSRFToken` on writes.
+All paths need a login except the first three, the calendar feed and the ones agents use to connect. Send the `csrftoken` cookie back as `X-CSRFToken` on writes.
 
 | Method and path | Purpose |
 |---|---|
@@ -87,7 +99,8 @@ All paths need a login except the first three and the calendar feed. Send the `c
 | `POST /api/login/`, `POST /api/logout/` | Log in and out |
 | `PUT /api/profile/` | Change name and nickname |
 | `GET`, `PUT`, `DELETE /api/profile/avatar/` | The picture, sent as a base64 JPEG |
-| `PUT /api/profile/password/` | Change the password |
+| `PUT /api/profile/zone/` | Save the browser's time zone |
+| `PUT /api/profile/password/` | Change the password, log out other devices and disconnect agents |
 | `GET`, `POST`, `DELETE /api/calendar/` | Read, turn on or turn off the calendar link |
 | `GET /api/calendar/<token>/` | The chosen events as iCalendar |
 | `GET`, `POST`, `PUT /api/days/` | Read, merge or replace all moods |
@@ -100,6 +113,11 @@ All paths need a login except the first three and the calendar feed. Send the `c
 | `PUT`, `DELETE /api/events/<id>/?occurrence=&scope=` | Change an event, one occurrence (`scope=this`) or the series |
 | `PUT /api/events/<id>/done/?occurrence=` | Mark one occurrence as done or not |
 | `GET /api/hours/?from=&to=` | Minutes done per day, serious and fun |
+| `GET`, `POST /api/agents/` | Connected agents and their latest changes; create a token |
+| `DELETE /api/agents/<id>/` | Disconnect an agent |
+| `GET`, `POST /api/oauth/approval/` | What an agent asks for; allow or refuse it |
+| `POST /api/oauth/register/`, `token/`, `revoke/` | How agents register and get tokens |
+| `POST /api/mcp/` | The MCP server. Needs an agent's token |
 
 ## Credits
 

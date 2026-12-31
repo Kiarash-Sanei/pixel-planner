@@ -277,11 +277,9 @@ def event_json(event, start):
         "title": event.title,
         "description": event.description,
         "location": event.location,
-        "color": event.color,
         "kind": event.kind,
         "part_of_date": event.part_of_date,
         "done": start.date() in event.done_dates,
-        "all_day": event.all_day,
         "starts_at": stamp(start),
         "ends_at": stamp(start + (event.ends_at - event.starts_at)),
         "repeat": event.repeat,
@@ -401,12 +399,12 @@ def event_done(request, event_id):
 
 @api("GET")
 def hours(request):
-    """Minutes of done events per day and kind, for days in [from, to). All-day events have no hours."""
+    """Minutes of done events per day and kind, for days in [from, to)."""
     first, last = parse_date(request.GET.get("from"), "from"), parse_date(request.GET.get("to"), "to")
     if not datetime.timedelta(0) < last - first <= datetime.timedelta(days=366):
         raise ApiError("Ask for between 1 and 366 days.")
     totals = {}
-    for row in request.user.events.filter(all_day=False).exclude(done_dates=[]):
+    for row in request.user.events.exclude(done_dates=[]):
         for date in row.done_dates:
             begins = datetime.datetime.combine(date, row.starts_at.time())
             ends = begins + (row.ends_at - row.starts_at)

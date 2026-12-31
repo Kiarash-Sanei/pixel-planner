@@ -10,7 +10,7 @@ MAX_LENGTH = datetime.timedelta(days=31)
 class EventForm(forms.ModelForm):
     class Meta:
         model = Event
-        fields = ["title", "description", "location", "color", "kind", "part_of_date", "all_day", "starts_at", "ends_at", "repeat", "repeat_until"]
+        fields = ["title", "description", "location", "kind", "part_of_date", "starts_at", "ends_at", "repeat", "repeat_until"]
 
     def clean(self):
         data = super().clean()
@@ -23,9 +23,6 @@ class EventForm(forms.ModelForm):
             raise forms.ValidationError("The event must end after it starts.")
         if end - start > MAX_LENGTH:
             raise forms.ValidationError("Events can last up to 31 days.")
-        midnight = datetime.time.min
-        if data.get("all_day") and (start.time() != midnight or end.time() != midnight):
-            raise forms.ValidationError("All-day events must start and end at midnight.")
         if not data.get("repeat"):
             data["repeat_until"] = None
         elif data.get("repeat_until") and data["repeat_until"] < start.date():

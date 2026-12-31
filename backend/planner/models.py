@@ -72,24 +72,14 @@ class Event(models.Model):
         SERIOUS = "serious"
         FUN = "fun"
 
-    class Color(models.TextChoices):
-        GREEN = "green"
-        BLUE = "blue"
-        NAVY = "navy"
-        AMBER = "amber"
-        RED = "red"
-        STONE = "stone"
-
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="events")
     title = models.CharField(max_length=200, blank=True)
     description = models.TextField(max_length=4000, blank=True)
     location = models.CharField(max_length=200, blank=True)
-    color = models.CharField(max_length=10, choices=Color, default=Color.GREEN)
     kind = models.CharField(max_length=10, choices=Kind, default=Kind.SERIOUS)
     part_of_date = models.BooleanField(default=False)
-    all_day = models.BooleanField(default=False)
     starts_at = models.DateTimeField()
-    # Exclusive. An all-day event ends at 00:00 on the day after its last day.
+    # Exclusive.
     ends_at = models.DateTimeField()
     repeat = models.CharField(max_length=10, choices=Repeat, default=Repeat.NONE, blank=True)
     # Last date an occurrence may start on; empty means forever.

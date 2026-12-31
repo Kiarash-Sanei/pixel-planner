@@ -28,7 +28,7 @@ class ApiTest(TestCase):
         return response.status_code, response.json() if response.content else None
 
     def make(self, **fields):
-        body = {"title": "Standup", "color": "blue", "kind": "serious", "all_day": False, "repeat": "", "repeat_until": None,
+        body = {"title": "Standup", "kind": "serious", "repeat": "", "repeat_until": None,
                 "starts_at": "2026-12-28T09:00", "ends_at": "2026-12-28T09:30", **fields}
         return self.call("post", "events/", body)
 
@@ -166,13 +166,13 @@ class ApiTest(TestCase):
 
     def test_event_crosses_midnight_and_ends_at_24(self):
         self.make(title="late", starts_at="2026-12-30T23:00", ends_at="2026-12-31T01:00")
-        self.make(title="day", starts_at="2026-12-30T00:00", ends_at="2026-12-31T00:00", all_day=True)
+        self.make(title="day", starts_at="2026-12-30T00:00", ends_at="2026-12-31T00:00")
         self.assertEqual([t for t, _ in self.on("2026-12-30", "2026-12-31")], ["day", "late"])
         self.assertEqual([t for t, _ in self.on("2026-12-31", "2027-01-01")], ["late"])
 
     def test_invalid_events_rejected(self):
-        for fields in [{"ends_at": "2026-12-28T09:00"}, {"starts_at": "nope"}, {"repeat": "hourly"}, {"color": "pink"}, {"kind": "dull"},
-                       {"all_day": True}, {"ends_at": "2027-03-01T00:00"}, {"repeat": "daily", "repeat_until": "2026-12-01"}]:
+        for fields in [{"ends_at": "2026-12-28T09:00"}, {"starts_at": "nope"}, {"repeat": "hourly"}, {"kind": "dull"},
+                       {"ends_at": "2027-03-01T00:00"}, {"repeat": "daily", "repeat_until": "2026-12-01"}]:
             self.assertEqual(self.make(**fields)[0], 400, fields)
 
     def test_repeats(self):
@@ -210,9 +210,8 @@ class ApiTest(TestCase):
     def test_hours_count_only_done_events_and_split_at_midnight(self):
         self.make()
         late = self.make(kind="fun", starts_at="2026-12-31T23:00", ends_at="2027-01-01T01:30")[1]
-        whole = self.make(all_day=True, starts_at="2026-12-31T00:00", ends_at="2027-01-01T00:00")[1]
         self.assertEqual(self.hours(), {})
-        self.assertEqual((self.done(late["id"], "2026-12-31"), self.done(whole["id"], "2026-12-31")), (200, 200))
+        self.assertEqual(self.done(late["id"], "2026-12-31"), 200)
         self.assertEqual(self.hours(), {"2026-12-31": {"serious": 0, "fun": 60}, "2027-01-01": {"serious": 0, "fun": 90}})
         self.done(late["id"], "2026-12-31", False)
         self.assertEqual(self.hours(), {})

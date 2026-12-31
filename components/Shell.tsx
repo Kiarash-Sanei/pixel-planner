@@ -8,13 +8,14 @@ import { cleanEntries } from '@/lib/entries';
 import { backupJson, download } from '@/lib/files';
 import HelpDialog from './HelpDialog';
 import { useNotices } from './Notices';
+import ProfileMenu from './ProfileMenu';
 import { useSession } from './Session';
 
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 /** Header, account actions and Help, around every page. */
 export default function Shell({ children }: { children: ReactNode }) {
-  const { username, entries, mergeAll, replaceAll, logOut } = useSession();
+  const { entries, mergeAll, replaceAll, logOut } = useSession();
   const { notify, offerUndo } = useNotices();
   const help = useRef<HTMLDialogElement>(null);
 
@@ -58,8 +59,8 @@ export default function Shell({ children }: { children: ReactNode }) {
       <header className="topbar">
         <div className="brand"><Link href="/">Mood Pixels</Link></div>
         <div className="header-actions">
-          <button type="button" className="btn-soft" onClick={() => attempt(logOut)} title={`Logged in as ${username}`}>Log out</button>
           <button id="help" type="button" aria-label="Help" aria-haspopup="dialog" onClick={() => help.current?.showModal()}>?</button>
+          <ProfileMenu onLogOut={() => attempt(logOut)} />
         </div>
       </header>
       {children}

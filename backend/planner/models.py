@@ -35,6 +35,19 @@ class DiaryEntry(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "date"], name="diary_unique_per_user")]
 
 
+class DatePlan(models.Model):
+    """A day spent on a date with someone. Its events are the day's events with `part_of_date`."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="date_plans")
+    date = models.DateField()
+    person = models.CharField(max_length=100)
+    description = models.TextField(max_length=4000, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "date"], name="date_plan_unique_per_user")]
+
+
 class Event(models.Model):
     """A calendar event. A repeating event is one row, expanded when read."""
 
@@ -63,6 +76,7 @@ class Event(models.Model):
     location = models.CharField(max_length=200, blank=True)
     color = models.CharField(max_length=10, choices=Color, default=Color.GREEN)
     kind = models.CharField(max_length=10, choices=Kind, default=Kind.SERIOUS)
+    part_of_date = models.BooleanField(default=False)
     all_day = models.BooleanField(default=False)
     starts_at = models.DateTimeField()
     # Exclusive. An all-day event ends at 00:00 on the day after its last day.

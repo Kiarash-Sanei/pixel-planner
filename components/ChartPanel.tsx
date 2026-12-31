@@ -1,10 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { errorText } from '@/lib/api';
 import { MAX_YEAR, MIN_YEAR, formatMonth, parts } from '@/lib/dates';
 import { streak, yearStats } from '@/lib/entries';
 import { formatJalali, formatJalaliMonth } from '@/lib/jalali';
+import { fetchHours, inHours, type Hours } from '@/lib/events';
 import { download, yearPoster } from '@/lib/files';
 import { MOODS, moodLabel, tagLabel, type Mood } from '@/lib/moods';
 import { MonthGrid, YearGrid } from './Calendar';
@@ -22,6 +24,15 @@ export default function ChartPanel({ today }: { today: string }) {
   const [moved, setMoved] = useState<string | null>(null);
   const selected = moved ?? today;
   const { year, month } = view;
+  const [hours, setHours] = useState<Record<string, Hours>>({});
+  useEffect(() => {
+    let current = true;
+    fetchHours(`${year}-01-01`, `${year + 1}-01-01`)
+      .then(found => current && setHours(found))
+      .catch(error => current && notify(errorText(error), 6000));
+    return () => { current = false; };
+  }, [year, notify]);
+  const total = (kind: keyof Hours) => Object.values(hours).reduce((sum, day) => sum + day[kind], 0);
   const stats = yearStats(entries, year);
   const entry = entries[selected];
   const grid = {
@@ -41,7 +52,7 @@ export default function ChartPanel({ today }: { today: string }) {
   };
 
   const exportPng = async () => {
-    const poster = await yearPoster(entries, year, today);
+    const poster = await yearPoster(entries, hours, year, today);
     if (!poster) return notify('This browser could not create the image.');
     download(poster, `mood-pixels-${year}.png`);
     notify('Year PNG saved (no private notes)');
@@ -105,6 +116,9 @@ export default function ChartPanel({ today }: { today: string }) {
             {entry.note && <span className="caption-muted">— {entry.note}</span>}
           </>
         ) : <span className="caption-muted">No mood logged.</span>}
+        {hours[selected] && (
+          <span className="caption-muted">{inHours(hours[selected].serious)}h serious · {inHours(hours[selected].fun)}h fun</span>
+        )}
       </div>
 
       <div className="stats-strip">
@@ -112,6 +126,8 @@ export default function ChartPanel({ today }: { today: string }) {
         <Stat value={streak(entries, today)} label="Day streak" />
         <Stat value={stats.average} label="Average" />
         <Stat value={stats.topTag ? tagLabel(stats.topTag) : '—'} label="Top tag" small />
+        <Stat value={`${inHours(total('serious'))}h`} label="Serious done" />
+        <Stat value={`${inHours(total('fun'))}h`} label="Fun done" />
       </div>
 
       <div className="dist-bar" aria-hidden="true">

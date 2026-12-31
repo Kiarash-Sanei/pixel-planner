@@ -842,7 +842,7 @@ textarea {
 }
 
 @media (min-width: 560px) {
-  .stats-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .stat-box {
@@ -1104,6 +1104,38 @@ input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 button.plan-event:hover:not(:disabled),
 button.all-day-event:hover:not(:disabled) { background: var(--event); filter: brightness(1.08); }
 .plan-event .resize { position: absolute; inset: auto 0 0; height: 7px; cursor: ns-resize; }
+/* Done and hours */
+.kind-switch { justify-self: start; }
+.kind-switch .active { background: var(--accent); color: var(--accent-ink); }
+.hours-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
+.hours-serious strong { color: #a9b9e0; }
+.hours-fun strong { color: var(--m5); }
+.done-button {
+  min-width: 0;
+  min-height: 0;
+  width: 26px;
+  height: 20px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  background: rgba(20, 24, 21, 0.55);
+  color: rgba(236, 235, 227, 0.75);
+}
+.done-button svg { opacity: 0; }
+.done-button:hover svg { opacity: 0.6; }
+.done-button.is-done { background: var(--ink); color: var(--bg); }
+.done-button.is-done svg { opacity: 1; }
+.plan-grid .done-button { position: absolute; z-index: 2; margin-top: 3px; }
+.plan-event { padding-inline-end: 34px; }
+.plan-event.done,
+.all-day-event.done { opacity: 0.62; }
+.plan-event.done strong,
+.all-day-event.done span { text-decoration: line-through; }
+.all-day-item { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.all-day-list .done-button { min-height: 0; min-width: 0; height: 26px; padding: 0; }
+
 .now-line { position: absolute; inset-inline: -4px 0; height: 2px; background: #ff7a6b; pointer-events: none; z-index: 2; }
 .now-line::before { content: ""; position: absolute; inset-inline-start: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
 

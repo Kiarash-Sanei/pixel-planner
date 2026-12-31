@@ -2,7 +2,7 @@ import datetime
 
 from django import forms
 
-from .models import Event
+from .models import DatePlan, Event
 
 MAX_LENGTH = datetime.timedelta(days=31)
 
@@ -10,7 +10,7 @@ MAX_LENGTH = datetime.timedelta(days=31)
 class EventForm(forms.ModelForm):
     class Meta:
         model = Event
-        fields = ["title", "description", "location", "color", "kind", "all_day", "starts_at", "ends_at", "repeat", "repeat_until"]
+        fields = ["title", "description", "location", "color", "kind", "part_of_date", "all_day", "starts_at", "ends_at", "repeat", "repeat_until"]
 
     def clean(self):
         data = super().clean()
@@ -31,6 +31,13 @@ class EventForm(forms.ModelForm):
         elif data.get("repeat_until") and data["repeat_until"] < start.date():
             raise forms.ValidationError("The repeat must end on or after the event's date.")
         return data
+
+
+class DatePlanForm(forms.ModelForm):
+    class Meta:
+        model = DatePlan
+        fields = ["person", "description"]
+        error_messages = {"person": {"required": "Who is the date with?"}}
 
 
 def clean_day(raw):

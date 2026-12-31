@@ -9,8 +9,8 @@ from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from .forms import EventForm, clean_day
-from .models import Day, Event
+from .forms import DatePlanForm, EventForm, clean_day
+from .models import DatePlan, Day, Event
 
 MAX_DAYS = 10000
 MAX_DIARY = 20000
@@ -166,6 +166,34 @@ def diary(request, date):
     return JsonResponse({"text": text})
 
 
+# Dates with someone
+
+
+def date_plan_json(plan):
+    return {"person": plan.person, "description": plan.description}
+
+
+@api("GET")
+def date_plans(request):
+    """Dates planned for days in [from, to)."""
+    first, last = parse_date(request.GET.get("from"), "from"), parse_date(request.GET.get("to"), "to")
+    found = request.user.date_plans.filter(date__gte=first, date__lt=last)
+    return JsonResponse({"dates": {plan.date.isoformat(): date_plan_json(plan) for plan in found}})
+
+
+@api("PUT", "DELETE")
+def date_plan(request, date):
+    plan = request.user.date_plans.filter(date=date).first()
+    if request.method == "DELETE":
+        if plan:
+            plan.delete()
+        return HttpResponse(status=204)
+    form = DatePlanForm(request.json, instance=plan or DatePlan(user=request.user, date=date))
+    if not form.is_valid():
+        raise ApiError(next(iter(form.errors.values()))[0])
+    return JsonResponse(date_plan_json(form.save()))
+
+
 # Events
 
 
@@ -181,6 +209,7 @@ def event_json(event, start):
         "location": event.location,
         "color": event.color,
         "kind": event.kind,
+        "part_of_date": event.part_of_date,
         "done": start.date() in event.done_dates,
         "all_day": event.all_day,
         "starts_at": stamp(start),

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import SessionProvider from '@/features/account/SessionProvider';
-import Shell from '@/features/shell/Shell';
 import NoticesProvider from '@/shared/ui/Notices';
 import { THEME } from '@/shared/lib/theme';
 import '@/styles/index.css';
@@ -22,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <NoticesProvider>
           <SessionProvider>
-            <Shell>{children}</Shell>
+            {children}
           </SessionProvider>
         </NoticesProvider>
       </body>

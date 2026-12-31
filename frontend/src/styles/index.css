@@ -1,5 +1,6 @@
 /* Later files may override earlier ones, so keep this order. */
 @import './base.css';
+@import './controls.css';
 @import './shell.css';
 @import './moods.css';
 @import './calendar.css';

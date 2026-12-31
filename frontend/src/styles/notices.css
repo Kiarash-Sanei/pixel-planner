@@ -1,4 +1,34 @@
-/* Top-layer non-shifting Toast (R098) */
+/* Undo banner */
+.undo-bar {
+  position: fixed;
+  z-index: 10;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 70px) 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+}
+
+.undo-bar .btn-ghost {
+  color: var(--bg);
+  border-color: rgba(20, 24, 21, 0.35);
+  background: rgba(20, 24, 21, 0.08);
+}
+
+.undo-bar .btn-ghost:hover {
+  background: rgba(20, 24, 21, 0.16);
+}
+
+/* Toast */
 #toast {
   position: fixed;
   inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
@@ -18,8 +48,7 @@
   transition: opacity 0.18s ease;
 }
 
-#toast:popover-open,
-#toast.show { opacity: 1; }
+#toast:popover-open { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

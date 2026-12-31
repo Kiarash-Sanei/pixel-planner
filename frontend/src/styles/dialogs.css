@@ -18,7 +18,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .dialog-head h2 { margin: 0; font-size: 1.2rem; }

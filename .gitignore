@@ -24,3 +24,7 @@ desktop.ini
 out/
 next-env.d.ts
 *.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/

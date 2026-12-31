@@ -1,0 +1,14 @@
+from django.urls import path
+
+from planner import converters  # noqa: F401  Registers <date:...>.
+from planner import views
+
+urlpatterns = [
+    path("api/me/", views.me),
+    path("api/login/", views.log_in),
+    path("api/logout/", views.log_out),
+    path("api/days/", views.days),
+    path("api/days/<date:date>/", views.day),
+    path("api/events/", views.events),
+    path("api/events/<int:event_id>/", views.event),
+]

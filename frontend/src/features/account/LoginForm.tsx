@@ -21,7 +21,7 @@ export default function LoginForm({ onDone }: { onDone: () => Promise<void> }) {
   return (
     <main className="login">
       <form className="panel form" onSubmit={submit}>
-        <h1>Mood Pixels</h1>
+        <h1>Pixel Planner</h1>
         <label>Username
           <input type="text" name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" required autoFocus />
         </label>

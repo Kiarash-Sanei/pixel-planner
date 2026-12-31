@@ -35,6 +35,7 @@ def event_lines(event, zone, only=None):
 
     yield "BEGIN:VEVENT"
     part = f"-{only:%Y%m%d}" if only and event.repeat else ""
+    # Keeps the app's first name: calendars would see every event as new if it changed.
     yield f"UID:event-{event.pk}{part}@mood-pixels"
     yield f"DTSTAMP:{stamp(event.updated_at)}Z"
     yield local("DTSTART", start)
@@ -61,8 +62,8 @@ def calendar_text(events, zone_name, first=None, last=None):
     With a first and last day, repeats are written out one by one: a rule can't start in the middle.
     """
     zone = zoneinfo.ZoneInfo(zone_name)
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mood Pixels//EN", "CALSCALE:GREGORIAN",
-             "X-WR-CALNAME:Mood Pixels", f"X-WR-TIMEZONE:{zone_name}"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pixel Planner//EN", "CALSCALE:GREGORIAN",
+             "X-WR-CALNAME:Pixel Planner", f"X-WR-TIMEZONE:{zone_name}"]
     for event in events:
         if first is None:
             lines += event_lines(event, zone)

@@ -115,7 +115,7 @@ class ProtocolTest(McpTest):
 
     def test_earlier_versions(self):
         result = self.send("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}, meta=False)[1]["result"]
-        self.assertEqual((result["protocolVersion"], result["serverInfo"]["name"]), ("2025-06-18", "mood-pixels"))
+        self.assertEqual((result["protocolVersion"], result["serverInfo"]["name"]), ("2025-06-18", "pixel-planner"))
         self.assertEqual(self.send("initialize", {"protocolVersion": "1999"}, meta=False)[1]["result"]["protocolVersion"], "2025-11-25")
         old = {"MCP-Protocol-Version": "2025-11-25"}
         self.assertNotIn("resultType", self.send("tools/list", meta=False, headers=old)[1]["result"])

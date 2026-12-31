@@ -21,7 +21,7 @@ PERMISSIONS = {
     "account": "Change your profile and password, your Google Calendar link and connected agents",
 }
 MAX_TOKEN_DAYS = 365
-TOKEN_PREFIX = "moodpixels_"
+TOKEN_PREFIX = "pixelplanner_"
 
 
 @dataclass

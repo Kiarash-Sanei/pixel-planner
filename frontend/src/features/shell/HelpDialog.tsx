@@ -7,7 +7,7 @@ export default function HelpDialog({ onClose, onClearAll }: { onClose: () => voi
   return (
     <Dialog title="Help" onClose={onClose}>
       <section className="dialog-section">
-        <h3>About Mood Pixels</h3>
+        <h3>About Pixel Planner</h3>
         <p>Select any day in the calendar to set its mood, write its diary and plan it hour by hour. Click or drag on the timeline to add an event, drag an event to move it, or drag its bottom edge to change its length.</p>
         <p>Each event is serious or fun. Mark it as done to count its hours for the day, the year and the Year PNG. Use “Make this a date” to add a person, a description and the events that belong to it.</p>
         <p className="dialog-hint">Everything is saved to your account and only visible after logging in.</p>

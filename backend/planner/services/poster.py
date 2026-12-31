@@ -45,7 +45,7 @@ def year_png(user, year, today):
     hours = events.hours(user, first, last)
     canvas = Canvas()
     canvas.box(CARD, CARD, SIZE[0] - 2 * CARD, SIZE[1] - 2 * CARD, 28, SURFACE, LINE)
-    canvas.text(f"Mood Pixels · {year}", LEFT, CARD + 86, 44, INK, bold=True)
+    canvas.text(f"Pixel Planner · {year}", LEFT, CARD + 86, 44, INK, bold=True)
     canvas.text("A year of moods", LEFT, CARD + 124, 22, MUTED)
     for index, month in enumerate(MONTHS):
         canvas.text(month, GRID_X + index * (CELL_W + GAP_X) + CELL_W / 2, GRID_Y - 16, 18, MUTED, "ms", bold=True)

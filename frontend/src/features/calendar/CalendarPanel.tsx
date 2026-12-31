@@ -48,7 +48,7 @@ export default function CalendarPanel({ today }: { today: string }) {
   const exportPng = async () => {
     const poster = await yearPoster(entries, hours, year, today);
     if (!poster) return notify('This browser could not create the image.');
-    download(poster, `mood-pixels-${year}.png`);
+    download(poster, `pixel-planner-${year}.png`);
     notify('Year PNG saved (no private notes)');
   };
 

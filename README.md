@@ -1,4 +1,4 @@
-# Mood Pixels
+# Pixel Planner
 
 A private daily planner, diary and mood tracker. Plan any day from 00:00 to 24:00, write about it, log how it felt, and watch the year fill with color. AI agents such as Claude and ChatGPT can do all of it for you.
 
@@ -40,7 +40,7 @@ Requires Node.js 20.9+, Python 3.12+ and Postgres.
 Backend:
 
 ```sh
-createdb mood_pixels
+createdb pixel_planner
 cd backend
 cp .env.example .env   # then set DATABASE_URL and APP_PASSWORD
 python3 -m venv .venv

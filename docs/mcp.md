@@ -1,6 +1,6 @@
 # Connect an AI agent
 
-Mood Pixels has an [MCP](https://modelcontextprotocol.io) server, so an AI agent can do what you can do on the site: plan a day, mark events as done, log moods, write the diary, look at statistics and more.
+Pixel Planner has an [MCP](https://modelcontextprotocol.io) server, so an AI agent can do what you can do on the site: plan a day, mark events as done, log moods, write the diary, look at statistics and more.
 
 The address is:
 
@@ -8,7 +8,7 @@ The address is:
 https://pixel-planner-app.vercel.app/api/mcp/
 ```
 
-You log in on Mood Pixels itself, so the agent never sees your password. Then you choose what it may do.
+You log in on Pixel Planner itself, so the agent never sees your password. Then you choose what it may do.
 
 ## Claude
 
@@ -16,7 +16,7 @@ On the web or in the desktop app:
 
 1. Open **Customize → Connectors**, select **+ Add**, then **Add custom connector**.
 2. Enter the address and continue. If you are asked for a sign-in method, choose **OAuth**.
-3. Select **Add**, then **Connect**. Log in to Mood Pixels, choose the permissions and select **Allow**.
+3. Select **Add**, then **Connect**. Log in to Pixel Planner, choose the permissions and select **Allow**.
 4. In a chat, turn it on with **+ → Connectors**.
 
 On Team and Enterprise plans an owner has to add the connector first.
@@ -24,10 +24,10 @@ On Team and Enterprise plans an owner has to add the connector first.
 ## Claude Code
 
 ```sh
-claude mcp add --transport http mood-pixels https://pixel-planner-app.vercel.app/api/mcp/
+claude mcp add --transport http pixel-planner https://pixel-planner-app.vercel.app/api/mcp/
 ```
 
-Then run `/mcp` inside Claude Code, choose `mood-pixels` and log in.
+Then run `/mcp` inside Claude Code, choose `pixel-planner` and log in.
 
 ## ChatGPT
 
@@ -35,7 +35,7 @@ OpenAI's help currently describes custom MCP servers for Business, Enterprise an
 
 1. Open https://chatgpt.com/plugins, select **+**, then **Add custom MCP server**.
 2. Enter a name and the address, choose **OAuth**, and create it.
-3. Install it and log in to Mood Pixels. In a chat, type **@** and pick it.
+3. Install it and log in to Pixel Planner. In a chat, type **@** and pick it.
 
 ChatGPT asks before each change by default.
 
@@ -43,7 +43,7 @@ ChatGPT asks before each change by default.
 
 Add a remote server that uses "streamable HTTP" with the address above. If the app supports OAuth, it opens the login by itself.
 
-If it doesn't, create a token: open the profile menu on Mood Pixels, choose **Connected agents**, then **Create a token**. Send it as a header:
+If it doesn't, create a token: open the profile menu on Pixel Planner, choose **Connected agents**, then **Create a token**. Send it as a header:
 
 ```
 Authorization: Bearer <token>

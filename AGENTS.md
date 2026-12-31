@@ -1,4 +1,4 @@
-# Mood Pixels
+# Pixel Planner
 
 Next.js app in `frontend/`, Django and Postgres API in `backend/`, deployed together on Vercel through `vercel.json`.
 

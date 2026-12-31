@@ -32,7 +32,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <main className="shell">
       <header className="topbar">
-        <div className="brand"><Link href="/">Mood Pixels</Link></div>
+        <div className="brand"><Link href="/">Pixel Planner</Link></div>
         <div className="header-actions">
           <button id="help" type="button" aria-label="Help" aria-haspopup="dialog" onClick={() => setHelping(true)}>?</button>
           <ProfileMenu onLogOut={() => attempt(logOut)} />

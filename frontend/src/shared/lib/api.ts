@@ -5,7 +5,7 @@ export class ApiError extends Error {
 }
 
 /** Fired when the server says the login has expired. */
-export const LOGGED_OUT = 'mood-pixels:logged-out';
+export const LOGGED_OUT = 'pixel-planner:logged-out';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 

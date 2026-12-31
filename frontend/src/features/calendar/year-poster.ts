@@ -39,7 +39,7 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  text(`Mood Pixels · ${year}`, left, card + 86, font(600, 44), ink);
+  text(`Pixel Planner · ${year}`, left, card + 86, font(600, 44), ink);
   text('A year of moods', left, card + 124, font(400, 22), muted);
 
   const cell = { w: 58, h: 26, gapX: 11, gapY: 5 };

@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 
 from ..forms import EventForm
 from ..models import Event
-from .problem import Problem, check
+from .problem import Problem, check, check_version
 
 MAX_RANGE = datetime.timedelta(days=62)
 MAX_HOURS_RANGE = datetime.timedelta(days=366)
@@ -63,6 +63,29 @@ def occurrence_of(event, date):
 
 def locked(user, event_id):
     return get_object_or_404(user.events.select_for_update(), pk=event_id)
+
+
+def fields_of(event, start):
+    """What the form shows for the occurrence that begins at `start`."""
+    shown = event_json(event, start)
+    return {name: shown[name] for name in EventForm.Meta.fields}
+
+
+@transaction.atomic
+def edit(user, event_id, changes, date=None, only_this=False, version=None):
+    """Like `change`, but fields left out keep their value. A new start alone moves the event, keeping its length."""
+    event = locked(user, event_id)
+    check_version(event, version)
+    if event.repeat:
+        occurrence_of(event, date)
+    start = datetime.datetime.combine(date, event.starts_at.time()) if event.repeat else event.starts_at
+    fields = {**fields_of(event, start), **changes}
+    if "starts_at" in changes and "ends_at" not in changes:
+        try:
+            fields["ends_at"] = stamp(datetime.datetime.fromisoformat(changes["starts_at"]) + (event.ends_at - event.starts_at))
+        except (TypeError, ValueError):
+            raise Problem("`starts_at` must be a time like 2026-12-31T09:00.")
+    return change(user, event_id, fields, date, only_this)
 
 
 @transaction.atomic

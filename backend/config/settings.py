@@ -73,6 +73,9 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
 USE_TZ = False
 TIME_ZONE = "UTC"
 
+# Agents send pictures as text inside a request. Vercel accepts up to 4.5 MB.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 4_500_000
+
 # Logging in AI agents. Their permissions are the scopes.
 OAUTH2_PROVIDER_APPLICATION_MODEL = "oauth2_provider.Application"
 OAUTH2_PROVIDER = {

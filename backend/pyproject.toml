@@ -9,6 +9,7 @@ dependencies = [
   "jsonschema>=4.26,<5",
   "markdown-it-py>=4,<5",
   "markdownify>=1.2,<2",
+  "pillow>=12,<13",
   "psycopg[binary]>=3.3,<4",
   "nh3>=0.3,<0.4",
   "tzdata",

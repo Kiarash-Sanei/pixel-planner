@@ -1,0 +1,77 @@
+"""The year as a picture, like the site's Year PNG. Colors, hours and totals only: notes, tags and titles must never be drawn."""
+
+import datetime
+import io
+
+from PIL import Image, ImageDraw, ImageFont
+
+from . import events, stats
+
+SIZE = (1080, 1420)
+SCALE = 2  # Drawn larger, then shrunk, for smooth corners.
+BG, SURFACE, LINE, INK, MUTED, EMPTY, FUTURE = "#141815", "#1c211d", "#323a34", "#ecebe3", "#a3aca4", "#2a312c", "#212722"
+MOODS = [("Rough", "#5f7099", "#ffffff"), ("Low", "#7b93a6", "#1b242b"), ("Calm", "#cdc6b6", "#243028"),
+         ("Good", "#79a385", "#16241b"), ("Great", "#d99a3e", "#261c0c")]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+CARD, LEFT, GRID_X, GRID_Y = 56, 112, 150, 236
+CELL_W, CELL_H, GAP_X, GAP_Y = 58, 26, 11, 5
+
+
+class Canvas:
+    def __init__(self):
+        self.image = Image.new("RGB", [side * SCALE for side in SIZE], BG)
+        self.draw = ImageDraw.Draw(self.image)
+        self.fonts = {}
+
+    def box(self, x, y, width, height, radius, color, outline=None):
+        self.draw.rounded_rectangle([x * SCALE, y * SCALE, (x + width) * SCALE - 1, (y + height) * SCALE - 1], radius * SCALE, color,
+                                    outline, 3 * SCALE if outline else 0)
+
+    def text(self, value, x, y, size, color, anchor="ls", bold=False):
+        """`y` is the baseline. Returns the width."""
+        font = self.fonts.setdefault(size, ImageFont.load_default(size * SCALE))
+        self.draw.text((x * SCALE, y * SCALE), value, color, font, anchor, stroke_width=SCALE / 3 if bold else 0)
+        return font.getlength(value) / SCALE
+
+    def png(self):
+        out = io.BytesIO()
+        self.image.resize(SIZE, Image.Resampling.LANCZOS).save(out, "PNG", optimize=True)
+        return out.getvalue()
+
+
+def year_png(user, year, today):
+    first, last = datetime.date(year, 1, 1), datetime.date(year + 1, 1, 1)
+    moods = dict(user.days.filter(date__gte=first, date__lt=last).values_list("date", "mood"))
+    hours = events.hours(user, first, last)
+    canvas = Canvas()
+    canvas.box(CARD, CARD, SIZE[0] - 2 * CARD, SIZE[1] - 2 * CARD, 28, SURFACE, LINE)
+    canvas.text(f"Mood Pixels · {year}", LEFT, CARD + 86, 44, INK, bold=True)
+    canvas.text("A year of moods", LEFT, CARD + 124, 22, MUTED)
+    for index, month in enumerate(MONTHS):
+        canvas.text(month, GRID_X + index * (CELL_W + GAP_X) + CELL_W / 2, GRID_Y - 16, 18, MUTED, "ms", bold=True)
+    for day in range(1, 32):
+        if day in (1, 31) or day % 5 == 0:
+            canvas.text(str(day), GRID_X - 14, GRID_Y + (day - 1) * (CELL_H + GAP_Y) + CELL_H - 6, 16, MUTED, "rs")
+
+    date = first
+    while date < last:
+        x, y = GRID_X + (date.month - 1) * (CELL_W + GAP_X), GRID_Y + (date.day - 1) * (CELL_H + GAP_Y)
+        _, color, ink = MOODS[moods[date] - 1] if date in moods else ("", FUTURE if date > today else EMPTY, INK)
+        canvas.box(x, y, CELL_W, CELL_H, 6, color)
+        done = hours.get(date.isoformat(), {})  # Serious on the left, fun on the right.
+        if done.get("serious"):
+            canvas.text(f"{stats.in_hours(done['serious']):g}", x + 5, y + 18, 14, ink, bold=True)
+        if done.get("fun"):
+            canvas.text(f"{stats.in_hours(done['fun']):g}", x + CELL_W - 5, y + 18, 14, ink, "rs", bold=True)
+        date += datetime.timedelta(days=1)
+
+    foot, x = GRID_Y + 31 * (CELL_H + GAP_Y) + 24, LEFT
+    for name, color, _ in MOODS:
+        canvas.box(x, foot, 20, 20, 5, color)
+        x += 68 + canvas.text(name, x + 28, foot + 16, 18, INK)
+    found, total = stats.moods_between(user, first, last), stats.total_hours(user, first, last)
+    average = f"{found['average']:.1f}" if found["logged"] else "-"
+    canvas.text(f"Logged: {found['logged']}   ·   Avg: {average}   ·   Streak: {stats.streak(user, today)}", LEFT, foot + 54, 21, MUTED)
+    canvas.text(f"Hours done: {total['serious']:g} serious   ·   {total['fun']:g} fun   (in each day: serious left, fun right)",
+                LEFT, foot + 88, 21, MUTED)
+    return canvas.png()

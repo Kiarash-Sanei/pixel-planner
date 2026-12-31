@@ -7,7 +7,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Mood Pixels',
-  description: 'A private daily planner and mood tracker.',
+  description: 'A private daily planner, diary and mood tracker.',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icons/app-192.png', apple: '/icons/app-180.png' },
   appleWebApp: { capable: true, title: 'Mood Pixels' },

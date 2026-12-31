@@ -40,13 +40,14 @@ export default function HelpDialog({ ref, onExportJson, onImport, onClearAll }: 
 
       <section className="dialog-section">
         <h3>About Mood Pixels</h3>
-        <p>Log a mood each day and watch your year fill with color. Select any day in the calendar to plan it hour by hour: click or drag on the timeline to add an event, drag an event to move it, or drag its bottom edge to change its length.</p>
-        <p className="dialog-hint">Your moods and events are saved to your account and only visible after logging in.</p>
+        <p>Select any day in the calendar to set its mood, write its diary and plan it hour by hour. Click or drag on the timeline to add an event, drag an event to move it, or drag its bottom edge to change its length.</p>
+        <p>Each event is serious or fun. Mark it as done to count its hours for the day, the year and the Year PNG. Use “Make this a date” to add a person, a description and the events that belong to it.</p>
+        <p className="dialog-hint">Everything is saved to your account and only visible after logging in.</p>
       </section>
 
       <section className="dialog-section">
         <h3>Mood backup</h3>
-        <p>Importing merges a backup by date, and you can undo it. Backups contain moods, tags and notes, but not calendar events.</p>
+        <p>Importing merges a backup by date, and you can undo it. Backups contain moods, tags and notes, but not events, diary or dates.</p>
         <div className="dialog-btn-row">
           <button type="button" className="btn-soft" onClick={onExportJson}>Export JSON</button>
           <button type="button" className="btn-soft" onClick={() => file.current?.click()}>Import JSON</button>

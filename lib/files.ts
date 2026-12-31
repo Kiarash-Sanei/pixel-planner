@@ -24,8 +24,8 @@ export function yearPoster(entries: Entries, year: number, today: string): Promi
   const ctx = canvas.getContext('2d');
   if (!ctx) return Promise.resolve(null);
 
-  const ink = '#243028';
-  const muted = '#59645b';
+  const ink = '#ecebe3';
+  const muted = '#a3aca4';
   const font = (weight: number, size: number) => `${weight} ${size}px system-ui, -apple-system, sans-serif`;
   const box = (x: number, y: number, w: number, h: number, radius: number, color: string) => {
     ctx.fillStyle = color;
@@ -42,10 +42,10 @@ export function yearPoster(entries: Entries, year: number, today: string): Promi
 
   const card = 56;
   const left = card * 2;
-  ctx.fillStyle = '#f5f3ec';
+  ctx.fillStyle = '#141815';
   ctx.fillRect(0, 0, width, height);
-  box(card, card, width - card * 2, height - card * 2, 28, '#fffef9');
-  ctx.strokeStyle = '#dfdcd2';
+  box(card, card, width - card * 2, height - card * 2, 28, '#1c211d');
+  ctx.strokeStyle = '#323a34';
   ctx.lineWidth = 3;
   ctx.stroke();
 
@@ -67,7 +67,7 @@ export function yearPoster(entries: Entries, year: number, today: string): Promi
       if (day > daysInMonth(year, month)) continue;
       const key = toKey(year, month, day);
       const entry = entries[key];
-      const color = entry ? MOODS[entry.mood - 1].color : key > today ? '#f3f0e8' : '#ece9e0';
+      const color = entry ? MOODS[entry.mood - 1].color : key > today ? '#212722' : '#2a312c';
       box(gridX + (month - 1) * (cell.w + cell.gapX), y, cell.w, cell.h, 6, color);
     }
   }

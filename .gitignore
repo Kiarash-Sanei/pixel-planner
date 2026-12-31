@@ -18,3 +18,9 @@ coverage/
 Thumbs.db
 desktop.ini
 *.swp
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mood Pixels has moved</title>
-<link rel="canonical" href="https://mood-pixels-nine.vercel.app/">
+<link rel="canonical" href="https://pixel-planner-app.vercel.app/">
 <meta name="robots" content="noindex">
 <style>
   :root { color-scheme: dark; }
@@ -18,7 +18,7 @@
 <body>
 <main>
   <h1>Mood Pixels has moved</h1>
-  <a id="go" href="https://mood-pixels-nine.vercel.app/">Go to the new site</a>
+  <a id="go" href="https://pixel-planner-app.vercel.app/">Go to the new site</a>
 </main>
 <script>
   // Remove the old site's offline copy, or it could come back.
@@ -31,7 +31,7 @@
 
   // Keep the page someone asked for, such as /2026-12-31/.
   const day = location.pathname.match(/\/(\d{4}-\d{2}-\d{2})\/?$/);
-  const target = 'https://mood-pixels-nine.vercel.app/' + (day ? day[1] + '/' : '');
+  const target = 'https://pixel-planner-app.vercel.app/' + (day ? day[1] + '/' : '');
   document.getElementById('go').href = target;
 
   location.replace(target);

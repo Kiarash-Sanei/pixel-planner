@@ -1,7 +1,7 @@
 import ConfirmButton from '@/shared/ui/ConfirmButton';
 import Dialog from '@/shared/ui/Dialog';
 
-const REPO_URL = 'https://github.com/Kiarash-Sanei/mood-pixels';
+const REPO_URL = 'https://github.com/Kiarash-Sanei/pixel-planner';
 
 export default function HelpDialog({ onClose, onClearAll }: { onClose: () => void; onClearAll: () => void }) {
   return (
@@ -36,7 +36,7 @@ export default function HelpDialog({ onClose, onClearAll }: { onClose: () => voi
       <footer>
         <div className="footer-links">
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Source code</a>
-          <a href="https://github.com/peterkuo/mood-pixels" target="_blank" rel="noopener noreferrer">Based on Mood Pixels by TaiOne</a>
+          <a href="https://github.com/peterkuo/mood-pixels" target="_blank" rel="noopener noreferrer">Inspired by Mood Pixels by TaiOne</a>
           <a href="/LICENSE.txt">© 2026 TaiOne · MIT License</a>
         </div>
       </footer>

@@ -38,10 +38,9 @@ else:
     CSRF_COOKIE_SECURE = True
 
 # The address people and agents use, whichever server answers.
-if ON_VERCEL:
-    SITE_URL = f"https://{os.environ.get('VERCEL_PROJECT_PRODUCTION_URL', '')}"
-else:
-    SITE_URL = os.environ.get("SITE_URL", "http://localhost:3000")
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+if not SITE_URL:
+    SITE_URL = f"https://{os.environ.get('VERCEL_PROJECT_PRODUCTION_URL', '')}" if ON_VERCEL else "http://localhost:3000"
 MCP_URL = f"{SITE_URL}/api/mcp/"
 
 INSTALLED_APPS = [

@@ -2,7 +2,7 @@
 
 A private daily planner, diary and mood tracker. Plan any day from 00:00 to 24:00, write about it, log how it felt, and watch the year fill with color. AI agents such as Claude and ChatGPT can do all of it for you.
 
-Live at https://mood-pixels-nine.vercel.app (login required).
+Live at https://pixel-planner-app.vercel.app (login required).
 
 ## Features
 
@@ -69,6 +69,7 @@ Deploys to Vercel. Each build runs the migrations and creates the user if there 
 | `DATABASE_URL` | Postgres connection string |
 | `SECRET_KEY` | Long random string |
 | `ALLOWED_HOSTS` | Domains the API answers on, separated by commas |
+| `SITE_URL` | Optional. The main address, such as `https://pixel-planner-app.vercel.app`. Defaults to the one Vercel picks |
 | `APP_USERNAME`, `APP_PASSWORD` | The login to create. Later password changes happen in the app |
 
 Forgot the password? Set `APP_PASSWORD` and run `python manage.py ensure_user --reset-password` with the production `DATABASE_URL`.
@@ -121,4 +122,4 @@ All paths need a login except the first three, the calendar feed and the ones ag
 
 ## Credits
 
-A React and Next.js rewrite of [Mood Pixels by TaiOne](https://github.com/peterkuo/mood-pixels), released under the [MIT License](LICENSE).
+Inspired by [Mood Pixels by TaiOne](https://github.com/peterkuo/mood-pixels), which this project began as a rewrite of. Released under the [MIT License](LICENSE).

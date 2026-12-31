@@ -5,7 +5,7 @@ Mood Pixels has an [MCP](https://modelcontextprotocol.io) server, so an AI agent
 The address is:
 
 ```
-https://mood-pixels-nine.vercel.app/api/mcp/
+https://pixel-planner-app.vercel.app/api/mcp/
 ```
 
 You log in on Mood Pixels itself, so the agent never sees your password. Then you choose what it may do.
@@ -24,7 +24,7 @@ On Team and Enterprise plans an owner has to add the connector first.
 ## Claude Code
 
 ```sh
-claude mcp add --transport http mood-pixels https://mood-pixels-nine.vercel.app/api/mcp/
+claude mcp add --transport http mood-pixels https://pixel-planner-app.vercel.app/api/mcp/
 ```
 
 Then run `/mcp` inside Claude Code, choose `mood-pixels` and log in.

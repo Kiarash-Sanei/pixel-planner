@@ -13,6 +13,9 @@ class Profile(models.Model):
     name = models.CharField(max_length=100, blank=True)
     nickname = models.CharField(max_length=50, blank=True)
     avatar = models.BinaryField(blank=True, default=b"")  # A small JPEG, resized by the browser.
+    # Secret part of the address Google Calendar reads the events from. Empty means the link is off.
+    calendar_token = models.CharField(max_length=64, null=True, unique=True)
+    calendar_zone = models.CharField(max_length=64, default="UTC")
     updated_at = models.DateTimeField(auto_now=True)
 
 

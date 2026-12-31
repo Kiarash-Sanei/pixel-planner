@@ -5,7 +5,7 @@ from django.contrib.auth import authenticate, get_user_model, login, logout, upd
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from ..services import account, clock
+from ..services import account, clock, limits
 from ..services.problem import Problem
 from .http import api, no_content
 
@@ -21,10 +21,13 @@ def log_in(request):
     username, password = request.json.get("username"), request.json.get("password")
     if not isinstance(username, str) or not isinstance(password, str) or "\x00" in username:
         raise Problem("Enter your username and password.")
+    attempts = limits.Attempts(limits.address_of(request))
+    attempts.check()
     # Phones like to change capitalization, so usernames ignore it.
     match = get_user_model().objects.filter(username__iexact=username.strip()).first()
     user = authenticate(request, username=match.username if match else username, password=password)
     if user is None:
+        attempts.failed()
         raise Problem("Wrong username or password.", 401)
     login(request, user)
     return JsonResponse(account.user_json(user))

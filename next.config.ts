@@ -1,13 +1,13 @@
 import type { NextConfig } from 'next';
 
-// GitHub Pages serves a project site under /<repo>. The deploy workflow passes
-// that prefix in; locally the app runs at the root.
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
 const config: NextConfig = {
-  output: 'export',
-  basePath,
-  images: { unoptimized: true },
+  // Day URLs look like /2026-12-31/, and Django's API paths end in a slash too.
+  trailingSlash: true,
+  // On Vercel, vercel.json routes /api to Django. Elsewhere, proxy to a local one.
+  rewrites: async () => process.env.VERCEL ? [] : [{
+    source: '/api/:path*',
+    destination: `${process.env.BACKEND_URL ?? 'http://127.0.0.1:8000'}/api/:path*/`,
+  }],
 };
 
 export default config;

@@ -52,6 +52,7 @@ Deploys to Vercel. Each build runs the migrations and creates or updates the use
 |---|---|
 | `DATABASE_URL` | Postgres connection string |
 | `SECRET_KEY` | Long random string |
+| `ALLOWED_HOSTS` | Domains the API answers on, separated by commas |
 | `APP_USERNAME`, `APP_PASSWORD` | The login. Changing the password takes effect on the next deploy |
 
 ## API

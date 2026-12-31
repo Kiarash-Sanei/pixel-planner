@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorText } from '@/lib/api';
+import RichText from './RichText';
 
-const MAX_LENGTH = 20000;
 const PAUSE_MS = 1000;
 
-/** Free text for one day, saved as you type. Give it `key={date}`. */
+/** Rich text for one day, saved as you type. Give it `key={date}`. */
 export default function Diary({ date }: { date: string }) {
   const [text, setText] = useState<string | null>(null);
   const [status, setStatus] = useState('Loading…');
@@ -72,15 +72,12 @@ export default function Diary({ date }: { date: string }) {
       {text === null ? status !== 'Loading…' && (
         <button type="button" className="btn-soft" onClick={load}>Try again</button>
       ) : (
-        <textarea className="diary-text" aria-labelledby="diary-heading" dir="auto" maxLength={MAX_LENGTH}
-          placeholder="Write about this day…" value={text}
-          onChange={event => {
-            typed.current = event.target.value;
-            setText(event.target.value);
-            setStatus('Unsaved changes');
-            clearTimeout(timer.current);
-            timer.current = setTimeout(save, PAUSE_MS);
-          }} />
+        <RichText label="Diary" placeholder="Write about this day…" initial={text} onChange={html => {
+          typed.current = html;
+          setStatus('Unsaved changes');
+          clearTimeout(timer.current);
+          timer.current = setTimeout(save, PAUSE_MS);
+        }} />
       )}
     </section>
   );

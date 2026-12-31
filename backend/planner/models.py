@@ -6,6 +6,16 @@ from django.db import models
 from django.db.models import F, Q
 
 
+class Profile(models.Model):
+    """How the user wants to be shown. The row is created on the first change."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, models.CASCADE, primary_key=True, related_name="profile")
+    name = models.CharField(max_length=100, blank=True)
+    nickname = models.CharField(max_length=50, blank=True)
+    avatar = models.BinaryField(blank=True, default=b"")  # A small JPEG, resized by the browser.
+    updated_at = models.DateTimeField(auto_now=True)
+
+
 class Day(models.Model):
     """One mood entry per user and date."""
 

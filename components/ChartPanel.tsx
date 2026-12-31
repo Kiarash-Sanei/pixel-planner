@@ -12,6 +12,7 @@ import { download, yearPoster } from '@/lib/files';
 import { MOODS, moodLabel, tagLabel, type Mood } from '@/lib/moods';
 import { MonthGrid, YearGrid } from './Calendar';
 import { ChevronLeft, ChevronRight, Lock } from './icons';
+import GoogleCalendar from './GoogleCalendar';
 import { useNotices } from './Notices';
 import { useSession } from './Session';
 
@@ -85,6 +86,7 @@ export default function ChartPanel({ today }: { today: string }) {
             onClick={() => go(year + 1, month)}><ChevronRight /></button>
         </div>
         <button type="button" className="btn-soft" onClick={() => grid.onOpen(today)}>Open today</button>
+        <GoogleCalendar />
         <div className="view-switch" role="group" aria-label="Calendar view">
           <button type="button" className={mode === 'year' ? 'seg-btn active' : 'seg-btn'} aria-pressed={mode === 'year'}
             onClick={() => setMode('year')}>Year</button>

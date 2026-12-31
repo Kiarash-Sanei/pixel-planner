@@ -3,7 +3,7 @@ import json
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 
-KIA = {"username": "KIA", "name": "", "nickname": "", "avatar": None}
+KIA = {"username": "KIA", "name": "", "nickname": "", "avatar": None, "time_zone": ""}
 
 
 class ApiTest(TestCase):

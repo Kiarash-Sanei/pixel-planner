@@ -1,9 +1,9 @@
 import datetime
 import secrets
-import zoneinfo
 
 from ..ics import calendar_text
 from .account import profile_of
+from .clock import check_zone
 from .problem import Problem
 
 MAX_RANGE = datetime.timedelta(days=5 * 366)
@@ -19,8 +19,7 @@ def link_json(profile):
 
 def turn_on(user, zone, first=None, last=None):
     """Create the secret address, or change what the existing one covers. No dates means every event."""
-    if not isinstance(zone, str) or zone not in zoneinfo.available_timezones():
-        raise Problem("Unknown time zone.")
+    check_zone(zone)
     if first and not datetime.timedelta(0) <= last - first <= MAX_RANGE:
         raise Problem("Pick a last day after the first, at most 5 years later.")
     profile = profile_of(user)

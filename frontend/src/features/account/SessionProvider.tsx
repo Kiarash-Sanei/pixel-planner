@@ -5,7 +5,7 @@ import { fetchDays, mergeDays, putDay, replaceDays } from '@/features/moods/api'
 import { sameEntry, type Entries, type Entry } from '@/features/moods/entries';
 import { LOGGED_OUT, api, errorText } from '@/shared/lib/api';
 import LoginForm from './LoginForm';
-import type { Profile } from './profile';
+import { reportZone, type Profile } from './profile';
 
 type Session = {
   profile: Profile;
@@ -44,8 +44,9 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const profile = await api<Profile | { username: null }>('GET', 'me/');
       if (profile.username === null) return setStatus({ is: 'guest' });
-      accept(await fetchDays());
-      setStatus({ is: 'ready', profile });
+      const [days, current] = await Promise.all([fetchDays(), reportZone(profile)]);
+      accept(days);
+      setStatus({ is: 'ready', profile: current });
     } catch (error) {
       setStatus({ is: 'error', message: errorText(error) });
     }

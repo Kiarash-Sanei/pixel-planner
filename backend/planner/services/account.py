@@ -18,6 +18,7 @@ def user_json(user):
         "username": user.username,
         "name": profile.name,
         "nickname": profile.nickname,
+        "time_zone": profile.time_zone,
         # Changes with every upload, so browsers never show an old picture.
         "avatar": f"/api/profile/avatar/?v={int(profile.updated_at.timestamp() * 1000)}" if profile.avatar else None,
     }

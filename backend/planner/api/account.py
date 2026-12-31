@@ -5,7 +5,7 @@ from django.contrib.auth import authenticate, get_user_model, login, logout, upd
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from ..services import account
+from ..services import account, clock
 from ..services.problem import Problem
 from .http import api, no_content
 
@@ -39,6 +39,13 @@ def log_out(request):
 @api("PUT")
 def profile(request):
     account.save_names(request.user, request.json)
+    return JsonResponse(account.user_json(request.user))
+
+
+@api("PUT")
+def zone(request):
+    """The browser's time zone, which decides what today is."""
+    clock.set_zone(request.user, request.json.get("time_zone"))
     return JsonResponse(account.user_json(request.user))
 
 

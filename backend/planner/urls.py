@@ -8,6 +8,7 @@ urlpatterns = [
     path("login/", account.log_in),
     path("logout/", account.log_out),
     path("profile/", account.profile),
+    path("profile/zone/", account.zone),
     path("profile/avatar/", account.avatar),
     path("profile/password/", account.password),
     path("calendar/", calendar.link),

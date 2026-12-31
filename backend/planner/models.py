@@ -13,6 +13,8 @@ class Profile(models.Model):
     name = models.CharField(max_length=100, blank=True)
     nickname = models.CharField(max_length=50, blank=True)
     avatar = models.BinaryField(blank=True, default=b"")  # A small JPEG, resized by the browser.
+    # Where the user is, as last reported by their browser. Decides which day is today.
+    time_zone = models.CharField(max_length=64, blank=True)
     # Secret part of the address Google Calendar reads the events from. Empty means the link is off.
     calendar_token = models.CharField(max_length=64, null=True, unique=True)
     calendar_zone = models.CharField(max_length=64, default="UTC")
@@ -37,6 +39,18 @@ class Day(models.Model):
             models.UniqueConstraint(fields=["user", "date"], name="day_unique_per_user"),
             models.CheckConstraint(condition=Q(mood__gte=1, mood__lte=5), name="day_mood_range"),
         ]
+
+
+class ClearedDay(models.Model):
+    """A mood removed by "Clear all moods", kept for a while so clearing can be undone."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="cleared_days")
+    restore_code = models.CharField(max_length=32, db_index=True)  # Shared by everything cleared at once.
+    date = models.DateField()
+    mood = models.PositiveSmallIntegerField()
+    tags = ArrayField(models.CharField(max_length=20), size=5, default=list, blank=True)
+    note = models.CharField(max_length=140, blank=True)
+    cleared_at = models.DateTimeField(auto_now_add=True)
 
 
 class DiaryEntry(models.Model):

@@ -1,11 +1,17 @@
 import { api } from '@/shared/lib/api';
 import { THEME } from '@/shared/lib/theme';
 
-export type Profile = { username: string; name: string; nickname: string; avatar: string | null };
+export type Profile = { username: string; name: string; nickname: string; avatar: string | null; time_zone: string };
 
 export const shownName = ({ nickname, name, username }: Profile) => nickname || name || username;
 
 export const saveNames = (names: { name: string; nickname: string }) => api<Profile>('PUT', 'profile/', names);
+/** The server needs this to know what today is. */
+export async function reportZone(profile: Profile): Promise<Profile> {
+  const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!time_zone || time_zone === profile.time_zone) return profile;
+  return api<Profile>('PUT', 'profile/zone/', { time_zone }).catch(() => profile); // Not worth stopping for.
+}
 export const deleteAvatar = () => api<Profile>('DELETE', 'profile/avatar/');
 export const changePassword = (current: string, next: string) => api('PUT', 'profile/password/', { current, new: next });
 

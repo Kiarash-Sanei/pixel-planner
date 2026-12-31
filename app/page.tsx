@@ -1,5 +1,5 @@
-import MoodApp from '@/components/MoodApp';
+import Home from '@/components/Home';
 
 export default function Page() {
-  return <MoodApp />;
+  return <Home />;
 }

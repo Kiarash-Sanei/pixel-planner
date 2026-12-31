@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type KeyboardEvent } from 'react';
-import { MONTHS, WEEKDAYS, daysInMonth, parts, shiftDay, shiftMonth, toKey } from '@/lib/dates';
+import { MONTHS, WEEKDAYS, daysInMonth, isDateKey, parts, shiftDay, shiftMonth, toKey } from '@/lib/dates';
 import type { Entries } from '@/lib/entries';
 import { moodLabel, tagLabel, type Mood } from '@/lib/moods';
 
@@ -11,11 +11,12 @@ type Props = {
   selected: string;
   year: number;
   filter: Mood | null;
-  onSelect: (key: string) => void;
+  onMove: (key: string) => void;
+  onOpen: (key: string) => void;
 };
 
 /** Behavior shared by both views: one tab stop, arrow keys, state classes and labels. */
-function useDayCells({ entries, today, selected, filter, onSelect }: Props, fallback: string,
+function useDayCells({ entries, today, selected, filter, onMove, onOpen }: Props, fallback: string,
   moves: Record<string, (key: string) => string>) {
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -47,19 +48,18 @@ function useDayCells({ entries, today, selected, filter, onSelect }: Props, fall
       'aria-selected': key === selected,
       'data-date': key,
       'data-mood': entry?.mood,
-      ...(future ? { 'aria-disabled': true } : {
-        tabIndex: tabStop ? 0 : -1,
-        onClick: () => onSelect(key),
-        onKeyDown: (event: KeyboardEvent) => {
-          const activate = event.key === 'Enter' || event.key === ' ';
-          const target = activate ? key : moves[event.key]?.(key);
-          if (!target) return;
-          event.preventDefault();
-          if (target > today) return;
-          moved.current = target !== selected;
-          onSelect(target);
-        },
-      }),
+      tabIndex: tabStop ? 0 : -1,
+      onClick: () => onOpen(key),
+      onKeyDown: (event: KeyboardEvent) => {
+        const open = event.key === 'Enter' || event.key === ' ';
+        const target = moves[event.key]?.(key);
+        if (!open && !target) return;
+        event.preventDefault();
+        if (open) return onOpen(key);
+        if (!target || !isDateKey(target)) return;
+        moved.current = target !== selected;
+        onMove(target);
+      },
     };
   };
 

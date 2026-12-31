@@ -1,43 +1,49 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { MIN_YEAR, formatMonth, parts } from '@/lib/dates';
-import { streak, yearStats, type Entries } from '@/lib/entries';
+import { MAX_YEAR, MIN_YEAR, formatMonth, parts } from '@/lib/dates';
+import { streak, yearStats } from '@/lib/entries';
+import { download, yearPoster } from '@/lib/files';
 import { MOODS, moodLabel, tagLabel, type Mood } from '@/lib/moods';
 import { MonthGrid, YearGrid } from './Calendar';
 import { ChevronLeft, ChevronRight, Lock } from './icons';
+import { useNotices } from './Notices';
+import { useSession } from './Session';
 
-export type View = { year: number; month: number };
-
-type Props = {
-  entries: Entries;
-  today: string;
-  selected: string;
-  view: View;
-  onView: (view: View) => void;
-  onSelect: (key: string) => void;
-  onExportJson: () => void;
-  onImport: () => void;
-  onExportPng: () => void;
-};
-
-export default function ChartPanel(props: Props) {
-  const { entries, today, selected, view, onView, onSelect } = props;
+export default function ChartPanel({ today }: { today: string }) {
+  const { entries } = useSession();
+  const { notify } = useNotices();
+  const router = useRouter();
   const [mode, setMode] = useState<'year' | 'month'>('year');
   const [filter, setFilter] = useState<Mood | null>(null);
+  const [view, setView] = useState(() => parts(today));
+  const [moved, setMoved] = useState<string | null>(null);
+  const selected = moved ?? today;
   const { year, month } = view;
-  const now = parts(today);
   const stats = yearStats(entries, year);
   const entry = entries[selected];
-  const grid = { entries, today, selected, year, filter, onSelect };
-
-  // Moving forward a year can land past the current month.
-  const go = (y: number, m: number) => onView({ year: y, month: y === now.year ? Math.min(m, now.month) : m });
+  const grid = {
+    entries, today, selected, year, filter,
+    onMove: (key: string) => {
+      setMoved(key);
+      setView(parts(key));
+    },
+    onOpen: (key: string) => router.push(`/${key}/`),
+  };
+  const go = (y: number, m: number) => setView({ year: y, month: m, day: 1 });
 
   const showMonth = () => {
     const day = parts(selected);
-    if (day.year === year) onView({ year, month: day.month });
+    if (day.year === year) go(year, day.month);
     setMode('month');
+  };
+
+  const exportPng = async () => {
+    const poster = await yearPoster(entries, year, today);
+    if (!poster) return notify('This browser could not create the image.');
+    download(poster, `mood-pixels-${year}.png`);
+    notify('Year PNG saved (no private notes)');
   };
 
   return (
@@ -47,7 +53,7 @@ export default function ChartPanel(props: Props) {
           <button type="button" className="icon-btn" aria-label="Previous year" disabled={year <= MIN_YEAR}
             onClick={() => go(year - 1, month)}><ChevronLeft /></button>
           <h2 id="chart-heading" className="year-title">{year}</h2>
-          <button type="button" className="icon-btn" aria-label="Next year" disabled={year >= now.year}
+          <button type="button" className="icon-btn" aria-label="Next year" disabled={year >= MAX_YEAR}
             onClick={() => go(year + 1, month)}><ChevronRight /></button>
         </div>
         <div className="view-switch" role="group" aria-label="Calendar view">
@@ -77,13 +83,14 @@ export default function ChartPanel(props: Props) {
               onClick={() => (month === 1 ? go(year - 1, 12) : go(year, month - 1))}><ChevronLeft /></button>
             <strong>{formatMonth(new Date(year, month - 1, 1))}</strong>
             <button type="button" className="icon-btn" aria-label="Next month"
-              disabled={year === now.year && month >= now.month}
+              disabled={year >= MAX_YEAR && month === 12}
               onClick={() => (month === 12 ? go(year + 1, 1) : go(year, month + 1))}><ChevronRight /></button>
           </div>
           <MonthGrid {...grid} month={month} />
         </div>
       )}
 
+      <p className="chart-hint">Select a day to open its plan.</p>
       <div className="caption-strip" aria-live="polite">
         <strong>{selected}</strong>
         {entry ? (
@@ -93,7 +100,7 @@ export default function ChartPanel(props: Props) {
             {entry.tags.map(tag => <span key={tag} className="caption-tag">{tagLabel(tag)}</span>)}
             {entry.note && <span className="caption-muted">— {entry.note}</span>}
           </>
-        ) : <span className="caption-muted">No entry yet for this day.</span>}
+        ) : <span className="caption-muted">No mood logged.</span>}
       </div>
 
       <div className="stats-strip">
@@ -110,11 +117,9 @@ export default function ChartPanel(props: Props) {
       </div>
 
       <div className="local-bar">
-        <div className="local-note"><Lock /><span>Stored 100% locally on this device</span></div>
+        <div className="local-note"><Lock /><span>Private to your account</span></div>
         <div className="local-actions">
-          <button type="button" className="btn-soft-sm" onClick={props.onExportJson}>Export JSON</button>
-          <button type="button" className="btn-soft-sm" onClick={props.onImport}>Import JSON</button>
-          <button type="button" className="btn-soft-sm" onClick={props.onExportPng}>Year PNG</button>
+          <button type="button" className="btn-soft-sm" onClick={exportPng}>Year PNG</button>
         </div>
       </div>
     </section>

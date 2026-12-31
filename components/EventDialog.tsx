@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorText } from '@/lib/api';
 import { shiftDay } from '@/lib/dates';
-import { COLORS, REPEATS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent,
-  type EventInput, type PlanEvent, type Scope } from '@/lib/events';
+import { COLORS, KINDS, REPEATS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent,
+  type EventInput, type Kind, type PlanEvent, type Scope } from '@/lib/events';
 
 type Props = {
   /** The event being edited, or null for a new one. */
@@ -78,6 +78,13 @@ export default function EventDialog({ event, initial, onClose, onDone }: Props) 
         <label>Title
           <input type="text" dir="auto" maxLength={200} value={form.title} autoFocus onChange={e => set({ title: e.target.value })} />
         </label>
+
+        <div className="view-switch kind-switch" role="group" aria-label="Kind of event">
+          {(Object.keys(KINDS) as Kind[]).map(kind => (
+            <button key={kind} type="button" className={form.kind === kind ? 'seg-btn active' : 'seg-btn'}
+              aria-pressed={form.kind === kind} onClick={() => set({ kind })}>{KINDS[kind]}</button>
+          ))}
+        </div>
 
         <label className="check-row">
           <input type="checkbox" checked={form.all_day} onChange={e => toggleAllDay(e.target.checked)} /> All day

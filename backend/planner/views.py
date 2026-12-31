@@ -4,7 +4,7 @@ from functools import wraps
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db import transaction
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -46,6 +46,8 @@ def api(*methods, public=False):
                 return view(request, *args, **kwargs)
             except ApiError as error:
                 return JsonResponse({"error": str(error)}, status=error.status)
+            except Http404:
+                return JsonResponse({"error": "That no longer exists. Reload the page."}, status=404)
 
         return wrapped
 

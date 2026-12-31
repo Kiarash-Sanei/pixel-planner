@@ -9,6 +9,7 @@ urlpatterns = [
     path("api/logout/", views.log_out),
     path("api/days/", views.days),
     path("api/days/<date:date>/", views.day),
+    path("api/diary/<date:date>/", views.diary),
     path("api/events/", views.events),
     path("api/events/<int:event_id>/", views.event),
 ]

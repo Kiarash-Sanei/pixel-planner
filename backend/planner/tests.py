@@ -70,6 +70,21 @@ class ApiTest(TestCase):
             self.assertEqual(self.call("put", "days/2026-12-31/", {"entry": entry, "base": None})[0], 400, entry)
         self.assertEqual(self.client.get("/api/days/2026-02-30/").status_code, 404)
 
+    # Diary
+
+    def test_diary(self):
+        path = "diary/2026-12-31/"
+        self.assertEqual(self.call("get", path), (200, {"text": ""}))
+        self.assertEqual(self.call("put", path, {"text": "روز خوب\n", "base": ""}), (200, {"text": "روز خوب\n"}))
+        self.assertEqual(self.call("put", path, {"text": "stale", "base": ""})[0], 409)
+        self.assertEqual(self.call("put", path, {"text": "x" * 20001, "base": "روز خوب\n"})[0], 400)
+        stranger = Client()
+        stranger.force_login(self.other)
+        self.assertEqual(self.call("get", path, client=stranger)[1], {"text": ""})
+        self.assertEqual(self.call("put", path, {"text": "  ", "base": "روز خوب\n"}), (200, {"text": ""}))
+        self.assertFalse(self.user.diary.exists())
+        self.assertEqual(self.call("get", path, client=Client())[0], 401)
+
     # Events
 
     def test_event_crosses_midnight_and_ends_at_24(self):

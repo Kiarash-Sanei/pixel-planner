@@ -15,6 +15,8 @@ type Times = Pick<PlanEvent, 'starts_at' | 'ends_at'>;
 type Props = {
   date: string;
   isToday: boolean;
+  /** Ignores the pointer until the day's events are here. */
+  loading: boolean;
   blocks: Block[];
   /** Minutes from midnight. */
   onCreate: (start: number, end: number) => void;
@@ -26,7 +28,7 @@ type Props = {
 const place = (start: number, end: number): CSSProperties => ({ top: `${start / DAY * 100}%`, height: `${(end - start) / DAY * 100}%` });
 
 /** The day from 00:00 to 24:00. Click or drag to add an event, drag one to move it or change its length. */
-export default function Timeline({ date, isToday, blocks, onCreate, onOpen, onMove, onToggleDone }: Props) {
+export default function Timeline({ date, isToday, loading, blocks, onCreate, onOpen, onMove, onToggleDone }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [now, setNow] = useState(currentMinute);
   const grid = useRef<HTMLDivElement>(null);
@@ -102,7 +104,7 @@ export default function Timeline({ date, isToday, blocks, onCreate, onOpen, onMo
     <div ref={scroller} className="plan-scroll">
       <div className="plan-body">
         {HOURS.map(hour => <span key={hour} className="hour-label" style={{ top: `${hour / 24 * 100}%` }}>{clock(hour * 60)}</span>)}
-        <div ref={grid} className="plan-grid" aria-label="Day timeline"
+        <div ref={grid} className="plan-grid" inert={loading} aria-label="Day timeline"
           onPointerDown={e => begin(e, 'create', null)} onPointerMove={during} onPointerUp={finish} onPointerCancel={() => setDrag(null)}
           onClick={e => {
             if (suppressClick.current || e.target !== grid.current) return;

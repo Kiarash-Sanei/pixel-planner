@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formatDay, toDate } from '@/shared/lib/dates';
+import { Heart } from '@/shared/ui/icons';
 import { useNotices } from '@/shared/ui/Notices';
 import DateCard from './DateCard';
 import EventDialog from './EventDialog';
@@ -53,16 +54,19 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
         ))}
       </div>
 
-      {events && (
+      {events ? (
         <DateCard date={date} plan={datePlan} onChange={setDatePlan} events={events.filter(event => event.part_of_date)}
           onAddEvent={() => openNew(19 * 60, 21 * 60, { part_of_date: true, kind: 'fun' })} onOpenEvent={openEvent} />
+      ) : (
+        // Holds the card's place, so the timeline doesn't move once the day arrives.
+        <button type="button" className="btn-soft-sm date-start" disabled><Heart /> Make this a date</button>
       )}
 
       {failure && (
         <p className="form-error" role="alert">{failure} <button type="button" className="mini-link" onClick={load}>Try again</button></p>
       )}
 
-      <Timeline date={date} isToday={isToday} blocks={blocks} onCreate={openNew} onOpen={openEvent} onToggleDone={toggleDone}
+      <Timeline date={date} isToday={isToday} loading={!events} blocks={blocks} onCreate={openNew} onOpen={openEvent} onToggleDone={toggleDone}
         // Let the form ask whether to change one event or the series.
         onMove={(event, times) => (event.repeat ? openEvent(event, times) : setTimes(event, times))} />
 

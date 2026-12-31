@@ -1,79 +1,72 @@
 # Mood Pixels
 
-A private daily mood tracker that turns your year into a grid of colors. Pick one of five moods each day and watch the pattern build up.
-
-**[Open the app](https://kiarash-sanei.github.io/mood-pixels/)**
-
-Everything you enter stays in your browser. There is no account, server or tracking.
+A private daily planner and mood tracker. Plan any day from 00:00 to 24:00, log how it felt, and watch the year fill with color.
 
 ## Features
 
-### Log a day
+- **Day planner** at `/YYYY-MM-DD/`: add events by clicking or dragging, move and resize them, all-day and multi-day events, colors, location, description, and daily, weekly, monthly or yearly repeats that can be changed one at a time or as a series
+- **Mood log**: five moods, up to 5 tags and a 140-character note per day
+- **Year and month views** with mood filters, streak, average and top tag
+- **Mood backups** as JSON, and the year as a PNG without notes or tags
+- **Login** for one user. There is no sign-up
 
-- Five moods, from Rough to Great, saved with one click
-- Up to 5 tags per day, from 8 presets or your own
-- An optional note of up to 140 characters
-- Edit or remove any past day
+## How it fits together
 
-### See your year
-
-- Year view: a 12 × 31 grid colored by mood
-- Month view: a larger calendar that marks days with tags or a note
-- Mood filter and arrow-key navigation
-- Days logged, day streak, average mood, top tag and mood mix
-
-### Keep your data
-
-- Export and import JSON backups; imports merge by date
-- Save the year as a PNG, which never includes notes or tags
-- Undo for 9 seconds after removing, importing or clearing entries
-- Works offline after the first visit, and can be added to a phone's home screen
-
-> Entries live only in the browser you used. Clearing its site data deletes them, so export a backup now and then.
+| Path | Contents |
+|---|---|
+| `app/`, `components/`, `lib/` | Next.js and React frontend |
+| `backend/` | Django API under `/api/`, with Postgres |
+| `vercel.json` | Runs both as one Vercel project on one domain |
 
 ## Development
 
-Built with Next.js, React and TypeScript. Requires Node.js 20.9 or later.
+Requires Node.js 20.9+, Python 3.12+ and Postgres.
+
+Backend:
+
+```sh
+createdb mood_pixels
+cd backend
+cp .env.example .env   # then set DATABASE_URL and APP_PASSWORD
+python3 -m venv .venv
+.venv/bin/pip install "django>=6.1,<6.2" "dj-database-url>=3,<4" "psycopg[binary]>=3.3,<4"
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py ensure_user
+.venv/bin/python manage.py runserver 8000
+```
+
+Frontend, in another terminal:
 
 ```sh
 npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts the development server |
-| `npm run build` | Type-checks and writes the static site to `out/` |
-| `npm run typecheck` | Type-checks only |
-
-| Path | Contents |
-|---|---|
-| `app/` | Page, metadata and styles |
-| `components/` | Logger, calendars, stats and help window |
-| `lib/` | Dates, entry validation, storage and exports |
-| `public/` | Icons, web app manifest and offline service worker |
-
-### Data format
-
-Entries are stored in `localStorage` under `mood-pixels.entries.v1`, keyed by local date:
-
-```json
-{
-  "app": "mood-pixels",
-  "schema": 1,
-  "entries": {
-    "2026-12-31": { "mood": 4, "tags": ["work"], "note": "Good day" }
-  }
-}
-```
-
-Backups use the same format, and backups from the original app can be imported.
+Then open http://localhost:3000. Run the API tests with `.venv/bin/python manage.py test` in `backend/`.
 
 ## Deployment
 
-Pushing to `main` or `nextjs-rewrite` builds the site and deploys it to GitHub Pages through [`pages.yml`](.github/workflows/pages.yml). In a fork, first set the Pages source to **GitHub Actions** in the repository settings.
+Deploys to Vercel. Each build runs the migrations and creates or updates the user.
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `SECRET_KEY` | Long random string |
+| `APP_USERNAME`, `APP_PASSWORD` | The login. Changing the password takes effect on the next deploy |
+
+## API
+
+All paths need a login except the first three. Send the `csrftoken` cookie back as `X-CSRFToken` on writes.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/me/` | Current user, or `null` |
+| `POST /api/login/`, `POST /api/logout/` | Log in and out |
+| `GET`, `POST`, `PUT /api/days/` | Read, merge or replace all moods |
+| `PUT`, `DELETE /api/days/<date>/` | Change one day's mood |
+| `GET /api/events/?from=&to=` | Event occurrences in a date range |
+| `POST /api/events/` | Create an event |
+| `PUT`, `DELETE /api/events/<id>/?occurrence=&scope=` | Change an event, one occurrence (`scope=this`) or the series |
 
 ## Credits
 

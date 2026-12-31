@@ -1,14 +1,14 @@
 # Mood Pixels
 
-English-only React and Next.js app, exported as static files and served by GitHub Pages under `/mood-pixels`.
+Next.js frontend at the root, Django and Postgres API in `backend/`, deployed together on Vercel through `vercel.json`.
 
-- Check changes with `npm run build` (it also type-checks).
-- Keep it fully static: no API routes, server actions or runtime server features.
-- Mood data never leaves the browser. No analytics or external requests.
-- `lib/store.ts` is the only place that touches `localStorage`. Keep the key and format compatible with existing data and backups.
-- Dates are local `YYYY-MM-DD` keys from `lib/dates.ts`. Never derive them with `toISOString()`.
-- The year PNG must never contain notes or tags.
-- Files in `public/` need `asset()` from `lib/site.ts`, so URLs include the Pages prefix.
+- Check changes with `npm run build` (it also type-checks) and `python manage.py test` in `backend/`.
+- One user, created by `manage.py ensure_user`. Do not add sign-up.
+- Every query must be scoped to `request.user`.
+- Event times are wall-clock times without a time zone. Dates are local `YYYY-MM-DD` keys from `lib/dates.ts`; never derive them from the current time with `toISOString()`.
+- A repeating event is one row, expanded in `Event.occurrences`. Event ends are exclusive.
+- API paths end with a slash.
+- Keep the mood backup format compatible with existing files. The year PNG must never contain notes or tags.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

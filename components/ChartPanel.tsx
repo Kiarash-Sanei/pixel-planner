@@ -27,10 +27,17 @@ export default function ChartPanel({ today }: { today: string }) {
   const [hours, setHours] = useState<Record<string, Hours>>({});
   useEffect(() => {
     let current = true;
-    fetchHours(`${year}-01-01`, `${year + 1}-01-01`)
-      .then(found => current && setHours(found))
-      .catch(error => current && notify(errorText(error), 6000));
-    return () => { current = false; };
+    setHours({});
+    // Wait a moment, so clicking through years doesn't fetch each one.
+    const timer = setTimeout(() => {
+      fetchHours(`${year}-01-01`, `${year + 1}-01-01`)
+        .then(found => current && setHours(found))
+        .catch(error => current && notify(errorText(error), 6000));
+    }, 150);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
   }, [year, notify]);
   const total = (kind: keyof Hours) => Object.values(hours).reduce((sum, day) => sum + day[kind], 0);
   const stats = yearStats(entries, year);

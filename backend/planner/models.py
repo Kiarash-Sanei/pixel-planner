@@ -45,6 +45,10 @@ class Event(models.Model):
         MONTHLY = "monthly"
         YEARLY = "yearly"
 
+    class Kind(models.TextChoices):
+        SERIOUS = "serious"
+        FUN = "fun"
+
     class Color(models.TextChoices):
         GREEN = "green"
         BLUE = "blue"
@@ -58,6 +62,7 @@ class Event(models.Model):
     description = models.TextField(max_length=4000, blank=True)
     location = models.CharField(max_length=200, blank=True)
     color = models.CharField(max_length=10, choices=Color, default=Color.GREEN)
+    kind = models.CharField(max_length=10, choices=Kind, default=Kind.SERIOUS)
     all_day = models.BooleanField(default=False)
     starts_at = models.DateTimeField()
     # Exclusive. An all-day event ends at 00:00 on the day after its last day.
@@ -67,6 +72,8 @@ class Event(models.Model):
     repeat_until = models.DateField(null=True, blank=True)
     # Occurrences deleted or edited on their own.
     skipped_dates = ArrayField(models.DateField(), default=list, blank=True)
+    # Start dates of occurrences marked as done. A single event holds its own date.
+    done_dates = ArrayField(models.DateField(), default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

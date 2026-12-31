@@ -1,12 +1,15 @@
 import datetime
+import secrets
 
 from django.db import transaction
 
 from ..forms import clean_day
-from ..models import Day
+from ..models import ClearedDay, Day
+from .clock import latest_today
 from .problem import Problem, lock
 
 MAX_DAYS = 10000
+RESTORABLE = datetime.timedelta(days=30)
 
 
 def day_json(day):
@@ -45,8 +48,36 @@ def change_day(user, date, base, entry):
             if current:
                 current.delete()
             return None
+        if date > latest_today():
+            raise Problem("You can't log a mood for a day that hasn't come yet.")
         try:
             fields = clean_day(entry)
         except ValueError as error:
             raise Problem(str(error))
         return day_json(Day.objects.update_or_create(user=user, date=date, defaults=fields)[0])
+
+
+@transaction.atomic
+def clear(user):
+    """Remove every mood, keeping a copy. Returns the code that brings them back, and how many there were."""
+    lock(user)
+    ClearedDay.objects.filter(cleared_at__lt=datetime.datetime.now() - RESTORABLE).delete()
+    code = secrets.token_urlsafe(12)
+    rows = [ClearedDay(user=user, restore_code=code, date=day.date, **day_json(day)) for day in user.days.all()]
+    ClearedDay.objects.bulk_create(rows, batch_size=1000)
+    user.days.all().delete()
+    return code, len(rows)
+
+
+@transaction.atomic
+def restore(user, code):
+    """Bring cleared moods back. Days logged since then keep their new mood."""
+    lock(user)
+    found = user.cleared_days.filter(restore_code=code, cleared_at__gte=datetime.datetime.now() - RESTORABLE)
+    rows = [Day(user=user, date=day.date, **day_json(day)) for day in found]
+    if not rows:
+        raise Problem("That restore code is wrong or older than 30 days.", 404)
+    before = user.days.count()
+    Day.objects.bulk_create(rows, batch_size=1000, ignore_conflicts=True)
+    found.delete()
+    return user.days.count() - before

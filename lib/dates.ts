@@ -6,6 +6,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const MIN_YEAR = 1970;
+export const MAX_YEAR = 2100;
 
 export const toKey = (year: number, month: number, day: number) => `${year}-${pad(month)}-${pad(day)}`;
 
@@ -17,7 +18,7 @@ export function todayKey(): string {
 export function isDateKey(key: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
   const { year, month, day } = parts(key);
-  if (year < MIN_YEAR || year > 2100 || month < 1 || month > 12) return false;
+  if (year < MIN_YEAR || year > MAX_YEAR || month < 1 || month > 12) return false;
   return day >= 1 && day <= daysInMonth(year, month);
 }
 
@@ -55,4 +56,5 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 
 export const formatDay = format({ month: 'short', day: 'numeric' });
 export const formatWeekday = format({ weekday: 'long' });
+export const formatLong = format({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 export const formatMonth = format({ year: 'numeric', month: 'long' });

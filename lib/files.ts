@@ -2,6 +2,9 @@ import { MONTHS, daysInMonth, toKey } from './dates';
 import { streak, yearStats, type Entries } from './entries';
 import { MOODS } from './moods';
 
+export const backupJson = (entries: Entries) =>
+  JSON.stringify({ app: 'mood-pixels', schema: 1, exportedAt: new Date().toISOString(), entries }, null, 2);
+
 export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -47,7 +50,7 @@ export function yearPoster(entries: Entries, year: number, today: string): Promi
   ctx.stroke();
 
   text(`Mood Pixels · ${year}`, left, card + 86, font(600, 44), ink);
-  text('100% local · private archive', left, card + 124, font(400, 22), muted);
+  text('A year of moods', left, card + 124, font(400, 22), muted);
 
   const cell = { w: 58, h: 26, gapX: 11, gapY: 5 };
   const gridX = card + 94;

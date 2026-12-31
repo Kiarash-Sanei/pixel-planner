@@ -9,6 +9,8 @@ const MAX_ENTRIES = 10000;
 export type Entry = { mood: Mood; tags: string[]; note: string };
 export type Entries = Record<string, Entry>;
 
+export const sameEntry = (a?: Entry, b?: Entry) => JSON.stringify(a) === JSON.stringify(b);
+
 function cleanEntry(raw: unknown): Entry | null {
   if (!raw || typeof raw !== 'object') return null;
   const { mood, tags, note, demo } = raw as Record<string, unknown>;

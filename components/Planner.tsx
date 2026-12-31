@@ -1,10 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { errorText } from '@/lib/api';
 import { formatDay, shiftDay, toDate } from '@/lib/dates';
-import { DAY, addMinutes, clock, fetchEvents, layOut, minutesBetween, updateEvent, type EventInput, type PlanEvent } from '@/lib/events';
+import { DAY, addMinutes, clock, KINDS, fetchEvents, inHours, layOut, markDone, minutesBetween, updateEvent,
+  type EventInput, type Kind, type PlanEvent } from '@/lib/events';
 import EventDialog from './EventDialog';
+import { Check } from './icons';
 import { useNotices } from './Notices';
 
 const SNAP = 15;
@@ -64,10 +66,10 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
 
   const openNew = (start: number, end: number, all_day = false) => setEditor({
     event: null,
-    initial: { title: '', description: '', location: '', color: 'green', all_day, starts_at: at(start), ends_at: at(end), repeat: '', repeat_until: null },
+    initial: { title: '', description: '', location: '', color: 'green', kind: 'serious', all_day, starts_at: at(start), ends_at: at(end), repeat: '', repeat_until: null },
   });
   const openEvent = (event: PlanEvent, change: Partial<EventInput> = {}) => {
-    const { id, occurrence, ...input } = event;
+    const { id, occurrence, done, ...input } = event;
     setEditor({ event, initial: { ...input, ...change } });
   };
 
@@ -132,8 +134,32 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
     load();
   };
 
+  const toggleDone = async (event: PlanEvent) => {
+    const done = !event.done;
+    setEvents(list => list && list.map(item => (item === event ? { ...item, done } : item)));
+    try {
+      await markDone(event, done);
+    } catch (error) {
+      notify(errorText(error), 6000);
+    }
+    load();
+  };
+  const doneButton = (event: PlanEvent, style?: CSSProperties) => (
+    <button type="button" className={`done-button${event.done ? ' is-done' : ''}`} style={style} aria-pressed={event.done}
+      aria-label={`Done: ${event.title || '(No title)'}`} title={event.done ? 'Mark as not done' : 'Mark as done'}
+      onPointerDown={e => e.stopPropagation()}
+      onClick={e => {
+        e.stopPropagation();
+        toggleDone(event);
+      }}><Check /></button>
+  );
+
   const allDay = events?.filter(event => event.all_day) ?? [];
   const blocks = layOut(events?.filter(event => !event.all_day) ?? [], date);
+
+  const minutes = (kind: Kind, onlyDone: boolean) => blocks
+    .filter(({ event }) => event.kind === kind && (event.done || !onlyDone))
+    .reduce((sum, { start, end }) => sum + end - start, 0);
 
   return (
     <section className="panel" aria-labelledby="plan-heading">
@@ -145,6 +171,14 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
         }}>+ New event</button>
       </div>
 
+      <div className="hours-row">
+        {(Object.keys(KINDS) as Kind[]).map(kind => (
+          <span key={kind} className={`hours-${kind}`}>
+            <strong>{KINDS[kind]}</strong> {inHours(minutes(kind, true))}h done of {inHours(minutes(kind, false))}h
+          </span>
+        ))}
+      </div>
+
       {failure && (
         <p className="form-error" role="alert">{failure} <button type="button" className="mini-link" onClick={load}>Try again</button></p>
       )}
@@ -153,9 +187,12 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
         <span className="hour-label">All day</span>
         <div className="all-day-list">
           {allDay.map(event => (
-            <button key={`${event.id}-${event.occurrence}`} type="button" className={`all-day-event event-${event.color}`} onClick={() => openEvent(event)}>
-              {event.title || '(No title)'}
-            </button>
+            <span key={`${event.id}-${event.occurrence}`} className="all-day-item">
+              {doneButton(event)}
+              <button type="button" className={`all-day-event event-${event.color}${event.done ? ' done' : ''}`} onClick={() => openEvent(event)}>
+                <span dir="auto">{event.title || '(No title)'}</span>
+              </button>
+            </span>
           ))}
           <button type="button" className="all-day-add" aria-label="Add an all-day event" onClick={() => openNew(0, DAY, true)}>+</button>
         </div>
@@ -178,8 +215,9 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
               // An event that runs into another day has no whole block to drag.
               const whole = event.starts_at >= midnight && event.ends_at <= at(DAY);
               return (
-                <button key={`${event.id}-${event.occurrence}`} type="button"
-                  className={`plan-event event-${event.color}${moving && drag.changed ? ' moving' : ''}${to - from < 45 ? ' short' : ''}`}
+                <Fragment key={`${event.id}-${event.occurrence}`}>
+                <button type="button"
+                  className={`plan-event event-${event.color}${moving && drag.changed ? ' moving' : ''}${to - from < 45 ? ' short' : ''}${event.done ? ' done' : ''}`}
                   style={{ ...place(from, to), insetInlineStart: `${column / columns * 100}%`, width: `calc(${100 / columns}% - 3px)` }}
                   onPointerDown={e => (whole ? begin(e, 'move', event) : e.stopPropagation())}
                   onClick={e => {
@@ -187,10 +225,12 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
                     if (suppressClick.current && e.detail !== 0) return;
                     openEvent(event);
                   }}>
-                  <strong>{event.title || '(No title)'}</strong>
-                  <span>{clock(from)}–{clock(to)}{event.repeat && ' ↻'}{event.location && ` · ${event.location}`}</span>
+                  <strong dir="auto">{event.title || '(No title)'}</strong>
+                  <span>{clock(from)}–{clock(to)} · {KINDS[event.kind]}{event.repeat && ' ↻'}{event.location && ` · ${event.location}`}</span>
                   {whole && <span className="resize" aria-hidden="true" onPointerDown={e => begin(e, 'resize', event)} />}
                 </button>
+                {!moving && doneButton(event, { top: `${from / DAY * 100}%`, insetInlineStart: `calc(${(column + 1) / columns * 100}% - 32px)` })}
+                </Fragment>
               );
             })}
             {drag?.mode === 'create' && drag.changed && (

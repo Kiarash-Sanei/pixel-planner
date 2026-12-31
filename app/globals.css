@@ -1105,6 +1105,12 @@ input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .rich-tools button:hover { background: var(--surface-alt); }
 .rich-tools button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .rich-tools button:disabled { opacity: 0.35; }
+.rich-tools button[aria-expanded="true"] { background: var(--line-strong); }
+.emoji-panel { max-height: 232px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 10px; border-bottom: 1px solid var(--line); background: var(--surface-alt); }
+.emoji-panel h4 { margin: 10px 2px 4px; font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+.emoji-panel div { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 2px; }
+.emoji-panel button { min-width: 0; min-height: 38px; padding: 0; background: none; font-size: 1.3rem; line-height: 1; }
+.emoji-panel button:hover:not(:disabled) { background: var(--line-strong); }
 .diary-text { min-height: 200px; padding: 12px; line-height: 1.6; overflow-wrap: anywhere; outline: none; }
 .diary-text > :first-child { margin-top: 0; }
 .diary-text > :last-child { margin-bottom: 0; }

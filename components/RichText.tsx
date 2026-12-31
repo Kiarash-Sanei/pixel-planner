@@ -3,6 +3,8 @@
 import { Placeholder } from '@tiptap/extensions';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import { useState } from 'react';
+import { EMOJI } from '@/lib/emoji';
 
 type Tool = {
   label: string;
@@ -37,6 +39,7 @@ type Props = {
 };
 
 export default function RichText({ label, placeholder, initial, onChange }: Props) {
+  const [choosing, setChoosing] = useState(false);
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder })],
     content: initial,
@@ -61,7 +64,28 @@ export default function RichText({ label, placeholder, initial, onChange }: Prop
             onMouseDown={event => event.preventDefault()} // Keep the selection.
             onClick={() => editor && run(editor)}>{icon}</button>
         ))}
+        <button type="button" aria-label="Emoji" title="Emoji" aria-expanded={choosing} disabled={!editor}
+          onMouseDown={event => event.preventDefault()} onClick={() => setChoosing(!choosing)}>😊</button>
       </div>
+      {choosing && (
+        <div className="emoji-panel" role="group" aria-label="Choose an emoji" onKeyDown={event => {
+          if (event.key !== 'Escape') return;
+          setChoosing(false);
+          editor?.commands.focus();
+        }}>
+          {EMOJI.map(({ name, items }) => (
+            <section key={name} aria-label={name}>
+              <h4>{name}</h4>
+              <div>
+                {items.map(emoji => (
+                  <button key={emoji} type="button" onMouseDown={event => event.preventDefault()} // Keep the cursor's place.
+                    onClick={() => editor?.chain().focus().insertContent(emoji).run()}>{emoji}</button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
       <EditorContent editor={editor} />
     </div>
   );

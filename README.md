@@ -8,7 +8,7 @@ Live at https://mood-pixels-nine.vercel.app (login required).
 
 - **Day planner** at `/YYYY-MM-DD/`: add events by clicking or dragging, move and resize them, location, description, and daily, weekly, monthly or yearly repeats that can be changed one at a time or as a series
 - **Serious or fun**: every event is one or the other. Mark it as done to count its hours per day and year
-- **Diary**: rich text for each day, saved as you type
+- **Diary**: rich text and emoji for each day, saved as you type
 - **Dates**: mark a day as a date with a person, a description and its events
 - **Mood log** on the day page: five moods, up to 5 tags and a 140-character note
 - **Jalali dates** next to the Gregorian ones

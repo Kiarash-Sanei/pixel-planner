@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { asset, REPO_URL } from '@/lib/site';
+
+const REPO_URL = 'https://github.com/Kiarash-Sanei/mood-pixels';
 
 type Props = {
   ref: RefObject<HTMLDialogElement | null>;
   onExportJson: () => void;
-  onImport: () => void;
-  onExportPng: () => void;
+  onImport: (file: File) => void;
   onClearAll: () => void;
 };
 
-export default function HelpDialog({ ref, onExportJson, onImport, onExportPng, onClearAll }: Props) {
+export default function HelpDialog({ ref, onExportJson, onImport, onClearAll }: Props) {
+  const file = useRef<HTMLInputElement>(null);
   const [armed, setArmed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -39,21 +40,26 @@ export default function HelpDialog({ ref, onExportJson, onImport, onExportPng, o
 
       <section className="dialog-section">
         <h3>About Mood Pixels</h3>
-        <p>Tap one of five calm mood colors in three seconds, add optional short tags or a one-line note, and watch your Year in Pixels unfold.</p>
-        <p className="dialog-hint">No account, no cloud, no ads. Your moods, tags and notes stay in this browser’s local storage. Clearing your browser’s site data deletes them, so export a backup now and then.</p>
+        <p>Log a mood each day and watch your year fill with color. Select any day in the calendar to plan it hour by hour: click or drag on the timeline to add an event, drag an event to move it, or drag its bottom edge to change its length.</p>
+        <p className="dialog-hint">Your moods and events are saved to your account and only visible after logging in.</p>
       </section>
 
       <section className="dialog-section">
-        <h3>Backup &amp; local data</h3>
-        <p>Importing merges a backup by date, and you can undo it. Year PNG contains only your color grid and stats, never notes or tags.</p>
+        <h3>Mood backup</h3>
+        <p>Importing merges a backup by date, and you can undo it. Backups contain moods, tags and notes, but not calendar events.</p>
         <div className="dialog-btn-row">
           <button type="button" className="btn-soft" onClick={onExportJson}>Export JSON</button>
-          <button type="button" className="btn-soft" onClick={onImport}>Import JSON</button>
-          <button type="button" className="btn-soft" onClick={onExportPng}>Year PNG</button>
+          <button type="button" className="btn-soft" onClick={() => file.current?.click()}>Import JSON</button>
+          <input ref={file} type="file" accept=".json,application/json" hidden
+            onChange={e => {
+              const source = e.target.files?.[0];
+              e.target.value = '';
+              if (source) onImport(source);
+            }} />
         </div>
         <div className="dialog-btn-row">
           <button type="button" className="btn-danger-ghost" onClick={clear}>
-            {armed ? 'Tap again to confirm' : 'Clear all data'}
+            {armed ? 'Tap again to confirm' : 'Clear all moods'}
           </button>
         </div>
       </section>
@@ -69,7 +75,7 @@ export default function HelpDialog({ ref, onExportJson, onImport, onExportPng, o
         <div className="footer-links">
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Source code</a>
           <a href="https://github.com/peterkuo/mood-pixels" target="_blank" rel="noopener noreferrer">Based on Mood Pixels by TaiOne</a>
-          <a href={asset('/LICENSE.txt')}>© 2026 TaiOne · MIT License</a>
+          <a href="/LICENSE.txt">© 2026 TaiOne · MIT License</a>
         </div>
       </footer>
     </dialog>

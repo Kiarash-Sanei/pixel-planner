@@ -71,7 +71,7 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
 
   const openNew = (start: number, end: number, change: Partial<EventInput> = {}) => setEditor({
     event: null,
-    initial: { title: '', description: '', location: '', color: 'green', kind: 'serious', part_of_date: false, all_day: false,
+    initial: { title: '', description: '', location: '', kind: 'serious', part_of_date: false,
       starts_at: at(start), ends_at: at(end), repeat: '', repeat_until: null, ...change },
   });
   const openEvent = (event: PlanEvent, change: Partial<EventInput> = {}) => {
@@ -160,8 +160,7 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
       }}><Check /></button>
   );
 
-  const allDay = events?.filter(event => event.all_day) ?? [];
-  const blocks = layOut(events?.filter(event => !event.all_day) ?? [], date);
+  const blocks = layOut(events ?? [], date);
 
   const minutes = (kind: Kind, onlyDone: boolean) => blocks
     .filter(({ event }) => event.kind === kind && (event.done || !onlyDone))
@@ -194,21 +193,6 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
         <p className="form-error" role="alert">{failure} <button type="button" className="mini-link" onClick={load}>Try again</button></p>
       )}
 
-      <div className="all-day-row">
-        <span className="hour-label">All day</span>
-        <div className="all-day-list">
-          {allDay.map(event => (
-            <span key={`${event.id}-${event.occurrence}`} className="all-day-item">
-              {doneButton(event)}
-              <button type="button" className={`all-day-event event-${event.color}${event.done ? ' done' : ''}`} onClick={() => openEvent(event)}>
-                <span dir="auto">{event.title || '(No title)'}</span>
-              </button>
-            </span>
-          ))}
-          <button type="button" className="all-day-add" aria-label="Add an all-day event" onClick={() => openNew(0, DAY, { all_day: true })}>+</button>
-        </div>
-      </div>
-
       <div ref={scroller} className="plan-scroll">
         <div className="plan-body">
           {HOURS.map(hour => <span key={hour} className="hour-label" style={{ top: `${hour / 24 * 100}%` }}>{clock(hour * 60)}</span>)}
@@ -228,7 +212,7 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
               return (
                 <Fragment key={`${event.id}-${event.occurrence}`}>
                 <button type="button"
-                  className={`plan-event event-${event.color}${moving && drag.changed ? ' moving' : ''}${to - from < 45 ? ' short' : ''}${event.done ? ' done' : ''}`}
+                  className={`plan-event event-${event.kind}${moving && drag.changed ? ' moving' : ''}${to - from < 45 ? ' short' : ''}${event.done ? ' done' : ''}`}
                   style={{ ...place(from, to), insetInlineStart: `${column / columns * 100}%`, width: `calc(${100 / columns}% - 3px)` }}
                   onPointerDown={e => (whole ? begin(e, 'move', event) : e.stopPropagation())}
                   onClick={e => {
@@ -245,7 +229,7 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
               );
             })}
             {drag?.mode === 'create' && drag.changed && (
-              <div className="plan-event event-green moving" style={{ ...place(drag.start, drag.end), width: '100%' }}>
+              <div className="plan-event event-serious moving" style={{ ...place(drag.start, drag.end), width: '100%' }}>
                 <span>{clock(drag.start)}–{clock(drag.end)}</span>
               </div>
             )}

@@ -87,7 +87,7 @@ export default function DateCard({ date, plan, events, onChange, onAddEvent, onO
           {events.map(event => (
             <li key={`${event.id}-${event.occurrence}`}>
               <button type="button" className="mini-link" onClick={() => onOpenEvent(event)}>
-                {event.all_day ? 'All day' : event.starts_at.slice(11)} · <bdi>{event.title || '(No title)'}</bdi>{event.done && ' ✓'}
+                {event.starts_at.slice(11)} · <bdi>{event.title || '(No title)'}</bdi>{event.done && ' ✓'}
               </button>
             </li>
           ))}

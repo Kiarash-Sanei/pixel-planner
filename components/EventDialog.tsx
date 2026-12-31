@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorText } from '@/lib/api';
-import { shiftDay } from '@/lib/dates';
-import { COLORS, KINDS, REPEATS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent,
+import { KINDS, REPEATS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent,
   type EventInput, type Kind, type PlanEvent, type Scope } from '@/lib/events';
 
 type Props = {
@@ -34,17 +33,6 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
     set({ starts_at, ends_at: addMinutes(starts_at, minutesBetween(form.starts_at, form.ends_at)) });
 
   const startDate = form.starts_at.slice(0, 10);
-  const lastDate = shiftDay(form.ends_at.slice(0, 10), -1); // All-day ends are exclusive.
-
-  const toggleAllDay = (all_day: boolean) => {
-    if (all_day) {
-      // An end at exactly midnight belongs to the day before.
-      const last = addMinutes(form.ends_at, -1).slice(0, 10);
-      set({ all_day, starts_at: `${startDate}T00:00`, ends_at: `${shiftDay(last, 1)}T00:00` });
-    } else {
-      set({ all_day, starts_at: `${startDate}T09:00`, ends_at: `${startDate > lastDate ? startDate : lastDate}T10:00` });
-    }
-  };
 
   const run = async (work: () => Promise<unknown>, message: string) => {
     setBusy(true);
@@ -88,35 +76,20 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
           ))}
         </div>
 
-        <label className="check-row">
-          <input type="checkbox" checked={form.all_day} onChange={e => toggleAllDay(e.target.checked)} /> All day
-        </label>
         {(onDate || initial.part_of_date) && (
           <label className="check-row">
             <input type="checkbox" checked={form.part_of_date} onChange={e => set({ part_of_date: e.target.checked })} /> Part of the date
           </label>
         )}
-        {form.all_day ? (
-          <div className="form-row">
-            <label>First day
-              <input type="date" required value={startDate} onChange={e => e.target.value && setStart(`${e.target.value}T00:00`)} />
-            </label>
-            <label>Last day
-              <input type="date" required min={startDate} value={lastDate}
-                onChange={e => e.target.value && set({ ends_at: `${shiftDay(e.target.value, 1)}T00:00` })} />
-            </label>
-          </div>
-        ) : (
-          <div className="form-row">
-            <label>Starts
-              <input type="datetime-local" required value={form.starts_at} onChange={e => e.target.value && setStart(e.target.value.slice(0, 16))} />
-            </label>
-            <label>Ends
-              <input type="datetime-local" required min={form.starts_at} value={form.ends_at}
-                onChange={e => e.target.value && set({ ends_at: e.target.value.slice(0, 16) })} />
-            </label>
-          </div>
-        )}
+        <div className="form-row">
+          <label>Starts
+            <input type="datetime-local" required value={form.starts_at} onChange={e => e.target.value && setStart(e.target.value.slice(0, 16))} />
+          </label>
+          <label>Ends
+            <input type="datetime-local" required min={form.starts_at} value={form.ends_at}
+              onChange={e => e.target.value && set({ ends_at: e.target.value.slice(0, 16) })} />
+          </label>
+        </div>
 
         {!onlyThis && (
           <div className="form-row">
@@ -139,15 +112,6 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
         <label>Description
           <textarea dir="auto" rows={3} maxLength={4000} value={form.description} onChange={e => set({ description: e.target.value })} />
         </label>
-
-        <fieldset className="color-row">
-          <legend>Color</legend>
-          {COLORS.map(color => (
-            <label key={color} className={`color-choice event-${color}`} title={color}>
-              <input type="radio" name="color" aria-label={color} checked={form.color === color} onChange={() => set({ color })} />
-            </label>
-          ))}
-        </fieldset>
 
         {series && (
           <fieldset className="scope-row">

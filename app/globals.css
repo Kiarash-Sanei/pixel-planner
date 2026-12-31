@@ -1058,21 +1058,6 @@ footer a {
 input[type="checkbox"],
 input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 
-.color-row { display: flex; gap: 6px; }
-.form .color-choice {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: inline-grid;
-  place-items: center;
-  margin-inline-end: 6px;
-  cursor: pointer;
-}
-.color-choice input { appearance: none; width: 14px; height: 14px; margin: 0; border-radius: 50%; }
-.color-choice input:checked { background: currentColor; }
-.color-choice:has(:focus-visible) { outline: 2.5px solid var(--accent); outline-offset: 2px; }
-.color-choice input:focus-visible { outline: none; }
-
 /* Day page */
 .day-column { display: grid; gap: 14px; min-width: 0; }
 .rich-text { margin-top: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
@@ -1101,30 +1086,15 @@ input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .diary-text .is-editor-empty:first-child::before { content: attr(data-placeholder); float: inline-start; height: 0; color: var(--muted); pointer-events: none; }
 
 /* Day planner */
-.event-green { --event: #3f7058; --event-ink: #ffffff; }
-.event-blue { --event: var(--m2); --event-ink: var(--m2-ink); }
-.event-navy { --event: var(--m1); --event-ink: #ffffff; }
-.event-amber { --event: var(--m5); --event-ink: var(--m5-ink); }
-.event-red { --event: #a34848; --event-ink: #ffffff; }
-.event-stone { --event: var(--m3); --event-ink: var(--m3-ink); }
-[class*="event-"] { background: var(--event); color: var(--event-ink); }
+.event-serious { --event: #4a5a8a; --event-ink: #ffffff; }
+.event-fun { --event: #8a5a1c; --event-ink: #ffffff; }
+.plan-event { background: var(--event); color: var(--event-ink); }
 
 .chart-hint { margin: 10px 0 0; font-size: 0.82rem; color: var(--muted); }
 .plan-title { margin: 0; font-size: 1.18rem; font-weight: 650; }
 .hour-label { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-.all-day-row {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  align-items: center;
-  margin-top: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line-strong);
-}
-.all-day-list { display: flex; flex-wrap: wrap; gap: 4px; }
-.all-day-list button { min-height: 32px; min-width: 32px; padding: 3px 10px; font-size: 0.84rem; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
-.all-day-add { color: var(--muted); }
-
+.plan-scroll { border-top: 1px solid var(--line-strong); margin-top: 12px; }
 .plan-scroll { max-height: max(420px, 72dvh); overflow-y: auto; padding-block: 10px; }
 .plan-body { position: relative; height: 1200px; }
 .plan-body > .hour-label { position: absolute; transform: translateY(-50%); }
@@ -1158,8 +1128,7 @@ input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .plan-event span { font-size: 0.74rem; opacity: 0.9; }
 .plan-event.short { flex-direction: row; gap: 6px; padding-block: 1px; white-space: nowrap; }
 .plan-event.moving { opacity: 0.85; z-index: 3; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
-button.plan-event:hover:not(:disabled),
-button.all-day-event:hover:not(:disabled) { background: var(--event); filter: brightness(1.08); }
+button.plan-event:hover:not(:disabled) { background: var(--event); filter: brightness(1.08); }
 .plan-event .resize { position: absolute; inset: auto 0 0; height: 7px; cursor: ns-resize; }
 /* Dates */
 .date-start { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
@@ -1210,12 +1179,8 @@ button.all-day-event:hover:not(:disabled) { background: var(--event); filter: br
 .done-button.is-done svg { opacity: 1; }
 .plan-grid .done-button { position: absolute; z-index: 2; margin-top: 3px; }
 .plan-event { padding-inline-end: 34px; }
-.plan-event.done,
-.all-day-event.done { opacity: 0.62; }
-.plan-event.done strong,
-.all-day-event.done span { text-decoration: line-through; }
-.all-day-item { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
-.all-day-list .done-button { min-height: 0; min-width: 0; height: 26px; padding: 0; }
+.plan-event.done { opacity: 0.62; }
+.plan-event.done strong { text-decoration: line-through; }
 
 .now-line { position: absolute; inset-inline: -4px 0; height: 2px; background: #ff7a6b; pointer-events: none; z-index: 2; }
 .now-line::before { content: ""; position: absolute; inset-inline-start: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }

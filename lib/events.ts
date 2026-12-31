@@ -1,6 +1,5 @@
 import { api } from './api';
 
-export const COLORS = ['green', 'blue', 'navy', 'amber', 'red', 'stone'] as const;
 export const REPEATS = { '': 'Does not repeat', daily: 'Every day', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
 
 export type Kind = 'serious' | 'fun';
@@ -10,10 +9,8 @@ export type EventInput = {
   title: string;
   description: string;
   location: string;
-  color: (typeof COLORS)[number];
   kind: Kind;
   part_of_date: boolean;
-  all_day: boolean;
   /** Wall-clock times, YYYY-MM-DDTHH:MM. The end is exclusive. */
   starts_at: string;
   ends_at: string;

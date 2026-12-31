@@ -958,6 +958,7 @@ dialog h3 {
 dialog p { margin: 4px 0 8px; font-size: 0.92rem; line-height: 1.5; }
 .dialog-hint { color: var(--muted); font-size: 0.85rem; }
 
+.dialog-btn-row .btn-primary { flex: 1 0 100%; }
 .dialog-btn-row {
   display: flex;
   flex-wrap: wrap;

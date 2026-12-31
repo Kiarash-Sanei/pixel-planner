@@ -1,7 +1,14 @@
+import base64
 import json
+import os
+from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import Client, TestCase
+
+
+KIA = {"username": "KIA", "name": "", "nickname": "", "avatar": None}
 
 
 class ApiTest(TestCase):
@@ -33,15 +40,17 @@ class ApiTest(TestCase):
     def test_login_required_everywhere(self):
         guest = Client()
         for method, path in [("get", "days/"), ("put", "days/"), ("put", "days/2026-12-31/"), ("get", "events/"),
-                             ("post", "events/"), ("put", "events/1/"), ("delete", "events/1/")]:
+                             ("post", "events/"), ("put", "events/1/"), ("delete", "events/1/"), ("put", "events/1/done/"),
+                             ("get", "hours/"), ("get", "dates/"), ("put", "dates/2026-12-31/"), ("put", "profile/"),
+                             ("get", "profile/avatar/"), ("put", "profile/avatar/"), ("put", "profile/password/")]:
             self.assertEqual(self.call(method, path, client=guest)[0], 401)
 
     def test_login_logout(self):
         guest = Client()
         self.assertEqual(self.call("get", "me/", client=guest), (200, {"username": None}))
         self.assertEqual(self.call("post", "login/", {"username": "KIA", "password": "no"}, guest)[0], 401)
-        self.assertEqual(self.call("post", "login/", {"username": " kia ", "password": "secret-pass"}, guest), (200, {"username": "KIA"}))
-        self.assertEqual(self.call("get", "me/", client=guest)[1], {"username": "KIA"})
+        self.assertEqual(self.call("post", "login/", {"username": " kia ", "password": "secret-pass"}, guest), (200, KIA))
+        self.assertEqual(self.call("get", "me/", client=guest)[1], KIA)
         self.assertEqual(self.call("post", "logout/", {}, guest)[0], 204)
         self.assertEqual(self.call("get", "days/", client=guest)[0], 401)
 
@@ -69,6 +78,46 @@ class ApiTest(TestCase):
         for entry in [None, {"mood": 6}, {"mood": True}, {"mood": 1, "tags": ["x"] * 6}, {"mood": 1, "note": "x" * 141}]:
             self.assertEqual(self.call("put", "days/2026-12-31/", {"entry": entry, "base": None})[0], 400, entry)
         self.assertEqual(self.client.get("/api/days/2026-02-30/").status_code, 404)
+
+    # Profile
+
+    def test_profile(self):
+        names = {"name": "Kia", "nickname": "کیا"}
+        self.assertEqual(self.call("put", "profile/", names), (200, {**KIA, **names}))
+        self.assertEqual(self.call("put", "profile/", {"name": "x" * 101, "nickname": ""})[0], 400)
+        jpeg = b"\xff\xd8\xff" + b"0" * 100
+        for bad in (None, 5, "%%", base64.b64encode(b"<svg>").decode(), base64.b64encode(jpeg * 2000).decode()):
+            self.assertEqual(self.call("put", "profile/avatar/", {"image": bad})[0], 400, bad)
+        self.assertEqual(self.client.get("/api/profile/avatar/").status_code, 404)
+        saved = self.call("put", "profile/avatar/", {"image": base64.b64encode(jpeg).decode()})[1]
+        response = self.client.get(saved["avatar"])
+        self.assertEqual((response.content, response["Content-Type"]), (jpeg, "image/jpeg"))
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(self.call("get", "me/")[1]["name"], "Kia")
+        stranger = Client()
+        stranger.force_login(self.other)
+        self.assertEqual(stranger.get("/api/profile/avatar/").status_code, 404)
+        self.assertIsNone(self.call("delete", "profile/avatar/")[1]["avatar"])
+
+    def test_change_password(self):
+        other_device = Client()
+        other_device.force_login(self.user)
+        change = {"current": "secret-pass", "new": "a-better-secret"}
+        self.assertEqual(self.call("put", "profile/password/", {**change, "current": "wrong"})[0], 400)
+        for weak in ("short", "1234567890", "password123", None):
+            self.assertEqual(self.call("put", "profile/password/", {**change, "new": weak})[0], 400, weak)
+        self.assertEqual(self.call("put", "profile/password/", change)[0], 204)
+        self.assertEqual(self.call("get", "days/")[0], 200)
+        self.assertEqual(self.call("get", "days/", client=other_device)[0], 401)
+
+    def test_deploys_keep_a_changed_password(self):
+        with mock.patch.dict(os.environ, {"APP_USERNAME": "KIA", "APP_PASSWORD": "from-the-server"}), open(os.devnull, "w") as quiet:
+            call_command("ensure_user", stdout=quiet)
+            self.user.refresh_from_db()
+            self.assertTrue(self.user.check_password("secret-pass"))
+            call_command("ensure_user", "--reset-password", stdout=quiet)
+            self.user.refresh_from_db()
+            self.assertTrue(self.user.check_password("from-the-server"))
 
     # Diary
 

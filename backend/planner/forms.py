@@ -2,7 +2,7 @@ import datetime
 
 from django import forms
 
-from .models import DatePlan, Event
+from .models import DatePlan, Event, Profile
 
 MAX_LENGTH = datetime.timedelta(days=31)
 
@@ -38,6 +38,12 @@ class DatePlanForm(forms.ModelForm):
         model = DatePlan
         fields = ["person", "description"]
         error_messages = {"person": {"required": "Who is the date with?"}}
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["name", "nickname"]
 
 
 def clean_day(raw):

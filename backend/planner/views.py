@@ -1,19 +1,24 @@
+import base64
+import binascii
 import datetime
 import json
 from functools import wraps
 
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from .forms import DatePlanForm, EventForm, clean_day
-from .models import DatePlan, Day, Event
+from .forms import DatePlanForm, EventForm, ProfileForm, clean_day
+from .models import DatePlan, Day, Event, Profile
 
 MAX_DAYS = 10000
 MAX_DIARY = 20000
+MAX_AVATAR_BYTES = 200_000
 MAX_RANGE = datetime.timedelta(days=62)
 
 
@@ -57,10 +62,21 @@ def api(*methods, public=False):
 # Login
 
 
+def user_json(user):
+    profile = Profile.objects.filter(user=user).first() or Profile(user=user)
+    return {
+        "username": user.username,
+        "name": profile.name,
+        "nickname": profile.nickname,
+        # Changes with every upload, so browsers never show an old picture.
+        "avatar": f"/api/profile/avatar/?v={int(profile.updated_at.timestamp() * 1000)}" if profile.avatar else None,
+    }
+
+
 @ensure_csrf_cookie
 @api("GET", public=True)
 def me(request):
-    return JsonResponse({"username": request.user.username if request.user.is_authenticated else None})
+    return JsonResponse(user_json(request.user) if request.user.is_authenticated else {"username": None})
 
 
 @api("POST", public=True)
@@ -74,12 +90,66 @@ def log_in(request):
     if user is None:
         raise ApiError("Wrong username or password.", 401)
     login(request, user)
-    return JsonResponse({"username": user.username})
+    return JsonResponse(user_json(user))
 
 
 @api("POST", public=True)
 def log_out(request):
     logout(request)
+    return HttpResponse(status=204)
+
+
+# Profile
+
+
+@api("PUT")
+def profile(request):
+    form = ProfileForm(request.json, instance=Profile.objects.get_or_create(user=request.user)[0])
+    if not form.is_valid():
+        raise ApiError(next(iter(form.errors.values()))[0])
+    form.save()
+    return JsonResponse(user_json(request.user))
+
+
+@api("GET", "PUT", "DELETE")
+def avatar(request):
+    """The picture itself on GET. PUT takes `image`, a base64 JPEG."""
+    if request.method == "GET":
+        found = Profile.objects.filter(user=request.user).first()
+        if not found or not found.avatar:
+            raise ApiError("There is no picture.", 404)
+        return HttpResponse(bytes(found.avatar), content_type="image/jpeg")
+    image = b""
+    if request.method == "PUT":
+        try:
+            image = base64.b64decode(request.json.get("image") or "", validate=True)
+        except (TypeError, ValueError, binascii.Error):
+            raise ApiError("Send a JPEG picture.")
+        if len(image) > MAX_AVATAR_BYTES:
+            raise ApiError("That picture is too large.")
+        if not image.startswith(b"\xff\xd8\xff"):
+            raise ApiError("Send a JPEG picture.")
+    row = Profile.objects.get_or_create(user=request.user)[0]
+    row.avatar = image
+    row.save()
+    return JsonResponse(user_json(request.user))
+
+
+@api("PUT")
+def password(request):
+    """Change the password. Other devices are logged out; this one stays in."""
+    current, new = request.json.get("current"), request.json.get("new")
+    if not isinstance(current, str) or not isinstance(new, str):
+        raise ApiError("Enter your current and new password.")
+    if not request.user.check_password(current):
+        raise ApiError("Your current password is wrong.")
+    try:
+        validate_password(new, request.user)
+    except ValidationError as error:
+        raise ApiError(" ".join(error.messages))
+    request.user.set_password(new)
+    request.user.save(update_fields=["password"])
+    update_session_auth_hash(request, request.user)
     return HttpResponse(status=204)
 
 

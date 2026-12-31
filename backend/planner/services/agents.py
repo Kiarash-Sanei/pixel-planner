@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from oauth2_provider.models import AccessToken, Application, Grant, RefreshToken, set_token_value
 
 from ..models import AgentAction, AgentConnection
@@ -90,6 +91,10 @@ def create_token(user, name, permissions, days):
     set_token_value(token, raw)
     token.save()
     return connect(user, application, permissions), raw
+
+
+def find(user, agent_id):
+    return get_object_or_404(user.agent_connections.select_related("application", "user"), pk=agent_id)
 
 
 @transaction.atomic

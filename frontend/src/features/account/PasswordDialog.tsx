@@ -20,7 +20,7 @@ export default function PasswordDialog({ onClose }: { onClose: () => void }) {
     if (next !== again) return setError('The new passwords do not match.');
     run(async () => {
       await changePassword(current, next);
-      notify('Password changed. Other devices were logged out.', 5000);
+      notify('Password changed. Other devices were logged out and agents disconnected.', 5000);
       onClose();
     });
   };

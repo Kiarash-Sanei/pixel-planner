@@ -1,8 +1,10 @@
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.db import transaction
 
 from ..forms import ProfileForm
 from ..models import Profile
+from . import agents, limits
 from .problem import Problem, check
 
 MAX_AVATAR_BYTES = 200_000
@@ -39,14 +41,20 @@ def save_avatar(user, image):
     profile.save()
 
 
-def change_password(user, current, new):
+def change_password(user, current, new, keep=None):
+    """Also disconnects every agent, except `keep`."""
     if not isinstance(current, str) or not isinstance(new, str):
         raise Problem("Enter your current and new password.")
+    attempts = limits.Attempts(f"change:{user.pk}")
+    attempts.check()
     if not user.check_password(current):
+        attempts.failed()
         raise Problem("Your current password is wrong.")
     try:
         validate_password(new, user)
     except ValidationError as error:
         raise Problem(" ".join(error.messages))
-    user.set_password(new)
-    user.save(update_fields=["password"])
+    with transaction.atomic():
+        user.set_password(new)
+        user.save(update_fields=["password"])
+        agents.disconnect_all(user, keep)

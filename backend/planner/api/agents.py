@@ -1,5 +1,4 @@
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
 
 from ..services import agents
 from .http import api, no_content
@@ -22,5 +21,5 @@ def collection(request):
 
 @api("DELETE")
 def agent(request, agent_id):
-    agents.disconnect(get_object_or_404(request.user.agent_connections, pk=agent_id))
+    agents.disconnect(agents.find(request.user, agent_id))
     return no_content()

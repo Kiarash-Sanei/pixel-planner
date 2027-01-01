@@ -5,8 +5,10 @@ cd "$(dirname "$0")/.."
 
 case "${1:-}" in
   up)
-    # New unnamed volumes, so node_modules always matches package-lock.json.
-    docker compose up --build --detach --wait --renew-anon-volumes front
+    # Remove the old container with its unnamed volumes, so node_modules always matches package-lock.json
+    # and no old copies stay on the disk.
+    docker compose rm --stop --force -v front
+    docker compose up --build --detach --wait front
     echo "Site: http://localhost:3000"
     ;;
   down) docker compose rm --stop --force -v front ;;

@@ -35,6 +35,21 @@ Live at https://pixel-planner-app.vercel.app (login required).
 
 ## Development
 
+### With Docker
+
+Copy `backend/.env.example` to `backend/.env` and set `APP_PASSWORD`, then:
+
+| Command | What it does |
+|---|---|
+| `./scripts/back.sh up` | Start the API and its database, run the migrations and create the user |
+| `./scripts/front.sh up` | Start the site at http://localhost:3000 |
+| `./scripts/back.sh down`, `./scripts/front.sh down` | Stop them. The data is kept |
+| `./scripts/back.sh logs`, `./scripts/front.sh logs` | Follow the logs |
+
+Code changes apply at once. Run `up` again after changing dependencies, and `down` then `up` after adding a migration or editing `.env`. Docker uses its own database, not the one in `DATABASE_URL`. Run the tests with `docker compose exec back python manage.py test`. To delete the data too, stop both and run `docker compose down --volumes`.
+
+### Without Docker
+
 Requires Node.js 20.9+, Python 3.12+ and Postgres.
 
 Backend:

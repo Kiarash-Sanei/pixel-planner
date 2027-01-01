@@ -1,0 +1,64 @@
+# Runs the app on this computer. Use scripts/back.sh and scripts/front.sh. The live site runs on Vercel.
+name: pixel-planner
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pixel_planner
+      POSTGRES_HOST_AUTH_METHOD: trust # Only the other containers can reach it.
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d pixel_planner
+      interval: 2s
+      retries: 30
+
+  back:
+    build:
+      context: backend
+      dockerfile: ../docker/back.Dockerfile
+    init: true
+    command: sh -c "python manage.py migrate --noinput && python manage.py ensure_user && exec python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DATABASE_URL: postgres://postgres@db:5432/pixel_planner # Wins over backend/.env.
+    volumes:
+      - ./backend:/app/backend
+      - ./frontend/src:/app/frontend/src:ro # A test compares its buttons with the agent tools.
+    ports:
+      - 127.0.0.1:8000:8000
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/me/')"]
+      # Often while starting, then rarely, to keep the log readable.
+      start_period: 2m
+      start_interval: 2s
+      interval: 5m
+
+  front:
+    build:
+      context: frontend
+      dockerfile: ../docker/front.Dockerfile
+    init: true
+    command: npm run dev
+    environment:
+      BACKEND_URL: http://back:8000
+    volumes:
+      - ./frontend:/app
+      # Keep the container's own copies apart from the ones on this computer.
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - 127.0.0.1:3000:3000
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      # Often while starting, then rarely, to keep the log readable.
+      start_period: 2m
+      start_interval: 2s
+      interval: 5m
+      timeout: 30s
+
+volumes:
+  db:

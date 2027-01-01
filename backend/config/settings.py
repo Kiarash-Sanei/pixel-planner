@@ -26,7 +26,7 @@ if not os.environ.get("DATABASE_URL"):
 DATABASES = {"default": dj_database_url.config(conn_max_age=0)}
 
 if DEBUG:
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver", "back"]  # "back" is the API in compose.yaml.
     # The Next.js dev server proxies /api here, so the browser's origin differs.
     CSRF_TRUSTED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3100"]
 else:

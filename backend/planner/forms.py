@@ -2,7 +2,7 @@ import datetime
 
 from django import forms
 
-from .models import DatePlan, Event, Profile
+from .models import Book, DatePlan, Event, Profile, Task
 
 MAX_LENGTH = datetime.timedelta(days=31)
 
@@ -35,6 +35,32 @@ class DatePlanForm(forms.ModelForm):
         model = DatePlan
         fields = ["person", "description"]
         error_messages = {"person": {"required": "Who is the date with?"}}
+
+
+class TaskForm(forms.ModelForm):
+    """`waits_for` is checked in services/tasks.py, which knows the user's other tasks."""
+
+    class Meta:
+        model = Task
+        fields = ["name", "due"]
+        error_messages = {"name": {"required": "Name the task."}}
+
+    def clean_due(self):
+        due = self.cleaned_data["due"]
+        if due and not 1970 <= due.year <= 2100:
+            raise forms.ValidationError("Pick a year between 1970 and 2100.")
+        return due
+
+
+class BookForm(forms.ModelForm):
+    pages = forms.IntegerField(min_value=1, max_value=100_000, error_messages={
+        "required": "How many pages does the book have?", "invalid": "Pages must be a whole number.",
+        "min_value": "A book has at least 1 page.", "max_value": "A book can have up to 100000 pages."})
+
+    class Meta:
+        model = Book
+        fields = ["name", "pages"]
+        error_messages = {"name": {"required": "Name the book."}}
 
 
 class ProfileForm(forms.ModelForm):

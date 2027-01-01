@@ -3,7 +3,7 @@
 import datetime
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import events
+from . import events, sleep
 
 DAY = datetime.timedelta(days=1)
 
@@ -52,6 +52,12 @@ def total_hours(user, first, last):
                 total[kind] += minutes
         first = until
     return {kind: in_hours(minutes) for kind, minutes in total.items()}
+
+
+def sleep_between(user, first, last):
+    """For days in [first, last): how many have a known night before them, and the average hours slept."""
+    found = [night["minutes"] for night in sleep.between(user, first, last).values()]
+    return {"nights": len(found), "average": in_hours(sum(found) / len(found)) if found else None}
 
 
 def day_hours(found, date):

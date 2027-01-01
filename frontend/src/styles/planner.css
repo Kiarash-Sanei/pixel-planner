@@ -97,3 +97,9 @@ button.plan-event:hover:not(:disabled) { background: var(--event); filter: brigh
 
 .now-line { position: absolute; inset-inline: -4px 0; height: 2px; background: #ff7a6b; pointer-events: none; z-index: 2; }
 .now-line::before { content: ""; position: absolute; inset-inline-start: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
+
+/* Sleep */
+.sleep-row { align-items: center; margin-top: 2px; }
+.hours-sleep strong { color: var(--accent); }
+.sleep-form { margin-top: 10px; }
+.sleep-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 8rem)); gap: 12px; }

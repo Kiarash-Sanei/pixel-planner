@@ -10,6 +10,8 @@ export default function HelpDialog({ onClose, onClearAll }: { onClose: () => voi
         <h3>About Pixel Planner</h3>
         <p>Select any day in the calendar to set its mood, write its diary and plan it hour by hour. Click or drag on the timeline to add an event, drag an event to move it, or drag its bottom edge to change its length.</p>
         <p>Each event is serious or fun. Mark it as done to count its hours for the day, the year and the Year PNG. Use “Make this a date” to add a person, a description and the events that belong to it.</p>
+        <p>Hours of sleep run from the end of the last event the day before to the start of the day’s first event. If that is wrong, correct it on the day’s page. They are in the Year PNG too.</p>
+        <p>Tasks have their own board and no fixed day. Give one a due date, or let it wait for other tasks. In Books, save the page you reached each day.</p>
         <p className="dialog-hint">Everything is saved to your account and only visible after logging in.</p>
       </section>
 
@@ -20,7 +22,7 @@ export default function HelpDialog({ onClose, onClearAll }: { onClose: () => voi
 
       <section className="dialog-section">
         <h3>Clear moods</h3>
-        <p>Removes every mood, tag and note. Your diary, events and dates stay.</p>
+        <p>Removes every mood, tag and note. Your diary, events, dates, tasks, sleep and books stay.</p>
         <div className="dialog-btn-row">
           <ConfirmButton label="Clear all moods" confirmLabel="Tap again to confirm" onConfirm={onClearAll} />
         </div>

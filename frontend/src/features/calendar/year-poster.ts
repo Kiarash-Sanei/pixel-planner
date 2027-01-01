@@ -1,15 +1,16 @@
 import { streak, yearStats, type Entries } from '@/features/moods/entries';
 import { MOODS } from '@/features/moods/moods';
 import { inHours, sumHours, type Hours } from '@/features/planner/events';
+import type { Night } from '@/features/sleep/sleep';
 import { MONTHS, daysInMonth, toKey } from '@/shared/lib/dates';
 import { THEME } from '@/shared/lib/theme';
 
 const { ink, muted } = THEME;
 
 /** Year poster. Colors, hours and totals only: notes, tags and titles must never be drawn. */
-export function yearPoster(entries: Entries, hours: Record<string, Hours>, year: number, today: string): Promise<Blob | null> {
+export function yearPoster(entries: Entries, hours: Record<string, Hours>, sleep: Record<string, Night>, year: number, today: string): Promise<Blob | null> {
   const width = 1080;
-  const height = 1420;
+  const height = 1888;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -42,7 +43,7 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
   text(`Pixel Planner · ${year}`, left, card + 86, font(600, 44), ink);
   text('A year of moods', left, card + 124, font(400, 22), muted);
 
-  const cell = { w: 58, h: 26, gapX: 11, gapY: 5 };
+  const cell = { w: 58, h: 40, gapX: 11, gapY: 5 };
   const gridX = card + 94;
   const gridY = card + 180;
   MONTHS.forEach((month, i) =>
@@ -51,7 +52,7 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
   for (let day = 1; day <= 31; day++) {
     const y = gridY + (day - 1) * (cell.h + cell.gapY);
     if (day === 1 || day % 5 === 0 || day === 31) {
-      text(String(day), gridX - 14, y + cell.h - 6, font(500, 16), muted, 'right');
+      text(String(day), gridX - 14, y + 26, font(500, 16), muted, 'right');
     }
     for (let month = 1; month <= 12; month++) {
       if (day > daysInMonth(year, month)) continue;
@@ -59,13 +60,14 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
       const entry = entries[key];
       const color = entry ? MOODS[entry.mood - 1].color : key > today ? THEME.futureCell : THEME.emptyCell;
       box(gridX + (month - 1) * (cell.w + cell.gapX), y, cell.w, cell.h, 6, color);
-      const done = hours[key];
-      if (!done) continue;
-      // Done hours: serious on the left, fun on the right.
+      // Done hours: serious on the left, fun on the right. Sleep below them.
       const cellX = gridX + (month - 1) * (cell.w + cell.gapX);
       const cellInk = entry ? MOODS[entry.mood - 1].ink : ink;
-      if (done.serious) text(inHours(done.serious), cellX + 5, y + 18, font(600, 14), cellInk);
-      if (done.fun) text(inHours(done.fun), cellX + cell.w - 5, y + 18, font(600, 14), cellInk, 'right');
+      const done = hours[key];
+      const night = sleep[key];
+      if (done?.serious) text(inHours(done.serious), cellX + 5, y + 18, font(600, 14), cellInk);
+      if (done?.fun) text(inHours(done.fun), cellX + cell.w - 5, y + 18, font(600, 14), cellInk, 'right');
+      if (night) text(inHours(night.minutes), cellX + cell.w / 2, y + 34, font(400, 14), cellInk, 'center');
     }
   }
 
@@ -82,6 +84,10 @@ export function yearPoster(entries: Entries, hours: Record<string, Hours>, year:
   const total = sumHours(hours);
   text(`Hours done: ${inHours(total.serious)} serious   ·   ${inHours(total.fun)} fun   (in each day: serious left, fun right)`,
     left, footY + 88, font(500, 21), muted);
+  const nights = Object.values(sleep);
+  const slept = nights.length ? inHours(nights.reduce((sum, night) => sum + night.minutes, 0) / nights.length) : '-';
+  text(`Hours of sleep: ${slept} on average   ·   Nights: ${nights.length}   (in each day: below the others)`,
+    left, footY + 122, font(500, 21), muted);
 
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }

@@ -1,0 +1,74 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { useRequest } from '@/shared/hooks/useRequest';
+import { formatDay, parts, toDate } from '@/shared/lib/dates';
+import { formatJalali } from '@/shared/lib/jalali';
+import ConfirmButton from '@/shared/ui/ConfirmButton';
+import FormError from '@/shared/ui/FormError';
+import { logReading, removeReading, type Book } from './books';
+
+type Props = { book: Book; today: string; onEdit: () => void; onChange: () => Promise<void> };
+
+const pagesText = (count: number) => `${count} ${count === 1 ? 'page' : 'pages'}`;
+
+/** One book: how far it got, a form for a day's progress, and every day so far. */
+export default function BookCard({ book, today, onEdit, onChange }: Props) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [typed, setTyped] = useState<string | null>(null);
+  const { busy, error, setError, run } = useRequest();
+  const date = picked ?? today;
+  const page = typed ?? String(book.days.find(day => day.date === date)?.page ?? '');
+  const percent = Math.floor(book.page / book.pages * 100);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    run(async () => {
+      await logReading(book.id, date, Number(page));
+      await onChange();
+      setTyped(null);
+    });
+  };
+
+  return (
+    <li className="book-card">
+      <div className="chart-head">
+        <h3><bdi>{book.name}</bdi></h3>
+        <button type="button" className="mini-link" onClick={onEdit}>Edit book</button>
+      </div>
+      <p className="task-note">{book.finished ? `Finished · ${pagesText(book.pages)}` : `Page ${book.page} of ${book.pages} · ${percent}%`}</p>
+      <div className="book-bar" aria-hidden="true"><div style={{ width: `${percent}%` }} /></div>
+
+      <form className="form book-form" onSubmit={submit}>
+        <label>Day
+          <input type="date" required min="1970-01-01" max={today} value={date}
+            onChange={e => { setPicked(e.target.value || null); setTyped(null); setError(''); }} />
+        </label>
+        <label>Page reached
+          <input type="number" inputMode="numeric" required min={1} max={book.pages} value={page} onChange={e => setTyped(e.target.value)} />
+        </label>
+        <button type="submit" className="btn-soft" disabled={busy}>Save progress</button>
+      </form>
+      <FormError>{error}</FormError>
+
+      {book.days.length > 0 && (
+        <details>
+          <summary>Progress by day ({book.days.length})</summary>
+          <ul className="book-days">
+            {[...book.days].reverse().map(day => (
+              <li key={day.date}>
+                <span title={formatJalali(day.date)}>{formatDay(toDate(day.date))}, {parts(day.date).year}</span>
+                <span>{pagesText(day.read)} read, to page {day.page}</span>
+                <ConfirmButton className="mini-link" label="Remove day" confirmLabel="Tap again to remove" disabled={busy}
+                  onConfirm={() => run(async () => {
+                    await removeReading(book.id, day.date);
+                    await onChange();
+                  })} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </li>
+  );
+}

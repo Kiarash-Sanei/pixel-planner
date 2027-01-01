@@ -3,7 +3,7 @@
 import datetime
 
 from ..models import Event
-from ..services import jalali
+from ..services import jalali, stats
 from ..services.problem import Problem, version_of
 
 MOODS = ["Rough", "Low", "Calm", "Good", "Great"]
@@ -43,6 +43,11 @@ def read_mood_fields(fields):
 def mood_facts(day):
     """From `moods.day_json`, or None."""
     return day and {"mood": MOODS[day["mood"] - 1], "level": day["mood"], "tags": [tag_name(tag) for tag in day["tags"]], "note": day["note"]}
+
+
+def night_facts(night):
+    """From `sleep.between`, or None."""
+    return night and {"hours": stats.in_hours(night["minutes"]), **night}
 
 
 def event_facts(agent, event, versions):

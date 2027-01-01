@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import converters  # noqa: F401  Registers <date:...>.
-from .api import account, agents, calendar, dates, diary, events, moods, oauth
+from .api import account, agents, books, calendar, dates, diary, events, moods, oauth, sleep, tasks
 from .mcp.protocol import endpoint
 
 urlpatterns = [
@@ -23,6 +23,14 @@ urlpatterns = [
     path("events/<int:event_id>/", events.event),
     path("events/<int:event_id>/done/", events.done),
     path("hours/", events.hours),
+    path("tasks/", tasks.collection),
+    path("tasks/<int:task_id>/", tasks.task),
+    path("tasks/<int:task_id>/done/", tasks.done),
+    path("sleep/", sleep.nights),
+    path("sleep/<date:date>/", sleep.night),
+    path("books/", books.collection),
+    path("books/<int:book_id>/", books.book),
+    path("books/<int:book_id>/days/<date:date>/", books.day),
     path("agents/", agents.collection),
     path("agents/<int:agent_id>/", agents.agent),
     path("oauth/register/", oauth.register),

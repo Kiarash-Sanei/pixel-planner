@@ -14,10 +14,10 @@ from ..models import AgentAction, AgentConnection
 from .problem import Problem
 
 PERMISSIONS = {
-    "read": "See moods, notes, tags, events, hours and your name",
+    "read": "See moods, notes, tags, events, tasks, sleep, books, hours and your name",
     "private": "See the diary and dates, and change them if it may also write",
-    "write": "Add and change moods, events, diary text and dates",
-    "delete": "Delete moods, events, diary text and dates",
+    "write": "Add and change moods, events, tasks, sleep, books, diary text and dates",
+    "delete": "Delete moods, events, tasks, sleep corrections, books, diary text and dates",
     "account": "Change your profile and password, your Google Calendar link and connected agents",
 }
 MAX_TOKEN_DAYS = 365

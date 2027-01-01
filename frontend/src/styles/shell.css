@@ -73,3 +73,22 @@
 @media (min-width: 640px) {
   .panel { padding: 20px; }
 }
+
+.site-nav { display: flex; gap: 4px; margin-inline-end: auto; }
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.site-nav a:hover { background: var(--surface-alt); }
+.site-nav a[aria-current] { background: var(--surface-alt); color: var(--ink); }
+@media (max-width: 559px) {
+  .topbar { flex-wrap: wrap; }
+  .site-nav { order: 1; flex: 1 0 100%; }
+}

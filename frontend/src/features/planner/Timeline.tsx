@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import DoneButton from './DoneButton';
+import DoneButton from '@/shared/ui/DoneButton';
 import { DAY, KINDS, addMinutes, clock, currentMinute, minutesBetween, type PlanEvent } from './events';
 import type { Block } from './layout';
 
@@ -132,7 +132,7 @@ export default function Timeline({ date, isToday, loading, blocks, onCreate, onO
                   <span>{clock(from)}–{clock(to)} · {KINDS[event.kind]}{event.repeat && ' ↻'}{event.location && ` · ${event.location}`}</span>
                   {whole && <span className="resize" aria-hidden="true" onPointerDown={e => begin(e, 'resize', event)} />}
                 </button>
-                {!moving && <DoneButton event={event} onToggle={onToggleDone} style={{ top: `${from / DAY * 100}%`, insetInlineStart: `calc(${(column + 1) / columns * 100}% - 32px)` }} />}
+                {!moving && <DoneButton name={event.title || '(No title)'} done={event.done} onToggle={() => onToggleDone(event)} style={{ top: `${from / DAY * 100}%`, insetInlineStart: `calc(${(column + 1) / columns * 100}% - 32px)` }} />}
               </Fragment>
             );
           })}

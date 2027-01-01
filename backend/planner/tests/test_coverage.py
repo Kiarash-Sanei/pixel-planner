@@ -8,7 +8,7 @@ from django.conf import settings
 from django.test import SimpleTestCase
 
 from .. import urls
-from ..forms import DatePlanForm, EventForm, ProfileForm
+from ..forms import BookForm, DatePlanForm, EventForm, ProfileForm, TaskForm
 from ..mcp import registry
 from ..services import agents
 from .test_mcp import McpTest
@@ -33,6 +33,14 @@ ROUTES = {
     "events/<int:event_id>/": "get_event update_event delete_event",
     "events/<int:event_id>/done/": "set_event_done",
     "hours/": "get_hours",
+    "tasks/": "list_tasks create_task",
+    "tasks/<int:task_id>/": "update_task delete_task",
+    "tasks/<int:task_id>/done/": "set_task_done",
+    "sleep/": "list_sleep",
+    "sleep/<date:date>/": "set_sleep reset_sleep",
+    "books/": "list_books create_book",
+    "books/<int:book_id>/": "get_book update_book delete_book",
+    "books/<int:book_id>/days/<date:date>/": "log_reading delete_reading",
     "agents/": "list_connected_agents",
     "agents/<int:agent_id>/": "disconnect_agent",
     **dict.fromkeys(["oauth/register/", "oauth/approval/", "oauth/token/", "oauth/revoke/", "mcp/", "mcp"], OWN),
@@ -70,10 +78,17 @@ CONTROLS = {
     "disconnect_agent": ["Disconnect", "Log out"],
     "get_context": ["Help"],
     "clear_moods": ["Clear all moods"],
+    "create_task": ["+ New task", "Task", "Due (optional)", "Waits for"],
+    "create_book": ["+ New book", "Book name", "Number of pages"],
+    "update_book": ["Edit book"],
+    "log_reading": ["Day", "Page reached", "Save progress"],
+    "delete_reading": ["Remove day"],
+    "set_sleep": ["Correct sleep", "Add sleep", "Hours slept", "Minutes", "Save sleep"],
+    "reset_sleep": ["Calculate from events"],
 }
 CONNECTING = ["Log in", "Username", "Password", "Copy address", "Create a token", "Agent name", "Works for", "Create token", "Copy token",
               "Connect an agent", "Allow"]
-SCREEN_ONLY = ["Close", "Cancel", "Logging in…"]
+SCREEN_ONLY = ["Pages", "Close", "Cancel", "Logging in…"]
 
 
 class CoverageTest(SimpleTestCase):
@@ -83,7 +98,8 @@ class CoverageTest(SimpleTestCase):
         self.assertEqual(sorted(named | NEW | FROM_SEVERAL), sorted(registry.TOOLS))
 
     def test_every_form_field_has_an_input(self):
-        for form, tools in ((EventForm, ["create_event", "update_event"]), (DatePlanForm, ["set_date_plan"]), (ProfileForm, ["update_profile"])):
+        for form, tools in ((EventForm, ["create_event", "update_event"]), (DatePlanForm, ["set_date_plan"]), (ProfileForm, ["update_profile"]),
+                            (TaskForm, ["create_task", "update_task"]), (BookForm, ["create_book", "update_book"])):
             for tool in tools:
                 self.assertLessEqual(set(form.base_fields), set(registry.TOOLS[tool].schema["properties"]), tool)
 
@@ -124,6 +140,7 @@ def labels_in(code):
 SAMPLE = {
     "date": "2026-12-28", "from": "2026-12-28", "to": "2026-12-29", "year": 2026, "query": "secret", "event_id": 1, "version": "x", "text": "x",
     "title": "x", "starts_at": "2026-12-28T09:00", "done": True, "confirm": True, "events": "all", "image": "x", "current": "x", "new": "x", "agent_id": 1,
+    "task_id": 1, "book_id": 1, "name": "x", "pages": 10, "page": 1, "minutes": 420,
 }
 
 
@@ -139,6 +156,7 @@ class PermissionTest(McpTest):
         self.use("write_diary", date="2026-12-28", text="secret diary")
         self.use("set_date_plan", date="2026-12-28", person="secret Sam", description="secret place")
         self.use("create_event", title="Film", starts_at="2026-12-28T19:00", part_of_date=True)
+        book = self.use("create_book", name="Dune", pages=10)
         token = self.connect("read", "write", "delete", "account")
         for name, tool in registry.TOOLS.items():
             if not tool.read_only or "private" in tool.needs:
@@ -146,6 +164,8 @@ class PermissionTest(McpTest):
             arguments = {key: SAMPLE[key] for key in tool.schema["required"]}
             if name == "get_event":
                 arguments["event_id"] = self.user.events.get().pk
+            if name == "get_book":
+                arguments["book_id"] = book["id"]
             status, body = self.send("tools/call", {"name": name, "arguments": arguments}, token)
             answer = json.dumps(body)
             self.assertFalse(body["result"]["isError"], (name, body))

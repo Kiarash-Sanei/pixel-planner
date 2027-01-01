@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import SleepRow from '@/features/sleep/SleepRow';
 import { formatDay, toDate } from '@/shared/lib/dates';
 import { Heart } from '@/shared/ui/icons';
 import { useNotices } from '@/shared/ui/Notices';
@@ -14,9 +15,9 @@ import { useDayPlan } from './useDayPlan';
 type Editor = { event: PlanEvent | null; initial: EventInput };
 
 /** One day's plan: hours, date, timeline and the event form. Give it `key={date}`. */
-export default function Planner({ date, isToday }: { date: string; isToday: boolean }) {
+export default function Planner({ date, isToday, isFuture }: { date: string; isToday: boolean; isFuture: boolean }) {
   const { notify } = useNotices();
-  const { events, datePlan, setDatePlan, failure, load, setTimes, toggleDone } = useDayPlan(date);
+  const { events, night, datePlan, setDatePlan, failure, load, setTimes, toggleDone } = useDayPlan(date);
   const [editor, setEditor] = useState<Editor | null>(null);
   const at = (minutes: number) => addMinutes(`${date}T00:00`, minutes);
 
@@ -53,6 +54,7 @@ export default function Planner({ date, isToday }: { date: string; isToday: bool
           </span>
         ))}
       </div>
+      {events && !isFuture && <SleepRow date={date} night={night} onChange={load} />}
 
       {events ? (
         <DateCard date={date} plan={datePlan} onChange={setDatePlan} events={events.filter(event => event.part_of_date)}

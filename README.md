@@ -1,6 +1,6 @@
 # Pixel Planner
 
-A private daily planner, diary and mood tracker. Plan any day from 00:00 to 24:00, write about it, log how it felt, and watch the year fill with color. AI agents such as Claude and ChatGPT can do all of it for you.
+A private daily planner, task board, diary and mood tracker. Plan any day from 00:00 to 24:00, write about it, log how it felt, track sleep and books, and watch the year fill with color. AI agents such as Claude and ChatGPT can do all of it for you.
 
 Live at https://pixel-planner-app.vercel.app (login required).
 
@@ -11,11 +11,14 @@ Live at https://pixel-planner-app.vercel.app (login required).
 - **Diary**: rich text and emoji for each day, saved as you type
 - **Dates**: mark a day as a date with a person, a description and its events
 - **Mood log** on the day page: five moods, up to 5 tags and a 140-character note
+- **Tasks** on their own board at `/tasks/`, not tied to a day: a name, an optional due date and the tasks each one waits for. A task can be marked as done once those are
+- **Hours of sleep** for each day, from the end of the last event the day before to the start of the day's first event. Gaps over 16 hours are ignored. Correct it by hand on the day page
+- **Books** at `/books/`: a name, a number of pages and the page reached each day
 - **Jalali dates** next to the Gregorian ones
 - **Year and month views** with mood filters, streak, average, top tag, hours done and hearts on dates
 - **Google Calendar**: subscribe to all events, or a range of dates, through a secret link that can be turned off
-- **The year as a PNG** with hours done, without notes, tags or titles
-- **AI agents**: an [MCP](https://modelcontextprotocol.io) server with 36 tools covers everything on the site. You choose what each agent may do, see what it changed, and can disconnect it. See [Connect an AI agent](docs/mcp.md)
+- **The year as a PNG** with hours done and hours of sleep, without notes, tags or titles
+- **AI agents**: an [MCP](https://modelcontextprotocol.io) server with 51 tools covers everything on the site. You choose what each agent may do, see what it changed, and can disconnect it. See [Connect an AI agent](docs/mcp.md)
 - **Profile** with a picture, name, nickname and password change
 - **Login** for one user. There is no sign-up
 
@@ -24,7 +27,7 @@ Live at https://pixel-planner-app.vercel.app (login required).
 | Path | Contents |
 |---|---|
 | `frontend/src/app/` | Next.js pages, icon, social image and manifest |
-| `frontend/src/features/` | One folder per part of the site: `calendar`, `planner`, `diary`, `moods`, `account`, `agents` and so on |
+| `frontend/src/features/` | One folder per part of the site: `calendar`, `planner`, `tasks`, `sleep`, `books`, `diary`, `moods`, `account`, `agents` and so on |
 | `frontend/src/shared/`, `styles/` | Helpers and controls that several features use, and the CSS |
 | `backend/planner/services/` | What the app does and its rules. The API and the agent tools both call these |
 | `backend/planner/api/` | The site's JSON API and the agents' login |
@@ -98,6 +101,11 @@ Forgot the password? Set `APP_PASSWORD` and run `python manage.py ensure_user --
 | `planner_day` | user and date | mood 1–5, tags, note |
 | `planner_diaryentry` | user and date | text (HTML) |
 | `planner_dateplan` | user and date | person, description |
+| `planner_task` | task | name, due, done_at |
+| `planner_task_waits_for` | task and a task it waits for | from_task, to_task |
+| `planner_sleepcorrection` | user and date with sleep corrected by hand | minutes. Other nights are calculated, not stored |
+| `planner_book` | book | name, pages |
+| `planner_readingday` | book and date | page reached |
 | `planner_clearedday` | mood that was cleared | code to restore it, date, mood, tags, note |
 | `planner_agentconnection` | connected agent | permissions, last_used_at |
 | `planner_agentaction` | change by an agent | agent, tool, target, at |
@@ -129,6 +137,14 @@ All paths need a login except the first three, the calendar feed and the ones ag
 | `PUT`, `DELETE /api/events/<id>/?occurrence=&scope=` | Change an event, one occurrence (`scope=this`) or the series |
 | `PUT /api/events/<id>/done/?occurrence=` | Mark one occurrence as done or not |
 | `GET /api/hours/?from=&to=` | Minutes done per day, serious and fun |
+| `GET`, `POST /api/tasks/` | Read all tasks or create one |
+| `PUT`, `DELETE /api/tasks/<id>/` | Change or delete a task |
+| `PUT /api/tasks/<id>/done/` | Mark a task as done or not |
+| `GET /api/sleep/?from=&to=` | Minutes slept before each day |
+| `PUT`, `DELETE /api/sleep/<date>/` | Correct a night by hand, or go back to the calculated time |
+| `GET`, `POST /api/books/` | Read all books with their progress or add one |
+| `PUT`, `DELETE /api/books/<id>/` | Change or delete a book |
+| `PUT`, `DELETE /api/books/<id>/days/<date>/` | Save or remove the page reached on a day |
 | `GET`, `POST /api/agents/` | Connected agents and their latest changes; create a token |
 | `DELETE /api/agents/<id>/` | Disconnect an agent |
 | `GET`, `POST /api/oauth/approval/` | What an agent asks for; allow or refuse it |

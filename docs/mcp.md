@@ -1,6 +1,6 @@
 # Connect an AI agent
 
-Pixel Planner has an [MCP](https://modelcontextprotocol.io) server, so an AI agent can do what you can do on the site: plan a day, mark events as done, log moods, write the diary, look at statistics and more.
+Pixel Planner has an [MCP](https://modelcontextprotocol.io) server, so an AI agent can do what you can do on the site: plan a day, mark events as done, keep the task board, log moods, sleep and reading, write the diary, look at statistics and more.
 
 The address is:
 
@@ -55,7 +55,7 @@ Anyone with the token can use your planner until it expires or you disconnect it
 
 | Permission | Allows |
 |---|---|
-| Read | See moods, notes, tags, events, hours and your name |
+| Read | See moods, notes, tags, events, tasks, sleep, books, hours and your name |
 | Private | See the diary and dates. With Write or Delete, also change them |
 | Write | Add and change things |
 | Delete | Delete things |
@@ -71,6 +71,8 @@ To change permissions, connect the agent again. To stop one, open **Connected ag
 - "Plan tomorrow: two hours of work on the report in the morning and a walk at six."
 - "Mark this morning's gym as done and set today to Good."
 - "Move Friday's review one hour later."
+- "Add a task to book flights by Friday, and make packing wait for it."
+- "I read up to page 120 of Dune today."
 - "What was I doing on the days I felt great this year?"
 
 ## Tools
@@ -80,29 +82,40 @@ To change permissions, connect the agent again. To stop one, open **Connected ag
 | `change_password` | Account | Change the user's password. |
 | `clear_moods` | Delete | Remove every mood, tag and note of every day. |
 | `convert_date` | Read | The same day in the Gregorian and the Jalali calendar, with its weekday. |
+| `create_book` | Write | Add a book to read. |
 | `create_event` | Write | Add an event to the plan. |
+| `create_task` | Write | Add a task to the board. |
+| `delete_book` | Delete | Delete a book with the progress of every day. |
 | `delete_date_plan` | Private + Delete | The day stops being a date. |
 | `delete_diary` | Private + Delete | Empty a day's diary. |
 | `delete_event` | Delete | Delete an event, one occurrence of a repeating event, or the whole series. |
 | `delete_mood` | Delete | Remove a day's mood, tags and note. |
+| `delete_reading` | Delete | Remove the progress of one day. |
+| `delete_task` | Delete | Delete a task. |
 | `disconnect_agent` | Account | Disconnect an agent at once. |
+| `get_book` | Read | One book with its progress: for each day, the page reached and how many pages were read. |
 | `get_calendar` | Read | Mood and done hours for each day of a month or year. |
 | `get_calendar_file` | Read | The events as iCalendar (.ics) text, for adding them to another calendar. |
 | `get_calendar_link` | Account | Whether the Google Calendar link is on, its secret address, its dates (none means every event) and the address that adds it to Google. |
 | `get_context` | Read | Today's date, time zone, names for moods and tags, all limits, and what the app does. |
-| `get_day` | Read | Everything about one day: mood, tags, note, events, and serious and fun hours, done and planned. |
+| `get_day` | Read | Everything about one day: mood, tags, note, events, hours of sleep the night before, and serious and fun hours, done and planned. |
 | `get_diary` | Private | What the user wrote about a day, or about every day in a range. |
 | `get_event` | Read | One event with its whole repeat setting, the dates it skips and the dates it was done. |
 | `get_hours` | Read | Hours of events marked as done, per day, serious and fun. |
 | `get_profile` | Read | The user's username, name, nickname, time zone and picture. |
-| `get_stats` | Read | Days logged, average mood (1 to 5), top tag, days per mood, and serious and fun hours done in a month or year. |
-| `get_year_image` | Read | The year as a PNG picture: a pixel per day colored by mood, with done hours and totals. |
+| `get_stats` | Read | Days logged, average mood (1 to 5), top tag, days per mood, average hours of sleep, and serious and fun hours done in a month or year. |
+| `get_year_image` | Read | The year as a PNG picture: a pixel per day colored by mood, with done hours, hours of sleep and totals. |
+| `list_books` | Read | Every book with its number of pages, the page reached and whether it is finished, newest first. |
 | `list_connected_agents` | Account | Every connected agent, what it may do, when it was last used, and the latest changes agents made. |
 | `list_date_plans` | Private | Days in a range that are dates: who with, what about, and the events that belong to each. |
 | `list_events` | Read | Events in a range, in order. |
 | `list_moods` | Read | Moods, tags and notes for the days in a range, oldest first. |
+| `list_sleep` | Read | Hours of sleep before each day in a range. |
+| `list_tasks` | Read | The task board: tasks that aren't tied to a day, with due dates and which tasks they wait for. |
+| `log_reading` | Write | Save how far the user got in a book on a day, replacing what that day had. |
 | `remove_avatar` | Account | Remove the user's profile picture. |
 | `remove_calendar_link` | Account | Turn the Google Calendar link off. |
+| `reset_sleep` | Delete | Remove a correction, so the sleep before that day is calculated from the events again. |
 | `save_moods` | Write | Save the moods of many days at once, or bring back cleared moods with a restore code. |
 | `search` | Read | Find text in event titles, places and descriptions, and in mood notes and tags. |
 | `set_avatar` | Account | Set the user's profile picture. |
@@ -110,6 +123,10 @@ To change permissions, connect the agent again. To stop one, open **Connected ag
 | `set_date_plan` | Private + Write | Make a day a date with someone, or change who with or what about. |
 | `set_event_done` | Write | Mark an event, or one occurrence of a repeating event, as done or not done. |
 | `set_mood` | Write | Set a day's mood, tags or note. |
+| `set_sleep` | Write | Set how long the user slept before a day, instead of the time calculated from the events. |
+| `set_task_done` | Write | Mark a task as done or not done. |
+| `update_book` | Write | Rename a book or change its number of pages. |
 | `update_event` | Write | Move, resize, rename or otherwise change an event. |
 | `update_profile` | Account | Change the user's name, nickname or time zone. |
+| `update_task` | Write | Rename a task, or change when it is due or what it waits for. |
 | `write_diary` | Private + Write | Write about a day. |

@@ -150,6 +150,53 @@ class Event(models.Model):
             date += datetime.timedelta(days=1)
 
 
+class Task(models.Model):
+    """Something to do that isn't tied to a day."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="tasks")
+    name = models.CharField(max_length=200)
+    due = models.DateField(null=True, blank=True)
+    # Tasks that must be done before this one. Never a circle; see services/tasks.py.
+    waits_for = models.ManyToManyField("self", symmetrical=False, related_name="needed_by", blank=True)
+    done_at = models.DateTimeField(null=True)  # Empty means not done.
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class SleepCorrection(models.Model):
+    """How long the user slept before a day, when the time worked out from the events is wrong."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="sleep_corrections")
+    date = models.DateField()  # The day they woke up.
+    minutes = models.PositiveSmallIntegerField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "date"], name="sleep_unique_per_user"),
+            models.CheckConstraint(condition=Q(minutes__lte=24 * 60), name="sleep_within_a_day"),
+        ]
+
+
+class Book(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="books")
+    name = models.CharField(max_length=200)
+    pages = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class ReadingDay(models.Model):
+    """The page a book was on at the end of a day. Pages read are the difference to the day before it."""
+
+    book = models.ForeignKey(Book, models.CASCADE, related_name="days")
+    date = models.DateField()
+    page = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["book", "date"], name="reading_unique_per_book")]
+
+
 class AgentConnection(models.Model):
     """An AI agent the user approved. Without this row its tokens are refused."""
 

@@ -2,12 +2,13 @@ import type { Entry } from '@/features/moods/entries';
 import { moodLabel, tagLabel } from '@/features/moods/moods';
 import type { DatePlan } from '@/features/planner/date-plans';
 import { inHours, type Hours } from '@/features/planner/events';
+import type { Night } from '@/features/sleep/sleep';
 import { formatJalali } from '@/shared/lib/jalali';
 
-type Props = { date: string; entry?: Entry; plan?: DatePlan; hours?: Hours };
+type Props = { date: string; entry?: Entry; plan?: DatePlan; hours?: Hours; night?: Night };
 
 /** One line about the selected day. */
-export default function DayCaption({ date, entry, plan, hours }: Props) {
+export default function DayCaption({ date, entry, plan, hours, night }: Props) {
   return (
     <div className="caption-strip" aria-live="polite">
       <strong>{date}</strong>
@@ -24,6 +25,7 @@ export default function DayCaption({ date, entry, plan, hours }: Props) {
       {hours && (
         <span className="caption-muted">{inHours(hours.serious)}h serious · {inHours(hours.fun)}h fun</span>
       )}
+      {night && <span className="caption-muted">{inHours(night.minutes)}h sleep</span>}
     </div>
   );
 }

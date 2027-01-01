@@ -27,7 +27,7 @@ export default function CalendarPanel({ today }: { today: string }) {
   const [moved, setMoved] = useState<string | null>(null);
   const selected = moved ?? today;
   const { year, month } = view;
-  const { hours, dates } = useYearData(year);
+  const { hours, sleep, dates } = useYearData(year);
   const stats = yearStats(entries, year);
   const grid = {
     entries, dates, today, selected, year, filter,
@@ -46,7 +46,7 @@ export default function CalendarPanel({ today }: { today: string }) {
   };
 
   const exportPng = async () => {
-    const poster = await yearPoster(entries, hours, year, today);
+    const poster = await yearPoster(entries, hours, sleep, year, today);
     if (!poster) return notify('This browser could not create the image.');
     download(poster, `pixel-planner-${year}.png`);
     notify('Year PNG saved (no private notes)');
@@ -100,7 +100,7 @@ export default function CalendarPanel({ today }: { today: string }) {
       )}
 
       <p className="chart-hint">Select a day to set its mood and plan it.</p>
-      <DayCaption date={selected} entry={entries[selected]} plan={dates[selected]} hours={hours[selected]} />
+      <DayCaption date={selected} entry={entries[selected]} plan={dates[selected]} hours={hours[selected]} night={sleep[selected]} />
       <YearStats stats={stats} streak={streak(entries, today)} hours={hours} />
 
       <div className="local-bar">

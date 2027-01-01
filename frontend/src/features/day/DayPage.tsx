@@ -13,7 +13,7 @@ export default function DayPage({ date }: { date: string }) {
         <DayPanel key={date} date={date} today={today} />
         <Diary key={`diary-${date}`} date={date} />
       </div>
-      <Planner key={`plan-${date}`} date={date} isToday={date === today} />
+      <Planner key={`plan-${date}`} date={date} isToday={date === today} isFuture={date > today} />
     </div>
   );
 }

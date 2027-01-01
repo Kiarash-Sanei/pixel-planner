@@ -102,5 +102,5 @@ class AccountToolsTest(McpTest):
         self.use("save_moods", days=[{"date": "2026-01-01", "mood": "Great"}, {"date": "2026-12-28", "mood": "Rough", "note": "x"}])
         content = self.send("tools/call", {"name": "get_year_image", "arguments": {"year": 2026}})[1]["result"]["content"]
         drawn = Image.open(io.BytesIO(base64.b64decode(content[1]["data"]))).convert("RGB")
-        self.assertEqual((drawn.size, drawn.getpixel((179, 240))), ((1080, 1420), (0xD9, 0x9A, 0x3E)))
-        self.assertEqual(drawn.getpixel((150 + 11 * 69 + 29, 236 + 27 * 31 + 4)), (0x5F, 0x70, 0x99))
+        self.assertEqual((drawn.size, drawn.getpixel((179, 240))), ((1080, 1888), (0xD9, 0x9A, 0x3E)))
+        self.assertEqual(drawn.getpixel((150 + 11 * 69 + 29, 236 + 27 * 45 + 4)), (0x5F, 0x70, 0x99))

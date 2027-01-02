@@ -1,11 +1,11 @@
 /** The palette of styles/base.css, for places CSS can't reach: images, the manifest and the browser bar. */
 export const THEME = {
-  bg: '#141815',
-  surface: '#1c211d',
-  line: '#323a34',
-  ink: '#ecebe3',
-  muted: '#a3aca4',
-  accent: '#8fc2a5',
-  emptyCell: '#2a312c',
-  futureCell: '#212722',
+  bg: '#070b14',
+  surface: '#14233d',
+  line: '#263b5e',
+  ink: '#eaf3fc',
+  muted: '#a3b5cd',
+  accent: '#7cc4ff',
+  emptyCell: '#0c1628',
+  futureCell: '#101c33',
 };

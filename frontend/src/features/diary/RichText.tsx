@@ -38,10 +38,21 @@ type Props = {
   onChange: (html: string) => void;
 };
 
+const EXTENSIONS = [StarterKit.configure({ heading: { levels: [2, 3] } })];
+
+/** Diary text that can only be read. */
+export function RichView({ html }: { html: string }) {
+  const editor = useEditor({
+    extensions: EXTENSIONS, content: html, editable: false, textDirection: 'auto', immediatelyRender: false,
+    editorProps: { attributes: { class: 'diary-text diary-view' } },
+  });
+  return <EditorContent editor={editor} />;
+}
+
 export default function RichText({ label, placeholder, initial, onChange }: Props) {
   const [choosing, setChoosing] = useState(false);
   const editor = useEditor({
-    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Placeholder.configure({ placeholder })],
+    extensions: [...EXTENSIONS, Placeholder.configure({ placeholder })],
     content: initial,
     textDirection: 'auto', // Each paragraph follows its own language.
     immediatelyRender: false,

@@ -1,0 +1,27 @@
+/* The calendar that opens from a date field */
+.date-popup { position: fixed; inset: auto; margin: 0; padding: 12px; max-width: calc(100vw - 12px); max-height: calc(100dvh - 12px); overflow: auto; }
+.date-popup button { min-width: 0; min-height: 0; }
+.date-none { color: var(--muted); }
+.date-popup-main { display: flex; gap: 12px; }
+.date-popup-main > :first-child { flex: 1; min-width: 0; }
+.date-popup-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: center; }
+.date-popup-head button { width: 38px; height: 38px; padding: 0; background: transparent; }
+.date-popup-head button:hover:not(:disabled) { background: var(--surface); }
+.date-popup-head button:disabled { opacity: 0.3; }
+.date-popup-head strong { display: block; font-size: 0.94rem; }
+.date-popup-head small { color: var(--accent); font-size: 0.74rem; }
+.date-popup-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 38px)); gap: 2px; justify-content: center; margin-top: 6px; }
+.date-popup-grid span { padding-block: 4px; text-align: center; font-size: 0.72rem; color: var(--muted); }
+.date-popup-grid button { height: 36px; padding: 0; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ink); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.date-popup-grid button:hover:not(:disabled) { background: var(--surface); }
+.date-popup-grid button:disabled { opacity: 0.3; }
+.date-popup-grid .is-today { border-color: var(--line-strong); color: var(--accent); font-weight: 700; }
+.date-popup [aria-pressed="true"], .date-popup [aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.date-popup-clock { display: flex; flex-direction: column; gap: 6px; width: 96px; padding-inline-start: 12px; border-inline-start: 1px solid var(--line-strong); }
+.form .date-popup-clock input, .date-popup-clock input { width: 100%; min-height: 38px; padding: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.date-popup-clock > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.date-popup-clock [role="group"] { position: relative; display: grid; gap: 2px; height: 216px; overflow-y: auto; scrollbar-width: none; }
+.date-popup-clock button { height: 34px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.date-popup-clock button:hover { background: var(--surface); }
+.date-popup-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.date-popup-foot .btn-primary { margin-inline-start: auto; width: auto; padding: 8px 18px; }

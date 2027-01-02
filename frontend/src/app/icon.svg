@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Pixel Planner</title>
-  <rect width="64" height="64" rx="14" fill="#141815"/>
-  <rect x="11" y="11" width="12" height="12" rx="3" fill="#79a385"/>
-  <rect x="26" y="11" width="12" height="12" rx="3" fill="#cdc6b6"/>
-  <rect x="41" y="11" width="12" height="12" rx="3" fill="#d99a3e"/>
-  <rect x="11" y="26" width="12" height="12" rx="3" fill="#7b93a6"/>
-  <rect x="26" y="26" width="12" height="12" rx="3" fill="#d99a3e"/>
-  <rect x="41" y="26" width="12" height="12" rx="3" fill="#79a385"/>
-  <rect x="11" y="41" width="12" height="12" rx="3" fill="#5f7099"/>
-  <rect x="26" y="41" width="12" height="12" rx="3" fill="#79a385"/>
-  <rect x="41" y="41" width="12" height="12" rx="3" fill="#cdc6b6"/>
+  <title>Pixel</title>
+  <rect width="64" height="64" rx="14" fill="#14233d"/>
+  <rect x="11" y="11" width="12" height="12" rx="3" fill="#98d5fb"/>
+  <rect x="26" y="11" width="12" height="12" rx="3" fill="#59a6dc"/>
+  <rect x="41" y="11" width="12" height="12" rx="3" fill="#e6f6ff"/>
+  <rect x="11" y="26" width="12" height="12" rx="3" fill="#3f74a8"/>
+  <rect x="26" y="26" width="12" height="12" rx="3" fill="#e6f6ff"/>
+  <rect x="41" y="26" width="12" height="12" rx="3" fill="#98d5fb"/>
+  <rect x="11" y="41" width="12" height="12" rx="3" fill="#33476a"/>
+  <rect x="26" y="41" width="12" height="12" rx="3" fill="#98d5fb"/>
+  <rect x="41" y="41" width="12" height="12" rx="3" fill="#59a6dc"/>
 </svg>

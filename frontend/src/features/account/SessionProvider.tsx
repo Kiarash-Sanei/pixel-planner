@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { fetchDays, mergeDays, putDay, replaceDays } from '@/features/moods/api';
 import { sameEntry, type Entries, type Entry } from '@/features/moods/entries';
+import { CalendarContext } from '@/shared/hooks/useCalendar';
+import { CALENDARS } from '@/shared/lib/calendars';
 import { LOGGED_OUT, api, errorText } from '@/shared/lib/api';
 import LoginForm from './LoginForm';
 import { reportZone, type Profile } from './profile';
@@ -115,7 +117,13 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [accept, show]);
 
-  if (status.is === 'ready') return <Context value={{ profile: status.profile, entries, ...actions }}>{children}</Context>;
+  if (status.is === 'ready') {
+    return (
+      <Context value={{ profile: status.profile, entries, ...actions }}>
+        <CalendarContext value={CALENDARS[status.profile.main_calendar]}>{children}</CalendarContext>
+      </Context>
+    );
+  }
   if (status.is === 'guest') return <LoginForm onDone={load} />;
   return (
     <main className="login">

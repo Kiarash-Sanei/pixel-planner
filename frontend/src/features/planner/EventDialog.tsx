@@ -1,12 +1,15 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import type { Task } from '@/features/tasks/tasks';
 import { useRequest } from '@/shared/hooks/useRequest';
 import ConfirmButton from '@/shared/ui/ConfirmButton';
+import DateField from '@/shared/ui/DateField';
 import Dialog from '@/shared/ui/Dialog';
 import Dropdown from '@/shared/ui/Dropdown';
 import FormError from '@/shared/ui/FormError';
-import { KINDS, REPEATS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent,
+import { WEEKDAYS } from '@/shared/lib/dates';
+import { KINDS, REPEATS, UNITS, addMinutes, createEvent, deleteEvent, minutesBetween, updateEvent, weekdayOf,
   type EventInput, type Kind, type PlanEvent, type Scope } from './events';
 
 type Props = {
@@ -15,11 +18,12 @@ type Props = {
   initial: EventInput;
   /** Whether the day is marked as a date. */
   onDate: boolean;
+  tasks: Task[];
   onClose: () => void;
   onDone: (message: string) => void;
 };
 
-export default function EventDialog({ event, initial, onDate, onClose, onDone }: Props) {
+export default function EventDialog({ event, initial, onDate, tasks, onClose, onDone }: Props) {
   const [form, setForm] = useState(initial);
   const [scope, setScope] = useState<Scope>('this');
   const { busy, error, run } = useRequest();
@@ -28,10 +32,19 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
 
   const set = (change: Partial<EventInput>) => setForm(current => ({ ...current, ...change }));
   // Moving the start keeps the length.
-  const setStart = (starts_at: string) =>
-    set({ starts_at, ends_at: addMinutes(starts_at, minutesBetween(form.starts_at, form.ends_at)) });
+  const setStart = (starts_at: string) => {
+    const shift = weekdayOf(starts_at) - weekdayOf(form.starts_at);
+    set({ starts_at, ends_at: addMinutes(starts_at, minutesBetween(form.starts_at, form.ends_at)),
+      weekdays: form.weekdays.map(day => (day + shift + 7) % 7).sort() });
+  };
 
   const startDate = form.starts_at.slice(0, 10);
+  const startDay = weekdayOf(form.starts_at);
+  const weekdays = form.weekdays.length ? form.weekdays : [startDay];
+  const toggleDay = (day: number) =>
+    set({ weekdays: (weekdays.includes(day) ? weekdays.filter(other => other !== day) : [...weekdays, day]).sort() });
+  const choices: Record<string, string> = { none: 'None' };
+  for (const task of tasks) if (!task.done || task.id === initial.task) choices[`task-${task.id}`] = task.name;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -67,24 +80,42 @@ export default function EventDialog({ event, initial, onDate, onClose, onDone }:
           </label>
         )}
         <div className="form-row">
-          <label>Starts
-            <input type="datetime-local" required value={form.starts_at} onChange={e => e.target.value && setStart(e.target.value.slice(0, 16))} />
-          </label>
-          <label>Ends
-            <input type="datetime-local" required min={form.starts_at} value={form.ends_at}
-              onChange={e => e.target.value && set({ ends_at: e.target.value.slice(0, 16) })} />
-          </label>
+          <DateField time label="Starts" value={form.starts_at} onChange={setStart} />
+          <DateField time label="Ends" min={startDate} value={form.ends_at} onChange={ends_at => set({ ends_at })} />
         </div>
 
         {!onlyThis && (
           <div className="form-row">
             <Dropdown label="Repeat" value={form.repeat} options={REPEATS} onChange={repeat => set({ repeat })} />
             {form.repeat && (
-              <label>Until (optional)
-                <input type="date" min={startDate} value={form.repeat_until ?? ''} onChange={e => set({ repeat_until: e.target.value || null })} />
+              <label>Repeat every
+                <span className="with-unit">
+                  <input type="number" inputMode="numeric" required min={1} max={99} value={form.every || ''} onChange={e => set({ every: Number(e.target.value) })} />
+                  {UNITS[form.repeat]}
+                </span>
               </label>
             )}
+            {form.repeat && (
+              <DateField optional label="Until (optional)" min={startDate} value={form.repeat_until ?? ''} onChange={until => set({ repeat_until: until || null })} />
+            )}
           </div>
+        )}
+
+        {!onlyThis && form.repeat === 'weekly' && (
+          <fieldset>
+            <legend>On these days</legend>
+            <div className="weekday-row">
+              {WEEKDAYS.map((day, index) => (
+                <button key={day} type="button" className="tag-chip" aria-pressed={weekdays.includes(index)} disabled={index === startDay}
+                  title={index === startDay ? 'The event starts on this day' : undefined} onClick={() => toggleDay(index)}>{day}</button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {Object.keys(choices).length > 1 && (
+          <Dropdown label="For task (optional)" value={form.task && choices[`task-${form.task}`] ? `task-${form.task}` : 'none'} options={choices}
+            onChange={choice => set({ task: choice === 'none' ? null : Number(choice.slice(5)) })} />
         )}
 
         <label>Location

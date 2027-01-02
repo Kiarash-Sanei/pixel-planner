@@ -3,11 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '@/features/account/SessionProvider';
+import DayHabits from '@/features/habits/DayHabits';
 import type { Entry } from '@/features/moods/entries';
 import MoodForm, { type Draft } from '@/features/moods/MoodForm';
+import { useCalendar } from '@/shared/hooks/useCalendar';
 import { errorText } from '@/shared/lib/api';
-import { formatDay, formatWeekday, isDateKey, parts, shiftDay, toDate } from '@/shared/lib/dates';
-import { formatJalali } from '@/shared/lib/jalali';
+import { formatWeekday, isDateKey, shiftDay, toDate } from '@/shared/lib/dates';
+import DateField from '@/shared/ui/DateField';
 import { ChevronLeft, ChevronRight } from '@/shared/ui/icons';
 import { useNotices } from '@/shared/ui/Notices';
 
@@ -21,13 +23,12 @@ export default function DayPanel({ date, today }: Props) {
   const { entries, saveDay } = useSession();
   const { notify, offerUndo } = useNotices();
   const router = useRouter();
-  const picker = useRef<HTMLInputElement>(null);
   // Unsaved edits, with the stored entry they started from.
   const [edit, setEdit] = useState<Edit | null>(null);
   const saved = entries[date];
   const value: Draft = edit?.draft ?? saved ?? BLANK;
   const base = edit ? edit.base : saved;
-  const day = toDate(date);
+  const calendar = useCalendar();
   const isToday = date === today;
 
   const save = async (draft: Draft, announce: boolean) => {
@@ -71,13 +72,6 @@ export default function DayPanel({ date, today }: Props) {
   const open = (key: string) => {
     if (isDateKey(key)) router.push(`/${key}/`);
   };
-  const openPicker = () => {
-    try {
-      picker.current?.showPicker();
-    } catch {
-      picker.current?.focus();
-    }
-  };
 
   return (
     <section className="panel" aria-labelledby="day-heading">
@@ -86,13 +80,11 @@ export default function DayPanel({ date, today }: Props) {
           <ChevronLeft />
         </button>
         <div className="date-center">
-          <h1 id="day-heading" className="date-title">{isToday ? `Today · ${formatDay(day)}` : formatDay(day)}</h1>
-          <p className="date-jalali">{formatJalali(date)}</p>
+          <h1 id="day-heading" className="date-title">{isToday ? `Today · ${calendar.day(date)}` : calendar.day(date)}</h1>
+          <p className="date-jalali">{calendar.other(date)}</p>
           <div className="date-sub-row">
-            <span>{formatWeekday(day)}, {parts(date).year}</span>
-            <input ref={picker} type="date" className="sr-date-input" aria-label="Pick date" tabIndex={-1} value={date}
-              onChange={event => open(event.target.value)} />
-            <button type="button" className="mini-link" onClick={openPicker}>Pick date</button>
+            <span>{formatWeekday(toDate(date))}, {calendar.parts(date).year}</span>
+            <DateField link label="Pick date" value={date} onChange={open} />
             {!isToday && <button type="button" className="mini-link" onClick={() => open(today)}>Today</button>}
           </div>
         </div>
@@ -102,8 +94,11 @@ export default function DayPanel({ date, today }: Props) {
       </div>
 
       {date > today ? <p className="prompt-line">You can log a mood once this day arrives.</p> : (
-        <MoodForm value={value} saved={Boolean(saved)} dirty={Boolean(edit)} notify={notify}
-          onEdit={draft => setEdit({ draft, base })} onSave={save} onRemove={remove} />
+        <>
+          <MoodForm value={value} saved={Boolean(saved)} dirty={Boolean(edit)} notify={notify}
+            onEdit={draft => setEdit({ draft, base })} onSave={save} onRemove={remove} />
+          <DayHabits date={date} />
+        </>
       )}
     </section>
   );

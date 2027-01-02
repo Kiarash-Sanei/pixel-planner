@@ -33,7 +33,7 @@ export default function ConnectPage() {
         {!request && busy && <p role="status">Loading…</p>}
         {request && (
           <>
-            <p><strong><bdi>{request.name}</bdi></strong> wants to use your Pixel Planner.</p>
+            <p><strong><bdi>{request.name}</bdi></strong> wants to use your Pixel.</p>
             <p className="dialog-hint">
               {request.verified_site
                 ? <>It belongs to <strong>{request.verified_site}</strong>.</>

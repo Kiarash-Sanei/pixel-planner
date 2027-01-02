@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import converters  # noqa: F401  Registers <date:...>.
-from .api import account, agents, books, calendar, dates, diary, events, moods, oauth, sleep, tasks
+from .api import account, agents, books, calendar, dates, diary, events, extras, moods, oauth, sleep, tasks
 from .mcp.protocol import endpoint
 
 urlpatterns = [
@@ -10,6 +10,7 @@ urlpatterns = [
     path("logout/", account.log_out),
     path("profile/", account.profile),
     path("profile/zone/", account.zone),
+    path("profile/calendar/", account.main_calendar),
     path("profile/avatar/", account.avatar),
     path("profile/password/", account.password),
     path("calendar/", calendar.link),
@@ -31,6 +32,17 @@ urlpatterns = [
     path("books/", books.collection),
     path("books/<int:book_id>/", books.book),
     path("books/<int:book_id>/days/<date:date>/", books.day),
+    path("habits/", extras.habit_collection),
+    path("habits/<int:habit_id>/", extras.habit),
+    path("habits/<int:habit_id>/days/<date:date>/", extras.habit_day),
+    path("search/", extras.search_all),
+    path("memories/<date:date>/", extras.earlier_years),
+    path("patterns/", extras.patterns),
+    path("reviews/<date:date>/", extras.review),
+    path("everything/", extras.everything),
+    path("assistant/", extras.assistant_state),
+    path("assistant/dismiss/", extras.assistant_dismiss),
+    path("assistant/comment/", extras.assistant_comment),
     path("agents/", agents.collection),
     path("agents/<int:agent_id>/", agents.agent),
     path("oauth/register/", oauth.register),

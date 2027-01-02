@@ -1,1 +1,1 @@
-from . import account, books, calendar, dates, diary, events, look, moods, sleep, tasks  # noqa: F401
+from . import account, books, calendar, dates, diary, events, habits, insights, look, moods, sleep, tasks  # noqa: F401

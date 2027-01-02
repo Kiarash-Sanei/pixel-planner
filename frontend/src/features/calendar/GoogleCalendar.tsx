@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { useCalendar } from '@/shared/hooks/useCalendar';
 import { useRequest } from '@/shared/hooks/useRequest';
 import { todayKey } from '@/shared/lib/dates';
-import { formatJalali } from '@/shared/lib/jalali';
 import ConfirmButton from '@/shared/ui/ConfirmButton';
+import DateField from '@/shared/ui/DateField';
 import Dialog from '@/shared/ui/Dialog';
 import Dropdown from '@/shared/ui/Dropdown';
 import FormError from '@/shared/ui/FormError';
@@ -27,6 +28,7 @@ function LinkDialog({ onClose }: { onClose: () => void }) {
   const { notify } = useNotices();
   const [path, setPath] = useState<string | null>(null);
   const [choice, setChoice] = useState<Choice>('all');
+  const calendar = useCalendar();
   const [dates, setDates] = useState(() => presetRange('month', todayKey()));
   const { busy, error, run } = useRequest(true);
 
@@ -90,15 +92,11 @@ function LinkDialog({ onClose }: { onClose: () => void }) {
         <Dropdown label="Which events?" value={choice} options={CHOICES} onChange={choose} />
         {choice === 'custom' && (
           <div className="form-row">
-            <label>From
-              <input type="date" required value={dates.from} max={dates.to} onChange={e => setDates({ ...dates, from: e.target.value })} />
-            </label>
-            <label>To
-              <input type="date" required value={dates.to} min={dates.from} onChange={e => setDates({ ...dates, to: e.target.value })} />
-            </label>
+            <DateField label="From" value={dates.from} max={dates.to || undefined} onChange={from => setDates({ ...dates, from })} />
+            <DateField label="To" value={dates.to} min={dates.from || undefined} onChange={to => setDates({ ...dates, to })} />
           </div>
         )}
-        {range?.from && range.to && <p className="caption-jalali">{range.from} to {range.to} · {formatJalali(range.from)} to {formatJalali(range.to)}</p>}
+        {range?.from && range.to && <p className="caption-jalali">{calendar.full(range.from)} to {calendar.full(range.to)} · {calendar.other(range.from)} to {calendar.other(range.to)}</p>}
         <div>
           <p>Includes events you add later{range && ' within these dates'}. Google opens in a new tab and asks you to confirm.</p>
           <p className="dialog-hint">Google checks for changes by itself, which can take up to a day. Moods, diary and date details are not included.</p>

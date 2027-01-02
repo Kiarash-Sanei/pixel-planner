@@ -1,11 +1,13 @@
 import { api } from '@/shared/lib/api';
+import type { CalendarName } from '@/shared/lib/calendars';
 import { THEME } from '@/shared/lib/theme';
 
-export type Profile = { username: string; name: string; nickname: string; avatar: string | null; time_zone: string };
+export type Profile = { username: string; name: string; nickname: string; avatar: string | null; time_zone: string; main_calendar: CalendarName };
 
 export const shownName = ({ nickname, name, username }: Profile) => nickname || name || username;
 
 export const saveNames = (names: { name: string; nickname: string }) => api<Profile>('PUT', 'profile/', names);
+export const saveCalendar = (main_calendar: CalendarName) => api<Profile>('PUT', 'profile/calendar/', { main_calendar });
 /** The server needs this to know what today is. */
 export async function reportZone(profile: Profile): Promise<Profile> {
   const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;

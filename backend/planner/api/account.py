@@ -52,6 +52,13 @@ def zone(request):
     return JsonResponse(account.user_json(request.user))
 
 
+@api("PUT")
+def main_calendar(request):
+    """The calendar the site shows first."""
+    account.set_calendar(request.user, request.json.get("main_calendar"))
+    return JsonResponse(account.user_json(request.user))
+
+
 @api("GET", "PUT", "DELETE")
 def avatar(request):
     """The picture itself on GET. PUT takes `image`, a base64 JPEG."""

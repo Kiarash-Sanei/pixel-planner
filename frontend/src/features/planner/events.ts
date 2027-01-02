@@ -2,6 +2,8 @@ import { api } from '@/shared/lib/api';
 
 export const REPEATS = { '': 'Does not repeat', daily: 'Every day', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
 
+export const UNITS = { daily: 'days', weekly: 'weeks', monthly: 'months', yearly: 'years' };
+
 export type Kind = 'serious' | 'fun';
 export const KINDS: Record<Kind, string> = { serious: 'Serious', fun: 'Fun' };
 
@@ -15,10 +17,16 @@ export type EventInput = {
   starts_at: string;
   ends_at: string;
   repeat: keyof typeof REPEATS;
+  /** 2 means every other day, week, month or year. */
+  every: number;
+  /** For weekly repeats: 0 is Monday. Empty means only the weekday it starts on. */
+  weekdays: number[];
   repeat_until: string | null;
+  /** The task this time is for. */
+  task: number | null;
 };
 /** One occurrence. `occurrence` is its start date, which identifies it within a repeating event. */
-export type PlanEvent = EventInput & { id: number; occurrence: string; done: boolean };
+export type PlanEvent = EventInput & { id: number; occurrence: string; done: boolean; task_name: string | null; task_done: boolean };
 export type Scope = 'this' | 'all';
 
 const target = (event: PlanEvent, scope: Scope) => `events/${event.id}/?occurrence=${event.occurrence}&scope=${scope}`;
@@ -55,6 +63,9 @@ export const DAY = 24 * 60;
 /** 0 → "00:00", 1440 → "24:00" */
 export const clock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+/** 0 is Monday. */
+export const weekdayOf = (stamp: string) => (new Date(`${stamp.slice(0, 10)}T00:00Z`).getUTCDay() + 6) % 7;
 
 /** Minutes since midnight. */
 export function currentMinute() {

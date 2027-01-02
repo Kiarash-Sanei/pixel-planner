@@ -9,7 +9,7 @@ def collection(request):
     """GET every book with its days. POST adds one."""
     if request.method == "POST":
         return JsonResponse(books.create(request.user, request.json), status=201)
-    return JsonResponse({"books": [books.book_json(book) for book in books.all_books(request.user)]})
+    return JsonResponse({"books": books.all_json(request.user)})
 
 
 @api("PUT", "DELETE")

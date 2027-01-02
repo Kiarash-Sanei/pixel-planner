@@ -21,13 +21,14 @@ export function streak(entries: Entries, today: string): number {
   return length;
 }
 
-export function yearStats(entries: Entries, year: number) {
+/** For the days from `first` until `end`. */
+export function yearStats(entries: Entries, first: string, end: string) {
   const counts: Record<Mood, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   const tags = new Map<string, { tag: string; count: number }>();
   let logged = 0;
   let sum = 0;
   for (const [key, entry] of Object.entries(entries)) {
-    if (!key.startsWith(`${year}-`)) continue;
+    if (key < first || key >= end) continue;
     logged++;
     sum += entry.mood;
     counts[entry.mood]++;

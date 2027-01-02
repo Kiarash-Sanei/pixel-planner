@@ -22,7 +22,7 @@ export function Pixels({ rows, size, gap }: { rows: number[][]; size: number; ga
 /** The logo as a full square. Phones cut the corners themselves. */
 export function AppIcon({ size }: { size: number }) {
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: THEME.bg }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: THEME.surface }}>
       <Pixels rows={LOGO} size={size * 0.18} gap={size * 0.045} />
     </div>
   );

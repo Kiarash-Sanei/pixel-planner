@@ -10,6 +10,12 @@ from .problem import Problem, lock
 
 MAX_DAYS = 10000
 RESTORABLE = datetime.timedelta(days=30)
+PRESET_TAGS = {"work": "Work", "rest": "Rest", "move": "Exercise", "focus": "Focus", "friends": "Friends",
+               "family": "Family", "sleep": "Sleep", "outside": "Outdoors"}
+
+
+def tag_name(tag):
+    return PRESET_TAGS.get(tag, tag)
 
 
 def day_json(day):

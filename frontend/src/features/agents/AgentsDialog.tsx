@@ -10,7 +10,7 @@ import { useNotices } from '@/shared/ui/Notices';
 import { createToken, disconnectAgent, fetchAgents, type Agent, type Overview, type Permissions } from './api';
 import PermissionSwitches from './PermissionSwitches';
 
-const GUIDE_URL = 'https://github.com/Kiarash-Sanei/pixel-planner/blob/main/docs/mcp.md';
+const GUIDE_URL = 'https://github.com/Kiarash-Sanei/pixel/blob/main/docs/mcp.md';
 const LIFETIMES = { '7': '1 week', '30': '1 month', '90': '3 months', '365': '1 year' };
 const SHOWN_CHANGES = 10;
 

@@ -30,7 +30,7 @@ class AccountToolsTest(McpTest):
         self.use("set_avatar", image="data:image/png;base64," + picture(color=(0, 0, 0, 0)))
         stored = Image.open(io.BytesIO(self.client.get("/api/profile/avatar/").content))
         self.assertEqual((stored.format, stored.size), ("JPEG", (256, 256)))
-        self.assertTrue(all(abs(a - b) < 4 for a, b in zip(stored.getpixel((9, 9)), (28, 33, 29))))  # Transparent becomes dark, not black.
+        self.assertTrue(all(abs(a - b) < 4 for a, b in zip(stored.getpixel((9, 9)), (20, 35, 61))))  # Transparent becomes dark, not black.
         content = self.send("tools/call", {"name": "get_profile", "arguments": {}})[1]["result"]["content"]
         self.assertEqual(content[1]["mimeType"], "image/jpeg")
         self.assertIn("base64", self.refused("set_avatar", image="https://example.com/me.png"))
@@ -102,5 +102,5 @@ class AccountToolsTest(McpTest):
         self.use("save_moods", days=[{"date": "2026-01-01", "mood": "Great"}, {"date": "2026-12-28", "mood": "Rough", "note": "x"}])
         content = self.send("tools/call", {"name": "get_year_image", "arguments": {"year": 2026}})[1]["result"]["content"]
         drawn = Image.open(io.BytesIO(base64.b64decode(content[1]["data"]))).convert("RGB")
-        self.assertEqual((drawn.size, drawn.getpixel((179, 240))), ((1080, 1888), (0xD9, 0x9A, 0x3E)))
-        self.assertEqual(drawn.getpixel((150 + 11 * 69 + 29, 236 + 27 * 45 + 4)), (0x5F, 0x70, 0x99))
+        self.assertEqual((drawn.size, drawn.getpixel((179, 240))), ((1080, 1888), (0xE6, 0xF6, 0xFF)))
+        self.assertEqual(drawn.getpixel((150 + 11 * 69 + 29, 236 + 27 * 45 + 4)), (0x33, 0x47, 0x6A))

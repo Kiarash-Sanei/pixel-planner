@@ -5,7 +5,7 @@ import { Pixels } from '@/shared/ui/pixels';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'Pixel Planner: a year of days, each colored by its mood';
+export const alt = 'Pixel: a year of days, each colored by its mood';
 
 // A made-up month and a half. Never real data: this picture is public.
 const DAYS = [

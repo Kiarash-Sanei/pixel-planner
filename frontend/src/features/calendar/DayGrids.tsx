@@ -4,8 +4,9 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { Entries } from '@/features/moods/entries';
 import { moodLabel, tagLabel, type Mood } from '@/features/moods/moods';
 import type { DatePlan } from '@/features/planner/date-plans';
-import { MONTHS, WEEKDAYS, daysInMonth, isDateKey, parts, shiftDay, shiftMonth, toKey } from '@/shared/lib/dates';
-import { formatJalali, jalali } from '@/shared/lib/jalali';
+import { weekdayOf } from '@/features/planner/events';
+import { useCalendar } from '@/shared/hooks/useCalendar';
+import { WEEKDAYS, isDateKey, shiftDay } from '@/shared/lib/dates';
 
 type Props = {
   entries: Entries;
@@ -21,6 +22,7 @@ type Props = {
 /** Behavior shared by both views: one tab stop, arrow keys, state classes and labels. */
 function useDayCells({ entries, dates, today, selected, filter, onMove, onOpen }: Props, fallback: string,
   moves: Record<string, (key: string) => string>) {
+  const calendar = useCalendar();
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
@@ -41,7 +43,7 @@ function useDayCells({ entries, dates, today, selected, filter, onMove, onOpen }
       key === today && 'today',
       key === selected && 'selected',
     ].filter(Boolean).join(' ');
-    const name = `${key} · ${formatJalali(key)}`;
+    const name = `${calendar.full(key)} · ${calendar.other(key)}`;
     const label = [
       name,
       entry ? moodLabel(entry.mood) : 'No mood logged',
@@ -76,26 +78,27 @@ function useDayCells({ entries, dates, today, selected, filter, onMove, onOpen }
 
 export function YearGrid(props: Props) {
   const { year, selected } = props;
-  const { grid, cell } = useDayCells(props, toKey(year, 1, 1), {
+  const calendar = useCalendar();
+  const { grid, cell } = useDayCells(props, calendar.toKey(year, 1, 1), {
     ArrowUp: key => shiftDay(key, -1),
     ArrowDown: key => shiftDay(key, 1),
-    ArrowLeft: key => shiftMonth(key, -1),
-    ArrowRight: key => shiftMonth(key, 1),
+    ArrowLeft: key => calendar.shiftMonth(key, -1),
+    ArrowRight: key => calendar.shiftMonth(key, 1),
   });
-  const visible = parts(selected).year === year;
+  const visible = calendar.parts(selected).year === year;
 
   return (
     <div ref={grid} className="year-view pixel-grid" role="grid" aria-label={`Year in Pixels, ${year}`}>
       <div className="grid-row" role="row">
         <div className="pg-corner" aria-hidden="true" />
-        {MONTHS.map(month => <div key={month} className="pg-month" role="columnheader">{month}</div>)}
+        {calendar.months.map(month => <div key={month} className="pg-month" role="columnheader" title={month}>{month.slice(0, 3)}</div>)}
       </div>
       {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
         <div key={day} className="grid-row" role="row">
           <div className="pg-day" aria-hidden="true">{day === 1 || day % 5 === 0 || day === 31 ? day : ''}</div>
-          {MONTHS.map((name, i) => day > daysInMonth(year, i + 1)
+          {calendar.months.map((name, i) => day > calendar.daysInMonth(year, i + 1)
             ? <div key={name} className="pixel invalid" aria-hidden="true" />
-            : <div key={name} {...cell(toKey(year, i + 1, day), 'pixel', visible)} />)}
+            : <div key={name} {...cell(calendar.toKey(year, i + 1, day), 'pixel', visible)} />)}
         </div>
       ))}
     </div>
@@ -104,33 +107,36 @@ export function YearGrid(props: Props) {
 
 export function MonthGrid({ month, ...props }: Props & { month: number }) {
   const { year, selected, entries } = props;
-  const { grid, cell } = useDayCells(props, toKey(year, month, 1), {
+  const calendar = useCalendar();
+  const first = calendar.toKey(year, month, 1);
+  const { grid, cell } = useDayCells(props, first, {
     ArrowUp: key => shiftDay(key, -7),
     ArrowDown: key => shiftDay(key, 7),
     ArrowLeft: key => shiftDay(key, -1),
     ArrowRight: key => shiftDay(key, 1),
   });
-  const visible = selected.startsWith(toKey(year, month, 1).slice(0, 8));
-  const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7; // Weeks start on Monday.
-  const total = daysInMonth(year, month);
+  const chosen = calendar.parts(selected);
+  const visible = chosen.year === year && chosen.month === month;
+  const offset = (weekdayOf(first) - calendar.weekStart + 7) % 7;
+  const total = calendar.daysInMonth(year, month);
   const weeks = Array.from({ length: Math.ceil((offset + total) / 7) }, (_, week) =>
     Array.from({ length: 7 }, (_, i) => week * 7 + i - offset + 1));
 
   return (
     <div ref={grid} className="month-grid" role="grid" aria-label="Monthly mood calendar">
       <div className="grid-row" role="row">
-        {WEEKDAYS.map(name => <div key={name} className="mg-dow" role="columnheader">{name}</div>)}
+        {[...WEEKDAYS.slice(calendar.weekStart), ...WEEKDAYS.slice(0, calendar.weekStart)].map(name => <div key={name} className="mg-dow" role="columnheader">{name}</div>)}
       </div>
       {weeks.map(week => (
         <div key={week[0]} className="grid-row" role="row">
           {week.map(day => {
             if (day < 1 || day > total) return <div key={day} className="mg-pad" aria-hidden="true" />;
-            const key = toKey(year, month, day);
+            const key = calendar.toKey(year, month, day);
             const entry = entries[key];
             return (
               <div key={day} {...cell(key, 'mg-cell', visible)}>
                 <span>{day}</span>
-                <span className="mg-jalali">{jalali(key).day}</span>
+                <span className="mg-jalali">{calendar.otherDay(key)}</span>
                 {entry && (entry.note || entry.tags.length > 0) && <span className="mg-dot" aria-hidden="true" />}
               </div>
             );

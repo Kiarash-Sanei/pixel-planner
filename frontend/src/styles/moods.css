@@ -35,14 +35,6 @@
   position: relative;
 }
 
-.sr-date-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .prompt-line {
   margin: 16px 0 10px;
   text-align: center;
@@ -106,7 +98,7 @@
 .mood-btn[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--ink), 0 4px 12px rgba(236, 235, 227, 0.08);
+  box-shadow: 0 0 0 1px var(--ink), 0 4px 12px rgba(234, 243, 252, 0.08);
 }
 
 .mood-btn[aria-pressed="true"] .mood-label {
@@ -171,7 +163,7 @@
 }
 
 .tag-chip[aria-pressed="true"]:hover:not(:disabled) {
-  background: #a5d1b8;
+  background: #a6d8ff;
 }
 
 .custom-tag-row {

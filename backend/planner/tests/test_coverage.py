@@ -8,7 +8,7 @@ from django.conf import settings
 from django.test import SimpleTestCase
 
 from .. import urls
-from ..forms import BookForm, DatePlanForm, EventForm, ProfileForm, TaskForm
+from ..forms import BookForm, DatePlanForm, EventForm, HabitForm, ProfileForm, TaskForm
 from ..mcp import registry
 from ..services import agents
 from .test_mcp import McpTest
@@ -20,6 +20,7 @@ ROUTES = {
     "logout/": "disconnect_agent",
     "profile/": "update_profile",
     "profile/zone/": "update_profile",
+    "profile/calendar/": "update_profile",
     "profile/avatar/": "get_profile set_avatar remove_avatar",
     "profile/password/": "change_password",
     "calendar/": "get_calendar_link set_calendar_link remove_calendar_link",
@@ -41,11 +42,22 @@ ROUTES = {
     "books/": "list_books create_book",
     "books/<int:book_id>/": "get_book update_book delete_book",
     "books/<int:book_id>/days/<date:date>/": "log_reading delete_reading",
+    "habits/": "list_habits create_habit",
+    "habits/<int:habit_id>/": "update_habit delete_habit",
+    "habits/<int:habit_id>/days/<date:date>/": "set_habit_done",
+    "search/": "search",
+    "memories/<date:date>/": "get_earlier_years",
+    "patterns/": "get_patterns",
+    "reviews/<date:date>/": "get_review write_reflection",
+    "everything/": "export_everything restore_everything",
+    "assistant/": "get_assistant set_assistant",
+    "assistant/dismiss/": "dismiss_message",
+    "assistant/comment/": "get_comment",
     "agents/": "list_connected_agents",
     "agents/<int:agent_id>/": "disconnect_agent",
     **dict.fromkeys(["oauth/register/", "oauth/approval/", "oauth/token/", "oauth/revoke/", "mcp/", "mcp"], OWN),
 }
-NEW = {"search", "convert_date"}  # Not on the site.
+NEW = {"convert_date"}  # Not on the site.
 FROM_SEVERAL = {"get_context", "get_day", "get_calendar", "get_stats", "get_year_image"}  # The site works these out itself.
 
 CONTROLS = {
@@ -63,14 +75,14 @@ CONTROLS = {
     "write_diary": ["Formatting", "Bold", "Italic", "Underline", "Strikethrough", "Heading", "Small heading", "Bulleted list",
                     "Numbered list", "Quote", "Emoji", "Choose an emoji", "Undo", "Redo"],
     "create_event": ["+ New event", "+ Add to the date", "Title", "Kind of event", "Part of the date", "Starts", "Ends", "Repeat",
-                     "Until (optional)", "Location", "Description"],
+                     "Until (optional)", "Repeat every", "For task (optional)", "Plan it", "Location", "Description"],
     "update_event": ["This event only", "All events in the series"],
     "delete_event": ["Delete"],
     "set_event_done": ["Done", "Mark as done", "Mark as not done"],
     "set_date_plan": ["Make this a date", "Date with", "About this date", "Save date", "Edit date"],
     "delete_date_plan": ["Remove date"],
     "get_profile": ["Profile"],
-    "update_profile": ["Edit profile", "Name", "Nickname"],
+    "update_profile": ["Edit profile", "Name", "Nickname", "Switch to Jalali", "Switch to Gregorian"],
     "set_avatar": ["Picture", "Add picture", "Change picture"],
     "remove_avatar": ["Remove picture"],
     "change_password": ["Change password", "Current password", "New password", "New password again"],
@@ -78,8 +90,22 @@ CONTROLS = {
     "disconnect_agent": ["Disconnect", "Log out"],
     "get_context": ["Help"],
     "clear_moods": ["Clear all moods"],
+    "list_tasks": ["Show other tasks", "Show only due tasks"],
+    "set_task_done": ["Finish task"],
+    "create_habit": ["+ New habit", "Habit name"],
+    "update_habit": ["Edit habit"],
+    "set_habit_done": ["Habits"],
+    "get_review": ["Previous week", "Next week", "This week"],
+    "write_reflection": ["Your thoughts on this week", "Save thoughts"],
+    "get_earlier_years": ["Read diary", "Hide diary"],
+    "search": ["Search", "Search everything"],
+    "get_assistant": ["Pixel, your assistant", "Messages from Pixel"],
+    "set_assistant": ["Show or hide Pixel"],
+    "dismiss_message": ["Dismiss"],
+    "export_everything": ["Export and restore", "Export everything"],
+    "restore_everything": ["File to restore", "Replace everything"],
     "create_task": ["+ New task", "Task", "Due (optional)", "Waits for"],
-    "create_book": ["+ New book", "Book name", "Number of pages"],
+    "create_book": ["+ New book", "Book name", "Number of pages", "Finish by (optional)"],
     "update_book": ["Edit book"],
     "log_reading": ["Day", "Page reached", "Save progress"],
     "delete_reading": ["Remove day"],
@@ -88,7 +114,7 @@ CONTROLS = {
 }
 CONNECTING = ["Log in", "Username", "Password", "Copy address", "Create a token", "Agent name", "Works for", "Create token", "Copy token",
               "Connect an agent", "Allow"]
-SCREEN_ONLY = ["Pages", "Close", "Cancel", "Logging in…"]
+SCREEN_ONLY = ["Pages", "Close", "Cancel", "Logging in…", "Days", "Time", "Hour", "Minute", "Clear"]
 
 
 class CoverageTest(SimpleTestCase):
@@ -99,7 +125,8 @@ class CoverageTest(SimpleTestCase):
 
     def test_every_form_field_has_an_input(self):
         for form, tools in ((EventForm, ["create_event", "update_event"]), (DatePlanForm, ["set_date_plan"]), (ProfileForm, ["update_profile"]),
-                            (TaskForm, ["create_task", "update_task"]), (BookForm, ["create_book", "update_book"])):
+                            (TaskForm, ["create_task", "update_task"]), (BookForm, ["create_book", "update_book"]),
+                            (HabitForm, ["create_habit", "update_habit"])):
             for tool in tools:
                 self.assertLessEqual(set(form.base_fields), set(registry.TOOLS[tool].schema["properties"]), tool)
 
@@ -140,7 +167,7 @@ def labels_in(code):
 SAMPLE = {
     "date": "2026-12-28", "from": "2026-12-28", "to": "2026-12-29", "year": 2026, "query": "secret", "event_id": 1, "version": "x", "text": "x",
     "title": "x", "starts_at": "2026-12-28T09:00", "done": True, "confirm": True, "events": "all", "image": "x", "current": "x", "new": "x", "agent_id": 1,
-    "task_id": 1, "book_id": 1, "name": "x", "pages": 10, "page": 1, "minutes": 420,
+    "task_id": 1, "book_id": 1, "name": "x", "pages": 10, "page": 1, "minutes": 420, "habit_id": 1, "key": "x", "action": "profile_changed", "data": {},
 }
 
 

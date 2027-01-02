@@ -3,6 +3,7 @@
 import type { FormEvent } from 'react';
 import { useRequest } from '@/shared/hooks/useRequest';
 import { api } from '@/shared/lib/api';
+import { SITE } from '@/shared/lib/site';
 import FormError from '@/shared/ui/FormError';
 
 /** Shown instead of the page until someone logs in. */
@@ -21,7 +22,8 @@ export default function LoginForm({ onDone }: { onDone: () => Promise<void> }) {
   return (
     <main className="login">
       <form className="panel form" onSubmit={submit}>
-        <h1>Pixel Planner</h1>
+        <h1>{SITE.name}</h1>
+        <p className="chart-hint">{SITE.tagline}</p>
         <label>Username
           <input type="text" name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" required autoFocus />
         </label>

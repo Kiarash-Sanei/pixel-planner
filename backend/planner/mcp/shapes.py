@@ -2,13 +2,13 @@
 
 import datetime
 
+from ..forms import WEEKDAYS
 from ..models import Event
 from ..services import jalali, stats
+from ..services.moods import PRESET_TAGS, tag_name
 from ..services.problem import Problem, version_of
 
 MOODS = ["Rough", "Low", "Calm", "Good", "Great"]
-PRESET_TAGS = {"work": "Work", "rest": "Rest", "move": "Exercise", "focus": "Focus", "friends": "Friends",
-               "family": "Family", "sleep": "Sleep", "outside": "Outdoors"}
 TAG_KEYS = {label.lower(): key for key, label in PRESET_TAGS.items()}
 DAY = datetime.timedelta(days=1)
 VERSION = {"type": "string", "description": "The `version` you got when you read it. Refused if it changed since then."}
@@ -16,10 +16,6 @@ VERSION = {"type": "string", "description": "The `version` you got when you read
 
 def day_facts(date):
     return {"date": date.isoformat(), "weekday": date.strftime("%A"), "jalali": jalali.key(date)}
-
-
-def tag_name(tag):
-    return PRESET_TAGS.get(tag, tag)
 
 
 def tag_key(tag):
@@ -53,7 +49,8 @@ def night_facts(night):
 def event_facts(agent, event, versions):
     """From `events.event_json`."""
     start = datetime.date.fromisoformat(event["occurrence"])
-    facts = {**event, "repeat": event["repeat"] or "none", "jalali": jalali.key(start), "version": versions.get(event["id"])}
+    facts = {**event, "repeat": event["repeat"] or "none",
+             "weekdays": [WEEKDAYS[day] for day in event["weekdays"]], "jalali": jalali.key(start), "version": versions.get(event["id"])}
     if not agent.can("private"):
         del facts["part_of_date"]
     return facts

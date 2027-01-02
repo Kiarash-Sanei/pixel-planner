@@ -5,13 +5,14 @@ import io
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import events, sleep, stats
+from . import events, jalali, sleep, stats
+from .problem import Problem
 
 SIZE = (1080, 1888)
 SCALE = 2  # Drawn larger, then shrunk, for smooth corners.
-BG, SURFACE, LINE, INK, MUTED, EMPTY, FUTURE = "#141815", "#1c211d", "#323a34", "#ecebe3", "#a3aca4", "#2a312c", "#212722"
-MOODS = [("Rough", "#5f7099", "#ffffff"), ("Low", "#7b93a6", "#1b242b"), ("Calm", "#cdc6b6", "#243028"),
-         ("Good", "#79a385", "#16241b"), ("Great", "#d99a3e", "#261c0c")]
+BG, SURFACE, LINE, INK, MUTED, EMPTY, FUTURE = "#070b14", "#14233d", "#263b5e", "#eaf3fc", "#a3b5cd", "#0c1628", "#101c33"
+MOODS = [("Rough", "#33476a", "#ffffff"), ("Low", "#3f74a8", "#ffffff"), ("Calm", "#59a6dc", "#06182a"),
+         ("Good", "#98d5fb", "#06182a"), ("Great", "#e6f6ff", "#06182a")]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 CARD, LEFT, GRID_X, GRID_Y = 56, 112, 150, 236
 CELL_W, CELL_H, GAP_X, GAP_Y = 58, 40, 11, 5
@@ -39,24 +40,29 @@ class Canvas:
         return out.getvalue()
 
 
-def year_png(user, year, today):
-    first, last = datetime.date(year, 1, 1), datetime.date(year + 1, 1, 1)
+def year_png(user, year, today, calendar="gregorian"):
+    solar = calendar == "jalali"
+    if not (1349 <= year <= 1478 if solar else 1970 <= year <= 2100):
+        raise Problem("That year is out of range.")
+    start = jalali.to_gregorian if solar else datetime.date
+    first, last = start(year, 1, 1), start(year + 1, 1, 1)
     moods = dict(user.days.filter(date__gte=first, date__lt=last).values_list("date", "mood"))
     hours = events.hours(user, first, last)
     nights = sleep.between(user, first, last)
     canvas = Canvas()
     canvas.box(CARD, CARD, SIZE[0] - 2 * CARD, SIZE[1] - 2 * CARD, 28, SURFACE, LINE)
-    canvas.text(f"Pixel Planner · {year}", LEFT, CARD + 86, 44, INK, bold=True)
+    canvas.text(f"Pixel · {year}", LEFT, CARD + 86, 44, INK, bold=True)
     canvas.text("A year of moods", LEFT, CARD + 124, 22, MUTED)
-    for index, month in enumerate(MONTHS):
-        canvas.text(month, GRID_X + index * (CELL_W + GAP_X) + CELL_W / 2, GRID_Y - 16, 18, MUTED, "ms", bold=True)
+    for index, month in enumerate(jalali.MONTHS if solar else MONTHS):
+        canvas.text(month[:3], GRID_X + index * (CELL_W + GAP_X) + CELL_W / 2, GRID_Y - 16, 18, MUTED, "ms", bold=True)
     for day in range(1, 32):
         if day in (1, 31) or day % 5 == 0:
             canvas.text(str(day), GRID_X - 14, GRID_Y + (day - 1) * (CELL_H + GAP_Y) + 26, 16, MUTED, "rs")
 
     date = first
     while date < last:
-        x, y = GRID_X + (date.month - 1) * (CELL_W + GAP_X), GRID_Y + (date.day - 1) * (CELL_H + GAP_Y)
+        _, month, day = jalali.from_gregorian(date) if solar else (date.year, date.month, date.day)
+        x, y = GRID_X + (month - 1) * (CELL_W + GAP_X), GRID_Y + (day - 1) * (CELL_H + GAP_Y)
         _, color, ink = MOODS[moods[date] - 1] if date in moods else ("", FUTURE if date > today else EMPTY, INK)
         canvas.box(x, y, CELL_W, CELL_H, 6, color)
         done = hours.get(date.isoformat(), {})  # Serious on the left, fun on the right, sleep below.

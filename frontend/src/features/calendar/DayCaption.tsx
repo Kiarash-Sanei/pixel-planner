@@ -3,16 +3,17 @@ import { moodLabel, tagLabel } from '@/features/moods/moods';
 import type { DatePlan } from '@/features/planner/date-plans';
 import { inHours, type Hours } from '@/features/planner/events';
 import type { Night } from '@/features/sleep/sleep';
-import { formatJalali } from '@/shared/lib/jalali';
+import { useCalendar } from '@/shared/hooks/useCalendar';
 
 type Props = { date: string; entry?: Entry; plan?: DatePlan; hours?: Hours; night?: Night };
 
 /** One line about the selected day. */
 export default function DayCaption({ date, entry, plan, hours, night }: Props) {
+  const calendar = useCalendar();
   return (
     <div className="caption-strip" aria-live="polite">
-      <strong>{date}</strong>
-      <span className="caption-jalali">{formatJalali(date)}</span>
+      <strong>{calendar.full(date)}</strong>
+      <span className="caption-jalali">{calendar.other(date)}</span>
       {entry ? (
         <>
           <span className={`swatch swatch-${entry.mood}`} />

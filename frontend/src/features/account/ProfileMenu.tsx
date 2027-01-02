@@ -2,8 +2,10 @@
 
 import { useRef, useState } from 'react';
 import AgentsDialog from '@/features/agents/AgentsDialog';
-import { Key, LogOut, Robot, User } from '@/shared/ui/icons';
+import { SWITCH } from '@/features/assistant/assistant';
+import { Archive, Key, LogOut, Robot, Smile, User } from '@/shared/ui/icons';
 import Avatar from './Avatar';
+import BackupDialog from './BackupDialog';
 import PasswordDialog from './PasswordDialog';
 import { shownName } from './profile';
 import ProfileDialog from './ProfileDialog';
@@ -13,7 +15,7 @@ import { useSession } from './SessionProvider';
 export default function ProfileMenu({ onLogOut }: { onLogOut: () => void }) {
   const { profile } = useSession();
   const menu = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<'profile' | 'password' | 'agents' | null>(null);
+  const [open, setOpen] = useState<'profile' | 'password' | 'agents' | 'backup' | null>(null);
   const choose = (action: () => void) => () => {
     menu.current?.hidePopover();
     action();
@@ -35,10 +37,13 @@ export default function ProfileMenu({ onLogOut }: { onLogOut: () => void }) {
         <button type="button" className="menu-item" onClick={choose(() => setOpen('profile'))}><User />Edit profile</button>
         <button type="button" className="menu-item" onClick={choose(() => setOpen('password'))}><Key />Change password</button>
         <button type="button" className="menu-item" onClick={choose(() => setOpen('agents'))}><Robot />Connected agents</button>
+        <button type="button" className="menu-item" onClick={choose(() => window.dispatchEvent(new Event(SWITCH)))}><Smile />Show or hide Pixel</button>
+        <button type="button" className="menu-item" onClick={choose(() => setOpen('backup'))}><Archive />Export and restore</button>
         <button type="button" className="menu-item" onClick={choose(onLogOut)}><LogOut />Log out</button>
       </div>
       {open === 'profile' && <ProfileDialog onClose={() => setOpen(null)} />}
       {open === 'password' && <PasswordDialog onClose={() => setOpen(null)} />}
+      {open === 'backup' && <BackupDialog onClose={() => setOpen(null)} />}
       {open === 'agents' && <AgentsDialog onClose={() => setOpen(null)} />}
     </>
   );

@@ -5,8 +5,8 @@ import { fetchSleep, type Night } from '@/features/sleep/sleep';
 import { errorText } from '@/shared/lib/api';
 import { useNotices } from '@/shared/ui/Notices';
 
-/** Done hours, sleep and dates for a year, by day. Empty while loading. */
-export function useYearData(year: number) {
+/** Done hours, sleep and dates from `first` until `end`, by day. Empty while loading. */
+export function useYearData(first: string, end: string) {
   const { notify } = useNotices();
   const [hours, setHours] = useState<Record<string, Hours>>({});
   const [sleep, setSleep] = useState<Record<string, Night>>({});
@@ -18,7 +18,7 @@ export function useYearData(year: number) {
     setDates({});
     // Wait a moment, so clicking through years doesn't fetch each one.
     const timer = setTimeout(() => {
-      const range = [`${year}-01-01`, `${year + 1}-01-01`] as const;
+      const range = [first, end] as const;
       Promise.all([fetchHours(...range), fetchDatePlans(...range), fetchSleep(...range)])
         .then(([foundHours, foundDates, foundSleep]) => {
           if (!current) return;
@@ -32,6 +32,6 @@ export function useYearData(year: number) {
       current = false;
       clearTimeout(timer);
     };
-  }, [year, notify]);
+  }, [first, end, notify]);
   return { hours, sleep, dates };
 }

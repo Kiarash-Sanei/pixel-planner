@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { useRequest } from '@/shared/hooks/useRequest';
 import ConfirmButton from '@/shared/ui/ConfirmButton';
+import DateField from '@/shared/ui/DateField';
 import Dialog from '@/shared/ui/Dialog';
 import FormError from '@/shared/ui/FormError';
 import { createTask, deleteTask, updateTask, type Task, type TaskInput } from './tasks';
@@ -36,9 +37,7 @@ export default function TaskDialog({ task, tasks, onClose, onDone }: Props) {
         <label>Task
           <input type="text" dir="auto" required maxLength={200} autoFocus value={form.name} onChange={e => set({ name: e.target.value })} />
         </label>
-        <label>Due (optional)
-          <input type="date" min="1970-01-01" max="2100-12-31" value={form.due ?? ''} onChange={e => set({ due: e.target.value || null })} />
-        </label>
+        <DateField optional label="Due (optional)" value={form.due ?? ''} onChange={due => set({ due: due || null })} />
         {choices.length > 0 && (
           <fieldset>
             <legend>Waits for</legend>

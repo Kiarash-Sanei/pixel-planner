@@ -5,7 +5,11 @@ export class ApiError extends Error {
 }
 
 /** Fired when the server says the login has expired. */
-export const LOGGED_OUT = 'pixel-planner:logged-out';
+export const LOGGED_OUT = 'pixel:logged-out';
+
+/** Fired after the server accepted a change, so the assistant can comment on it. */
+export const ACTED = 'pixel:acted';
+export type Acted = { method: Method; path: string; body: unknown; result: unknown };
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
@@ -20,9 +24,11 @@ export async function api<T = void>(method: Method, path: string, body?: unknown
   } catch {
     throw new ApiError('Could not reach the server. Check your connection.', 0);
   }
-  if (response.status === 204) return undefined as T;
-  const data = await response.json().catch(() => null);
-  if (response.ok) return data as T;
+  const data = response.status === 204 ? undefined : await response.json().catch(() => null);
+  if (response.ok) {
+    if (method !== 'GET') window.dispatchEvent(new CustomEvent<Acted>(ACTED, { detail: { method, path, body, result: data } }));
+    return data as T;
+  }
   if (response.status === 401 && path !== 'login/') window.dispatchEvent(new Event(LOGGED_OUT));
   throw new ApiError(data?.error ?? 'Something went wrong on the server. Try again.', response.status);
 }

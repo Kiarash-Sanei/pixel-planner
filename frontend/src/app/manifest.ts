@@ -8,6 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: SITE.name,
     description: SITE.description,
     lang: 'en',
+    categories: ['productivity', 'lifestyle'],
     id: '/',
     start_url: '/',
     scope: '/',

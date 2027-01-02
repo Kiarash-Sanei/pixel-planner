@@ -61,7 +61,7 @@ def resource_metadata(request, path=""):
         "authorization_servers": [settings.SITE_URL],
         "scopes_supported": list(agents.PERMISSIONS),
         "bearer_methods_supported": ["header"],
-        "resource_name": "Pixel Planner",
+        "resource_name": "Pixel",
     })
 
 

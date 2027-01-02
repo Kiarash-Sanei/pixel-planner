@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import DoneButton from '@/shared/ui/DoneButton';
 import { DAY, KINDS, addMinutes, clock, currentMinute, minutesBetween, type PlanEvent } from './events';
+import { TASK_DRAG } from './TaskTray';
 import type { Block } from './layout';
 
 const SNAP = 15;
@@ -23,13 +24,16 @@ type Props = {
   onOpen: (event: PlanEvent) => void;
   onMove: (event: PlanEvent, times: Times) => void;
   onToggleDone: (event: PlanEvent) => void;
+  /** A task was dropped here. */
+  onDropTask: (id: number, start: number) => void;
 };
 
 const place = (start: number, end: number): CSSProperties => ({ top: `${start / DAY * 100}%`, height: `${(end - start) / DAY * 100}%` });
 
 /** The day from 00:00 to 24:00. Click or drag to add an event, drag one to move it or change its length. */
-export default function Timeline({ date, isToday, loading, blocks, onCreate, onOpen, onMove, onToggleDone }: Props) {
+export default function Timeline({ date, isToday, loading, blocks, onCreate, onOpen, onMove, onToggleDone, onDropTask }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [drop, setDrop] = useState<number | null>(null);
   const [now, setNow] = useState(currentMinute);
   const grid = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -106,6 +110,20 @@ export default function Timeline({ date, isToday, loading, blocks, onCreate, onO
         {HOURS.map(hour => <span key={hour} className="hour-label" style={{ top: `${hour / 24 * 100}%` }}>{clock(hour * 60)}</span>)}
         <div ref={grid} className="plan-grid" inert={loading} aria-label="Day timeline"
           onPointerDown={e => begin(e, 'create', null)} onPointerMove={during} onPointerUp={finish} onPointerCancel={() => setDrag(null)}
+          onDragOver={e => {
+            if (!e.dataTransfer.types.includes(TASK_DRAG)) return;
+            e.preventDefault();
+            const start = Math.min(DAY - 60, Math.max(0, Math.floor(minuteAt(e) / SNAP) * SNAP));
+            if (start !== drop) setDrop(start);
+          }}
+          onDragLeave={e => !grid.current!.contains(e.relatedTarget as Node) && setDrop(null)}
+          onDrop={e => {
+            const id = Number(e.dataTransfer.getData(TASK_DRAG));
+            if (!id || drop === null) return;
+            e.preventDefault();
+            setDrop(null);
+            onDropTask(id, drop);
+          }}
           onClick={e => {
             if (suppressClick.current || e.target !== grid.current) return;
             const start = Math.min(DAY - 60, Math.floor(minuteAt(e) / 30) * 30);
@@ -129,7 +147,7 @@ export default function Timeline({ date, isToday, loading, blocks, onCreate, onO
                     onOpen(event);
                   }}>
                   <strong dir="auto">{event.title || '(No title)'}</strong>
-                  <span>{clock(from)}–{clock(to)} · {KINDS[event.kind]}{event.repeat && ' ↻'}{event.location && ` · ${event.location}`}</span>
+                  <span>{clock(from)}–{clock(to)} · {KINDS[event.kind]}{event.repeat && ' ↻'}{event.task && ' ☑'}{event.location && ` · ${event.location}`}</span>
                   {whole && <span className="resize" aria-hidden="true" onPointerDown={e => begin(e, 'resize', event)} />}
                 </button>
                 {!moving && <DoneButton name={event.title || '(No title)'} done={event.done} onToggle={() => onToggleDone(event)} style={{ top: `${from / DAY * 100}%`, insetInlineStart: `calc(${(column + 1) / columns * 100}% - 32px)` }} />}
@@ -139,6 +157,11 @@ export default function Timeline({ date, isToday, loading, blocks, onCreate, onO
           {drag?.mode === 'create' && drag.changed && (
             <div className="plan-event event-serious moving" style={{ ...place(drag.start, drag.end), width: '100%' }}>
               <span>{clock(drag.start)}–{clock(drag.end)}</span>
+            </div>
+          )}
+          {drop !== null && (
+            <div className="plan-event event-serious moving drop-here" style={{ ...place(drop, drop + 60), width: '100%' }}>
+              <span>{clock(drop)}–{clock(drop + 60)}</span>
             </div>
           )}
           {isToday && <div className="now-line" style={{ top: `${now / DAY * 100}%` }} aria-hidden="true" />}

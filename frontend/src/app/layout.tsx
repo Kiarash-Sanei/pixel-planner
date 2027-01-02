@@ -8,7 +8,7 @@ import '@/styles/index.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name}: daily planner, diary and mood tracker`, template: `%s · ${SITE.name}` },
+  title: { default: `${SITE.name}: daily planner, diary, habit and mood tracker`, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
   appleWebApp: { capable: true, title: SITE.name },
@@ -18,10 +18,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: THEME.bg, viewportFit: 'cover' };
 
+/** What the site is, for search engines. */
+const ABOUT = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: SITE.name,
+  url: `${SITE.url}/`,
+  description: SITE.description,
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT) }} />
         <NoticesProvider>
           <SessionProvider>
             {children}

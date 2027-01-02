@@ -14,14 +14,14 @@ from ..models import AgentAction, AgentConnection
 from .problem import Problem
 
 PERMISSIONS = {
-    "read": "See moods, notes, tags, events, tasks, sleep, books, hours and your name",
-    "private": "See the diary and dates, and change them if it may also write",
-    "write": "Add and change moods, events, tasks, sleep, books, diary text and dates",
-    "delete": "Delete moods, events, tasks, sleep corrections, books, diary text and dates",
+    "read": "See moods, notes, tags, events, tasks, sleep, books, habits, hours and your name",
+    "private": "See the diary, dates and weekly reflections, and change them if it may also write",
+    "write": "Add and change moods, events, tasks, sleep, books, habits, diary text and dates",
+    "delete": "Delete moods, events, tasks, sleep corrections, books, habits, diary text and dates",
     "account": "Change your profile and password, your Google Calendar link and connected agents",
 }
 MAX_TOKEN_DAYS = 365
-TOKEN_PREFIX = "pixelplanner_"
+TOKEN_PREFIX = "pixel_"
 
 
 @dataclass

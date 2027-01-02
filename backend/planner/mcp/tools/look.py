@@ -3,7 +3,8 @@
 import base64
 import datetime
 
-from ...services import clock, dates, diary, events, jalali, moods, poster, richtext, sleep, stats
+from ...services import account, clock, dates, diary, events, jalali, moods, poster, richtext, sleep, stats, tasks
+from ...services import search as everywhere
 from ...services.problem import Problem, version_of
 from ..registry import PERMISSION_HELP, Images, choice, date, number, text, tool
 from ..shapes import DAY, MOODS, PRESET_TAGS, day_facts, event_facts, events_facts, mood_facts, night_facts, span, tag_name, versions, without_empty
@@ -15,11 +16,16 @@ HELP = [
     "A day can be a date: a person, a description and the events that belong to it. Date days show a heart in the calendar.",
     "Tasks have their own board and aren't tied to a day. A task can have a due date and wait for other tasks, which must be done first.",
     "Hours of sleep are worked out for each day, from the end of the last event the day before to the start of its first event. The user can correct them.",
-    "Books have a name and a number of pages. For each day, the page reached is saved.",
+    "An event can be linked to a task it was planned for. Weekly events can be on several weekdays, and any repeat can skip, like every 2 weeks.",
+    "Books have a name and a number of pages. For each day, the page reached is saved. A book can have a day to finish it by.",
+    "Habits are marked once a day and keep a streak.",
+    "The Review page shows a week in numbers, room to write about it, and patterns in the last year.",
+    "Pixel is the character on the site. It follows fixed rules, without AI, to comment on what the user does and to point things out.",
+    "Everything can be exported as one file and restored from it, in the profile menu under Export and restore.",
     "Google Calendar can subscribe to the events through a secret link. Moods, diary and date details are not included.",
     "AI agents are connected and disconnected in the profile menu, under Connected agents.",
     "The site can be installed as an app: in Safari with Share, Add to Home Screen; in Chrome with the menu, Install.",
-    "Source code: https://github.com/Kiarash-Sanei/pixel-planner",
+    "Source code: https://github.com/Kiarash-Sanei/pixel",
 ]
 
 
@@ -31,6 +37,7 @@ def get_context(agent):
         "today": day_facts(now.date()),
         "time": now.strftime("%H:%M"),
         "time_zone": clock.zone_of(agent.user),
+        "main_calendar": account.profile_of(agent.user).main_calendar,
         "moods": {str(level): name for level, name in enumerate(MOODS, 1)},
         "preset_tags": list(PRESET_TAGS.values()),
         "event_kinds": ["serious", "fun"],
@@ -48,7 +55,7 @@ def get_context(agent):
 
 @tool("Get a day", "read", ["date"], date=date("The day."))
 def get_day(agent, date):
-    """Everything about one day: mood, tags, note, events, hours of sleep the night before, and serious and fun hours,
+    """Everything about one day: mood, tags, note, events, tasks due, hours of sleep the night before, and serious and fun hours,
     done and planned. With the Private permission also the diary (as Markdown) and the date plan."""
     found = events.between(agent.user, date, date + DAY)
     day = agent.user.days.filter(date=date).first()
@@ -58,6 +65,7 @@ def get_day(agent, date):
         "mood": mood_facts(day and moods.day_json(day)),
         "hours": stats.day_hours(found, date),
         "sleep": night_facts(sleep.on(agent.user, date)),
+        "tasks_due": [tasks.task_json(task) for task in tasks.due_on(agent.user, date, clock.today(agent.user))],
         "events": events_facts(agent, found),
         "previous_day": (date - DAY).isoformat(),
         "next_day": (date + DAY).isoformat(),
@@ -202,35 +210,9 @@ def get_hours(agent, first, last, cursor=None):
 @tool("Search", "read", ["query"], query=text("What to look for. Capitals don't matter.", minLength=2, maxLength=100),
       **{"from": date("Only from this day."), "to": date("Only up to this day, included.")})
 def search(agent, query, first=None, last=None):
-    """Find text in event titles, places and descriptions, and in mood notes and tags. With the Private permission also
-    in the diary and dates. Newest first, up to 50 matches."""
-    wanted = query.strip().lower()
-    if len(wanted) < 2:
-        raise Problem("Search for at least 2 characters.")
-    found = []
-
-    def look(kind, day, where, value, **more):
-        place = value.lower().find(wanted)
-        if place < 0 or (first and day < first) or (last and day > last):
-            return
-        start = max(0, place - 60)
-        shown = value[start:place + len(wanted) + 60].strip()
-        found.append({"type": kind, "date": day.isoformat(), "field": where, "text": shown, **more})
-
-    for event in agent.user.events.all():
-        for where in ("title", "location", "description"):
-            look("event", event.starts_at.date(), where, getattr(event, where), event_id=event.pk, repeats=bool(event.repeat))
-    for day in agent.user.days.all():
-        look("mood", day.date, "note", day.note)
-        look("mood", day.date, "tags", ", ".join(map(tag_name, day.tags)))
-    if agent.can("private"):
-        for entry in agent.user.diary.all():
-            look("diary", entry.date, "text", richtext.to_plain(entry.text))
-        for plan in agent.user.date_plans.all():
-            look("date", plan.date, "person", plan.person)
-            look("date", plan.date, "description", plan.description)
-    found.sort(key=lambda item: item["date"], reverse=True)
-    return {"matches": found[:50], "total": len(found)}
+    """Find text in event titles, places and descriptions, mood notes and tags, tasks, books and habits. With the Private
+    permission also in the diary, dates and weekly reflections. Newest first, up to 50 matches."""
+    return everywhere.find(agent.user, query, first, last, agent.can("private"))
 
 
 @tool("Convert a date", "read", ["date"], date=date("The day to convert."))
@@ -239,8 +221,9 @@ def convert_date(agent, date):
     return {**day_facts(date), "jalali_words": jalali.words(date)}
 
 
-@tool("Get the year image", "read", ["year"], year=number("A Gregorian year, 1970 to 2100.", minimum=1970, maximum=2100))
-def get_year_image(agent, year):
+@tool("Get the year image", "read", ["year"], year=number("A year of that calendar.", minimum=1349, maximum=2100),
+      calendar=choice("The calendar of the year. Default: gregorian.", "gregorian", "jalali"))
+def get_year_image(agent, year, calendar="gregorian"):
     """The year as a PNG picture: a pixel per day colored by mood, with done hours, hours of sleep and totals. No notes, tags or titles."""
-    picture = poster.year_png(agent.user, year, clock.today(agent.user))
-    return Images({"year": year}, (base64.b64encode(picture).decode(), "image/png"))
+    picture = poster.year_png(agent.user, year, clock.today(agent.user), calendar)
+    return Images({"year": year, "calendar": calendar}, (base64.b64encode(picture).decode(), "image/png"))

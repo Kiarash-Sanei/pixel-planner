@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { useRequest } from '@/shared/hooks/useRequest';
 import ConfirmButton from '@/shared/ui/ConfirmButton';
+import DateField from '@/shared/ui/DateField';
 import Dialog from '@/shared/ui/Dialog';
 import FormError from '@/shared/ui/FormError';
 import { createBook, deleteBook, updateBook, type Book } from './books';
@@ -17,11 +18,12 @@ type Props = {
 export default function BookDialog({ book, onClose, onDone }: Props) {
   const [name, setName] = useState(book?.name ?? '');
   const [pages, setPages] = useState(book ? String(book.pages) : '');
+  const [target, setTarget] = useState(book?.target ?? '');
   const { busy, error, run } = useRequest();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const input = { name, pages: Number(pages) };
+    const input = { name, pages: Number(pages), target: target || null };
     run(async () => {
       await (book ? updateBook(book.id, input) : createBook(input));
       onDone(book ? 'Book updated' : 'Book added');
@@ -38,6 +40,7 @@ export default function BookDialog({ book, onClose, onDone }: Props) {
           <input type="number" inputMode="numeric" required min={Math.max(1, book?.page ?? 1)} max={100000} value={pages}
             onChange={e => setPages(e.target.value)} />
         </label>
+        <DateField optional label="Finish by (optional)" value={target} onChange={setTarget} />
         <FormError>{error}</FormError>
         <div className="logger-footer">
           <button type="submit" className="btn-primary" disabled={busy}>Save</button>

@@ -1,5 +1,6 @@
 import datetime
 
+from ...forms import WEEKDAYS
 from ...services import events
 from ...services.problem import Problem
 from ..registry import choice, date, number, text, time, tool, yes_no
@@ -13,6 +14,10 @@ FIELDS = {
     "location": text("Where. Empty removes it.", maxLength=200),
     "description": text("Details. Empty removes them.", maxLength=4000),
     "repeat": choice("How often it repeats. `none` stops repeating.", "none", "daily", "weekly", "monthly", "yearly"),
+    "every": number("2 repeats every other day, week, month or year. Default: 1.", minimum=1, maximum=99),
+    "weekdays": {"type": "array", "items": {"enum": WEEKDAYS}, "uniqueItems": True,
+                 "description": "For weekly repeats: every weekday it is on, including the one it starts on. Empty means only that one."},
+    "task": {"type": ["integer", "null"], "description": "The `id` of the task this time is for. null removes the link."},
     "repeat_until": {**date("Last day a repeat may start on."), "type": ["string", "null"]},
     "part_of_date": yes_no("Whether it belongs to the day's date plan. Needs the Private permission."),
 }
@@ -24,7 +29,12 @@ SCOPE = choice("For repeating events only, and then required: `this` occurrence,
 def read_fields(agent, fields):
     if "part_of_date" in fields and not agent.can("private"):
         raise Problem("`part_of_date` needs the Private permission.")
-    return {**fields, **({"repeat": fields["repeat"].replace("none", "")} if "repeat" in fields else {})}
+    read = dict(fields)
+    if "repeat" in read:
+        read["repeat"] = read["repeat"].replace("none", "")
+    if "weekdays" in read:
+        read["weekdays"] = [WEEKDAYS.index(day) for day in read["weekdays"]]
+    return read
 
 
 def read_target(event, occurrence, scope):
@@ -60,7 +70,7 @@ def update_event(agent, event_id, version, occurrence=None, scope=None, **fields
     day, only_this = read_target(event, occurrence, scope)
     if not fields:
         raise Problem("Say what to change.")
-    if only_this and {"repeat", "repeat_until"} & set(fields):
+    if only_this and {"repeat", "repeat_until", "every", "weekdays"} & set(fields):
         raise Problem("To change how it repeats, use `scope`: `all`.")
     before = shown(agent, event_id, datetime.datetime.combine(day, event.starts_at.time()))
     changed = events.edit(agent.user, event_id, read_fields(agent, fields), day if event.repeat else None, only_this, version)

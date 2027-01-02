@@ -11,7 +11,7 @@ from .problem import Problem
 SIDE = 256
 MAX_BYTES = 3_000_000
 MAX_PIXELS = 50_000_000
-BEHIND = "#1c211d"  # Behind transparent pictures; JPEG has no transparency.
+BEHIND = "#14233d"  # Behind transparent pictures; JPEG has no transparency.
 
 
 def small_jpeg(encoded):

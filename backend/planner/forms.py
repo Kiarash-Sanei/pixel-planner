@@ -1,16 +1,33 @@
 import datetime
 
 from django import forms
+from django.contrib.postgres.forms import SimpleArrayField
 
-from .models import Book, DatePlan, Event, Profile, Task
+from .models import Book, DatePlan, Event, Habit, Profile, Task
 
 MAX_LENGTH = datetime.timedelta(days=31)
 
 
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
 class EventForm(forms.ModelForm):
+    """Leaving out `every` or `weekdays` keeps what the event has."""
+
+    every = forms.IntegerField(required=False, min_value=1, max_value=99, error_messages={
+        "invalid": "Repeat every 1 to 99.", "min_value": "Repeat every 1 to 99.", "max_value": "Repeat every 1 to 99."})
+    weekdays = SimpleArrayField(forms.IntegerField(min_value=0, max_value=6), required=False,
+                                error_messages={"item_invalid": "Weekdays are numbers from 0, Monday, to 6, Sunday."})
+
     class Meta:
         model = Event
-        fields = ["title", "description", "location", "kind", "part_of_date", "starts_at", "ends_at", "repeat", "repeat_until"]
+        fields = ["title", "description", "location", "kind", "part_of_date", "starts_at", "ends_at", "repeat", "every", "weekdays",
+                  "repeat_until", "task"]
+        error_messages = {"task": {"invalid_choice": "That task no longer exists. Reload the page."}}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["task"].queryset = self.instance.user.tasks.all()
 
     def clean(self):
         data = super().clean()
@@ -23,6 +40,19 @@ class EventForm(forms.ModelForm):
             raise forms.ValidationError("The event must end after it starts.")
         if end - start > MAX_LENGTH:
             raise forms.ValidationError("Events can last up to 31 days.")
+        if "every" not in self.data:
+            data["every"] = self.instance.every
+        if "weekdays" not in self.data:
+            data["weekdays"] = self.instance.weekdays
+        data["every"] = (data.get("every") or 1) if data.get("repeat") else 1
+        data["weekdays"] = sorted(set(data.get("weekdays") or [])) if data.get("repeat") == Event.Repeat.WEEKLY else []
+        if data["weekdays"] and start.weekday() not in data["weekdays"]:
+            day = WEEKDAYS[start.weekday()]
+            raise forms.ValidationError(f"The event starts on a {day}, so {day} must be one of its weekdays.")
+        if data["weekdays"] == [start.weekday()]:
+            data["weekdays"] = []
+        # A ModelForm skips fields that were left out, so a default would win over the values above.
+        self.instance.every, self.instance.weekdays = data["every"], data["weekdays"]
         if not data.get("repeat"):
             data["repeat_until"] = None
         elif data.get("repeat_until") and data["repeat_until"] < start.date():
@@ -59,8 +89,21 @@ class BookForm(forms.ModelForm):
 
     class Meta:
         model = Book
-        fields = ["name", "pages"]
+        fields = ["name", "pages", "target"]
         error_messages = {"name": {"required": "Name the book."}}
+
+    def clean_target(self):
+        target = self.cleaned_data["target"]
+        if target and not 1970 <= target.year <= 2100:
+            raise forms.ValidationError("Pick a year between 1970 and 2100.")
+        return target
+
+
+class HabitForm(forms.ModelForm):
+    class Meta:
+        model = Habit
+        fields = ["name"]
+        error_messages = {"name": {"required": "Name the habit."}}
 
 
 class ProfileForm(forms.ModelForm):

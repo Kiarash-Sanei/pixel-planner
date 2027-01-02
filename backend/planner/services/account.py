@@ -8,6 +8,7 @@ from . import agents, limits
 from .problem import Problem, check
 
 MAX_AVATAR_BYTES = 200_000
+CALENDARS = ("gregorian", "jalali")
 
 
 def profile_of(user):
@@ -21,6 +22,7 @@ def user_json(user):
         "name": profile.name,
         "nickname": profile.nickname,
         "time_zone": profile.time_zone,
+        "main_calendar": profile.main_calendar,
         # Changes with every upload, so browsers never show an old picture.
         "avatar": f"/api/profile/avatar/?v={int(profile.updated_at.timestamp() * 1000)}" if profile.avatar else None,
     }
@@ -28,6 +30,14 @@ def user_json(user):
 
 def save_names(user, names):
     check(ProfileForm(names, instance=profile_of(user))).save()
+
+
+def set_calendar(user, name):
+    if name not in CALENDARS:
+        raise Problem("The main calendar can be gregorian or jalali.")
+    profile = profile_of(user)
+    profile.main_calendar = name
+    profile.save()
 
 
 def save_avatar(user, image):

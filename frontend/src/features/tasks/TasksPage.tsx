@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useCalendar } from '@/shared/hooks/useCalendar';
 import { useLive } from '@/shared/hooks/useLive';
 import { useToday } from '@/shared/hooks/useToday';
 import { errorText } from '@/shared/lib/api';
-import { formatDay, parts, toDate } from '@/shared/lib/dates';
-import { formatJalali } from '@/shared/lib/jalali';
 import DoneButton from '@/shared/ui/DoneButton';
 import { useNotices } from '@/shared/ui/Notices';
 import TaskDialog from './TaskDialog';
@@ -96,9 +95,10 @@ function TaskCard({ task, tasks, today, busy, onToggle, onOpen }: CardProps) {
 
 function Due({ date, today, done }: { date: string; today: string; done: boolean }) {
   const late = !done && date < today;
-  const { year } = parts(date);
-  const day = date === today ? 'today' : `${formatDay(toDate(date))}${year === parts(today).year ? '' : `, ${year}`}`;
+  const calendar = useCalendar();
+  const sameYear = calendar.parts(date).year === calendar.parts(today).year;
+  const day = date === today ? 'today' : sameYear ? calendar.day(date) : calendar.full(date);
   return (
-    <p className={late ? 'task-note late' : 'task-note'}>{late ? 'Was due' : 'Due'} {day} · {formatJalali(date)}</p>
+    <p className={late ? 'task-note late' : 'task-note'}>{late ? 'Was due' : 'Due'} {day} · {calendar.other(date)}</p>
   );
 }

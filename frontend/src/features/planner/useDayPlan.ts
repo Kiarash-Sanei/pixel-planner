@@ -44,12 +44,15 @@ export function useDayPlan(date: string) {
 
   const change = async (event: PlanEvent, shown: Partial<PlanEvent>, save: () => Promise<unknown>) => {
     setEvents(list => list && list.map(item => (item === event ? { ...item, ...shown } : item)));
+    let saved = true;
     try {
       await save();
     } catch (error) {
+      saved = false;
       notify(errorText(error), 6000);
     }
     load();
+    return saved;
   };
 
   return {

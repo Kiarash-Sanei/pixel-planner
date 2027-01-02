@@ -1,16 +1,16 @@
 # Runs the app on this computer. Use scripts/back.sh and scripts/front.sh. The live site runs on Vercel.
-name: pixel-planner
+name: pixel
 
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: pixel_planner
+      POSTGRES_DB: pixel
       POSTGRES_HOST_AUTH_METHOD: trust # Only the other containers can reach it.
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: pg_isready -h 127.0.0.1 -U postgres -d pixel_planner
+      test: pg_isready -h 127.0.0.1 -U postgres -d pixel
       interval: 2s
       retries: 30
 
@@ -21,7 +21,7 @@ services:
     init: true
     command: sh -c "python manage.py migrate --noinput && python manage.py ensure_user && exec python manage.py runserver 0.0.0.0:8000"
     environment:
-      DATABASE_URL: postgres://postgres@db:5432/pixel_planner # Wins over backend/.env.
+      DATABASE_URL: postgres://postgres@db:5432/pixel # Wins over backend/.env.
     volumes:
       - ./backend:/app/backend
       - ./frontend/src:/app/frontend/src:ro # A test compares its buttons with the agent tools.

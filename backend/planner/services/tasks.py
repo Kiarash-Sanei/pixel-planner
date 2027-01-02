@@ -33,6 +33,11 @@ def all_tasks(user):
     return still_open + done
 
 
+def due_on(user, date, today):
+    """Open tasks to show on a day: due that day, and on today also the late ones."""
+    return [task for task in all_tasks(user) if not task.done_at and task.due and (task.due == date or (date == today and task.due < today))]
+
+
 def find(user, task_id):
     return get_object_or_404(user.tasks, pk=task_id)
 

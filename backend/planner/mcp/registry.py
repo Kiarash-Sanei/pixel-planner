@@ -150,7 +150,7 @@ def call(agent, name, arguments):
         with transaction.atomic() if found.atomic else contextlib.nullcontext():
             answer = found.run(agent, **given)
             if not found.read_only:
-                target = next((given[key] for key in ("date", "occurrence", "starts_at", "event_id", "task_id", "book_id", "agent_id") if given.get(key)), "")
+                target = next((given[key] for key in ("date", "occurrence", "starts_at", "event_id", "task_id", "book_id", "habit_id", "agent_id") if given.get(key)), "")
                 agents.record(agent, name, target)
             return answer
     except Http404:

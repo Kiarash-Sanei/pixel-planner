@@ -32,19 +32,28 @@ def event_json(event, start):
         "starts_at": stamp(start),
         "ends_at": stamp(start + (event.ends_at - event.starts_at)),
         "repeat": event.repeat,
+        "every": event.every,
+        "weekdays": event.weekdays,
         "repeat_until": event.repeat_until.isoformat() if event.repeat_until else None,
+        "task": event.task_id,
+        "task_name": event.task.name if event.task else None,
+        "task_done": bool(event.task and event.task.done_at),
         "occurrence": start.date().isoformat(),
     }
+
+
+def occurrences(user, start, end):
+    """Every (event, start time) that overlaps [start, end), which are times."""
+    rows = user.events.select_related("task").filter(starts_at__lt=end)
+    rows = rows.filter(repeat="", ends_at__gt=start) | rows.exclude(repeat="")
+    return [(row, begins) for row in rows for begins in row.occurrences(start, end)]
 
 
 def between(user, first, last):
     """Occurrences that overlap [first, last), in order."""
     if not datetime.timedelta(0) < last - first <= MAX_RANGE or first.year < 1970 or last.year > 2101:
         raise Problem("Ask for between 1 and 62 days.")
-    start, end = midnight(first), midnight(last)
-    rows = user.events.filter(starts_at__lt=end)
-    rows = rows.filter(repeat="", ends_at__gt=start) | rows.exclude(repeat="")
-    found = [event_json(row, begins) for row in rows for begins in row.occurrences(start, end)]
+    found = [event_json(row, begins) for row, begins in occurrences(user, midnight(first), midnight(last))]
     return sorted(found, key=lambda item: (item["starts_at"], item["id"]))
 
 
@@ -84,6 +93,8 @@ def edit(user, event_id, changes, date=None, only_this=False, version=None):
         occurrence_of(event, date)
     start = datetime.datetime.combine(date, event.starts_at.time()) if event.repeat else event.starts_at
     fields = {**fields_of(event, start), **changes}
+    if changes.get("repeat", event.repeat) != event.repeat:  # The old pattern's details don't fit a new one.
+        fields = {**fields, "every": changes.get("every", 1), "weekdays": changes.get("weekdays", [])}
     if "starts_at" in changes and "ends_at" not in changes:
         try:
             fields["ends_at"] = stamp(datetime.datetime.fromisoformat(changes["starts_at"]) + (event.ends_at - event.starts_at))
@@ -129,11 +140,16 @@ def _change_series(event, fields, date):
     """The fields hold one occurrence's times. Apply the same shift to the series start, so earlier ones stay in it."""
     first, old_repeat = event.starts_at.date(), event.repeat
     skipped, done = event.skipped_dates, event.done_dates
-    event = check(EventForm(fields, instance=event))
+    event = check(EventForm(_move_weekdays(event, fields, date), instance=event))
     length = event.ends_at - event.starts_at
     shift = event.starts_at.date() - date
     if event.repeat:  # A series that stops repeating stays on the date being edited.
-        event.starts_at = datetime.datetime.combine(first + shift, event.starts_at.time())
+        start = first + shift
+        monday = start - datetime.timedelta(days=start.weekday())
+        # Its first weekday may be gone. Then it starts on the next one that is left.
+        while event.weekdays and (start.weekday() not in event.weekdays or (start - monday).days // 7 % event.every):
+            start += datetime.timedelta(days=1)
+        event.starts_at = datetime.datetime.combine(start, event.starts_at.time())
         event.ends_at = event.starts_at + length
     # These dates only make sense for the pattern they were made in.
     same = event.repeat == old_repeat
@@ -141,6 +157,18 @@ def _change_series(event, fields, date):
     event.done_dates = [day + shift for day in done if same or day == date]
     event.save()
     return event_json(event, event.starts_at)
+
+
+def _move_weekdays(event, fields, date):
+    """Moving a Monday and Wednesday series one day later makes it Tuesday and Thursday, unless new weekdays were chosen."""
+    try:
+        shift = (datetime.datetime.fromisoformat(fields["starts_at"]).date() - date).days
+        chosen = sorted(set(fields.get("weekdays", event.weekdays)))
+    except (KeyError, TypeError, ValueError):
+        return fields  # The form says what is wrong.
+    if not event.weekdays or chosen != event.weekdays:
+        return fields
+    return {**fields, "weekdays": [(day + shift) % 7 for day in event.weekdays]}
 
 
 @transaction.atomic

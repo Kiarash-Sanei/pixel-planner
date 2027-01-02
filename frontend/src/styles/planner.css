@@ -1,6 +1,6 @@
 /* Day planner */
-.event-serious { --event: #4a5a8a; --event-ink: #ffffff; }
-.event-fun { --event: #8a5a1c; --event-ink: #ffffff; }
+.event-serious { --event: #34489a; --event-ink: #ffffff; }
+.event-fun { --event: #17769e; --event-ink: #ffffff; }
 .plan-event { background: var(--event); color: var(--event-ink); }
 
 .chart-hint { margin: 10px 0 0; font-size: 0.82rem; color: var(--muted); }
@@ -46,13 +46,13 @@ button.plan-event:hover:not(:disabled) { background: var(--event); filter: brigh
 /* Dates */
 .date-start { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
 .date-start svg,
-.date-card h3 svg { color: #ff9db0; flex-shrink: 0; }
-.date-card { margin-top: 12px; padding: 12px 14px; border: 1px solid #7a4a56; border-radius: var(--radius-sm); background: #2b2024; }
+.date-card h3 svg { color: #a6d8ff; flex-shrink: 0; }
+.date-card { margin-top: 12px; padding: 12px 14px; border: 1px solid #3f74a8; border-radius: var(--radius-sm); background: #0c1628; }
 .date-card h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 .date-card ul { list-style: none; margin: 6px 0 0; padding: 0; }
 .date-card .mini-link { text-align: start; padding-inline: 0; font-size: 0.88rem; }
 .date-description { margin: 6px 0 0; font-size: 0.9rem; white-space: pre-line; overflow-wrap: anywhere; }
-.caption-date { color: #ff9db0; }
+.caption-date { color: #a6d8ff; }
 .is-date { position: relative; }
 .is-date::after {
   content: "♥" / "";
@@ -62,7 +62,7 @@ button.plan-event:hover:not(:disabled) { background: var(--event); filter: brigh
   place-items: center;
   font-size: 11px;
   line-height: 1;
-  color: #ffb3c1;
+  color: #ffffff;
   text-shadow: 0 0 2px #000, 0 0 2px #000;
 }
 .mg-cell.is-date::after { inset: 4px 6px auto auto; font-size: 13px; }
@@ -71,8 +71,8 @@ button.plan-event:hover:not(:disabled) { background: var(--event); filter: brigh
 .kind-switch { justify-self: start; }
 .kind-switch .active { background: var(--accent); color: var(--accent-ink); }
 .hours-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
-.hours-serious strong { color: #a9b9e0; }
-.hours-fun strong { color: var(--m5); }
+.hours-serious strong { color: #a9b8ff; }
+.hours-fun strong { color: #7fdcf2; }
 .done-button {
   min-width: 0;
   min-height: 0;
@@ -83,8 +83,8 @@ button.plan-event:hover:not(:disabled) { background: var(--event); filter: brigh
   place-items: center;
   border: 1.5px solid currentColor;
   border-radius: 6px;
-  background: rgba(20, 24, 21, 0.55);
-  color: rgba(236, 235, 227, 0.75);
+  background: rgba(7, 11, 20, 0.55);
+  color: rgba(234, 243, 252, 0.75);
 }
 .done-button svg { opacity: 0; }
 .done-button:hover svg { opacity: 0.6; }
@@ -95,7 +95,7 @@ button.plan-event:hover:not(:disabled) { background: var(--event); filter: brigh
 .plan-event.done { opacity: 0.62; }
 .plan-event.done strong { text-decoration: line-through; }
 
-.now-line { position: absolute; inset-inline: -4px 0; height: 2px; background: #ff7a6b; pointer-events: none; z-index: 2; }
+.now-line { position: absolute; inset-inline: -4px 0; height: 2px; background: #e6f6ff; pointer-events: none; z-index: 2; }
 .now-line::before { content: ""; position: absolute; inset-inline-start: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
 
 /* Sleep */

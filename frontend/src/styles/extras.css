@@ -1,0 +1,71 @@
+/* Tasks on the day page */
+.task-tray { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+.tray-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tray-head h3 { margin: 0; font-size: 0.9rem; }
+.task-tray ul { list-style: none; margin: 0; padding: 0; max-height: 15rem; overflow-y: auto; }
+.task-tray li { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); cursor: grab; }
+.task-tray .done-button, .habit-head .done-button { flex-shrink: 0; }
+.tray-name { min-width: 0; flex: 1; font-size: 0.9rem; overflow-wrap: anywhere; }
+.tray-name small { color: var(--muted); }
+.tray-name .late { color: var(--danger); }
+.drop-here { pointer-events: none; }
+
+/* Repeats */
+.with-unit { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.weekday-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.weekday-row button:disabled { opacity: 1; }
+.dropdown-list { max-height: 15rem; overflow-y: auto; }
+.dropdown-button > span, .dropdown-list span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Habits */
+.habit-list, .pattern-list, .memory-list, .memory-list ul, .review-tasks, .review-habits, .search-results { list-style: none; margin: 0; padding: 0; }
+.habit-list, .pattern-list { display: grid; gap: 12px; margin-top: 14px; }
+.habit-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.habit-head h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.habit-head .task-note { margin: 0; }
+.habit-head .mini-link { margin-inline-start: auto; }
+.habit-year { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(53, minmax(0, 1fr)); gap: clamp(1px, 0.25vw, 3px); margin-top: 10px; }
+.habit-year span, .habit-week i { aspect-ratio: 1; border-radius: 22%; background: var(--surface-alt); }
+.habit-year .on, .habit-week .on { background: var(--accent); }
+
+/* Review and patterns */
+.review { display: grid; gap: 14px; }
+.review-title { margin: 0 0 6px; font-size: 0.96rem; }
+.review-tasks li::before { content: "✓ "; color: var(--accent); }
+.review-tasks li { padding-block: 2px; font-size: 0.92rem; overflow-wrap: anywhere; }
+.review-habits li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.92rem; }
+.review-habits .task-note { margin: 0; }
+.habit-week { display: inline-grid; grid-template-columns: repeat(7, 13px); gap: 3px; }
+.pattern-badge { flex-shrink: 0; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.76rem; color: var(--muted); }
+.pattern-badge.clear { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.pattern-list dl { margin: 8px 0 0; display: grid; gap: 8px; }
+.pattern-list dt { font-size: 0.88rem; }
+.pattern-list dt small { color: var(--muted); }
+.pattern-list dd { display: flex; align-items: center; gap: 12px; margin: 0; }
+.pattern-list .book-bar { flex: 1; margin: 0; }
+.pattern-list .book-bar span { display: block; height: 100%; background: var(--accent); }
+.pattern-list strong { min-width: 3rem; text-align: end; font-size: 0.88rem; }
+.pattern-days { margin: 6px 0; font-size: 0.82rem; }
+.pattern-days a { display: inline-block; margin-inline-end: 10px; color: var(--accent); }
+
+/* Earlier years */
+.memory-list > li { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.9rem; overflow-wrap: anywhere; }
+.memory-list h3 { margin: 0; font-size: 0.96rem; }
+.memory-list h3 a { color: var(--accent); }
+.memory-list h3 small { font-weight: 400; color: var(--muted); }
+.memory-list p { margin: 4px 0; }
+.memory-list .swatch { display: inline-block; }
+.memory-list .mini-link { padding-inline: 0; }
+.diary-view { min-height: 0; padding: 6px 0; }
+
+/* Search */
+.search-results a { display: block; padding: 10px 4px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.search-results a:hover { background: var(--surface-alt); }
+.search-results small { display: block; color: var(--muted); }
+.search-results span { display: block; overflow-wrap: anywhere; }
+.search-results mark { padding-inline: 1px; border-radius: 3px; background: var(--accent); color: var(--accent-ink); }
+
+@media (max-width: 559px) {
+  .site-nav { overflow-x: auto; }
+  .site-nav a { padding-inline: 9px; }
+}

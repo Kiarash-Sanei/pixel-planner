@@ -2,13 +2,13 @@ import base64
 
 from ...services import account, agents, clock, pictures
 from ...services.problem import Problem
-from ..registry import Images, number, text, tool
+from ..registry import Images, choice, number, text, tool
 
 
 def facts_of(user):
     profile = account.profile_of(user)
     return {"username": user.username, "name": profile.name, "nickname": profile.nickname,
-            "time_zone": clock.zone_of(user), "has_picture": bool(profile.avatar)}
+            "time_zone": clock.zone_of(user), "main_calendar": profile.main_calendar, "has_picture": bool(profile.avatar)}
 
 
 @tool("Get the profile", "read")
@@ -20,15 +20,18 @@ def get_profile(agent):
 
 @tool("Change the profile", "account", name=text("Full name. Empty removes it.", maxLength=100),
       nickname=text("What the user likes to be called. Empty removes it.", maxLength=50),
-      time_zone=text("Like Asia/Tehran. Decides what today is. The site also sets it on every visit."))
-def update_profile(agent, time_zone=None, **names):
-    """Change the user's name, nickname or time zone. Anything left out keeps its value."""
+      time_zone=text("Like Asia/Tehran. Decides what today is. The site also sets it on every visit."),
+      main_calendar=choice("The calendar the site shows first.", *account.CALENDARS))
+def update_profile(agent, time_zone=None, main_calendar=None, **names):
+    """Change the user's name, nickname, time zone or main calendar. Anything left out keeps its value."""
     before = facts_of(agent.user)
     if names:
         account.save_names(agent.user, {key: names.get(key, before[key]) for key in ("name", "nickname")})
     if time_zone:
         clock.set_zone(agent.user, time_zone)
-    if not names and not time_zone:
+    if main_calendar:
+        account.set_calendar(agent.user, main_calendar)
+    if not names and not time_zone and not main_calendar:
         raise Problem("Say what to change.")
     return {"before": before, "after": facts_of(agent.user)}
 

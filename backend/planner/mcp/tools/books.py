@@ -8,6 +8,7 @@ DATE = date("The day of reading.")
 FIELDS = {
     "name": text("The book's name.", maxLength=200),
     "pages": number("How many pages it has.", minimum=1, maximum=100_000),
+    "target": {**date("The day to finish it by. null removes it."), "type": ["string", "null"]},
 }
 
 
@@ -25,8 +26,8 @@ def day_of(facts, date):
 
 @tool("List books", "read")
 def list_books(agent):
-    """Every book with its number of pages, the page reached and whether it is finished, newest first.
-    get_book has the progress of each day."""
+    """Every book with its number of pages, the page reached and whether it is finished, newest first. `pace` says when the
+    last two weeks of reading would finish it, and `needed_per_day` what its target takes. get_book has the progress of each day."""
     return {"books": [{key: value for key, value in book_facts(book).items() if key != "days"} for book in books.all_books(agent.user)]}
 
 
@@ -44,7 +45,7 @@ def create_book(agent, **fields):
 
 @tool("Change a book", "write", ["book_id", "version"], book_id=BOOK, version=VERSION, **FIELDS)
 def update_book(agent, book_id, version, **fields):
-    """Rename a book or change its number of pages. Anything left out keeps its value. Returns the book before and after."""
+    """Rename a book, or change its number of pages or the day to finish it by. Anything left out keeps its value. Returns the book before and after."""
     if not fields:
         raise Problem("Say what to change.")
     before = shown(agent, book_id)

@@ -15,12 +15,17 @@ class Profile(models.Model):
     avatar = models.BinaryField(blank=True, default=b"")  # A small JPEG, resized by the browser.
     # Where the user is, as last reported by their browser. Decides which day is today.
     time_zone = models.CharField(max_length=64, blank=True)
+    # Shown first on the site. Dates are stored in the Gregorian calendar either way.
+    main_calendar = models.CharField(max_length=10, default="gregorian")
     # Secret part of the address Google Calendar reads the events from. Empty means the link is off.
     calendar_token = models.CharField(max_length=64, null=True, unique=True)
     calendar_zone = models.CharField(max_length=64, default="UTC")
     # First and last day the link covers. Both empty means every event.
     calendar_from = models.DateField(null=True)
     calendar_to = models.DateField(null=True)
+    # The character on the site, and the kinds of messages it keeps to itself. See services/assistant.py.
+    assistant_on = models.BooleanField(default=True)
+    assistant_quiet = ArrayField(models.CharField(max_length=20), default=list, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
 
@@ -102,6 +107,12 @@ class Event(models.Model):
     # Exclusive.
     ends_at = models.DateTimeField()
     repeat = models.CharField(max_length=10, choices=Repeat, default=Repeat.NONE, blank=True)
+    # 2 means every other day, week, month or year.
+    every = models.PositiveSmallIntegerField(default=1)
+    # For weekly repeats: 0 is Monday. Empty means the weekday it starts on. Always includes that one otherwise.
+    weekdays = ArrayField(models.PositiveSmallIntegerField(), default=list, blank=True)
+    # The task this time was planned for.
+    task = models.ForeignKey("Task", models.SET_NULL, related_name="events", null=True, blank=True)
     # Last date an occurrence may start on; empty means forever.
     repeat_until = models.DateField(null=True, blank=True)
     # Occurrences deleted or edited on their own.
@@ -127,13 +138,15 @@ class Event(models.Model):
         if self.repeat_until and date > self.repeat_until:
             return False
         if self.repeat == self.Repeat.DAILY:
-            return True
+            return (date - first).days % self.every == 0
         if self.repeat == self.Repeat.WEEKLY:
-            return (date - first).days % 7 == 0
+            # Weeks start on Monday, as in the calendar file.
+            weeks = (date.toordinal() - date.weekday() - first.toordinal() + first.weekday()) // 7
+            return weeks % self.every == 0 and date.weekday() in (self.weekdays or [first.weekday()])
         # Like Google Calendar, months without the day (31st, Feb 29) are skipped.
         if self.repeat == self.Repeat.MONTHLY:
-            return date.day == first.day
-        return (date.month, date.day) == (first.month, first.day)
+            return date.day == first.day and ((date.year - first.year) * 12 + date.month - first.month) % self.every == 0
+        return (date.month, date.day) == (first.month, first.day) and (date.year - first.year) % self.every == 0
 
     def occurrences(self, start: datetime.datetime, end: datetime.datetime):
         """Start times of occurrences that overlap [start, end)."""
@@ -182,6 +195,7 @@ class Book(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="books")
     name = models.CharField(max_length=200)
     pages = models.PositiveIntegerField()
+    target = models.DateField(null=True, blank=True)  # The day the user wants to finish it by.
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -195,6 +209,48 @@ class ReadingDay(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["book", "date"], name="reading_unique_per_book")]
+
+
+class Habit(models.Model):
+    """Something to do every day."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="habits")
+    name = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class HabitDay(models.Model):
+    """A day a habit was done."""
+
+    habit = models.ForeignKey(Habit, models.CASCADE, related_name="days")
+    date = models.DateField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["habit", "date"], name="habit_day_unique")]
+
+
+class Reflection(models.Model):
+    """What the user wrote about a week. As private as the diary."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="reflections")
+    week = models.DateField()  # Its Monday.
+    text = models.TextField(max_length=4000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "week"], name="reflection_unique_per_user")]
+
+
+class DismissedMessage(models.Model):
+    """Something the assistant said that the user doesn't want to see again."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, related_name="dismissed_messages")
+    key = models.CharField(max_length=100)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "key"], name="dismissed_unique_per_user")]
 
 
 class AgentConnection(models.Model):

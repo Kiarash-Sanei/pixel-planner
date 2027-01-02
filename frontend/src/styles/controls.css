@@ -14,7 +14,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: #343d36;
+  background: #2a426c;
 }
 
 button:active:not(:disabled) { filter: brightness(0.92); }
@@ -73,7 +73,7 @@ input:not([type="checkbox"], [type="radio"]):focus,
 textarea:focus {
   border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 2px rgba(143, 194, 165, 0.25);
+  box-shadow: 0 0 0 2px rgba(124, 196, 255, 0.25);
 }
 
 textarea {
@@ -91,7 +91,7 @@ textarea {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #a5d1b8;
+  background: #a6d8ff;
 }
 
 .btn-soft {
@@ -125,14 +125,14 @@ textarea {
 
 .btn-danger-ghost {
   background: transparent;
-  border: 1px solid rgba(239, 154, 148, 0.4);
+  border: 1px solid rgba(255, 157, 157, 0.4);
   color: var(--danger);
   font-weight: 500;
   padding-inline: 14px;
 }
 
 .btn-danger-ghost:hover:not(:disabled) {
-  background: rgba(239, 154, 148, 0.12);
+  background: rgba(255, 157, 157, 0.12);
 }
 
 .btn-danger-ghost[hidden] { display: none; }

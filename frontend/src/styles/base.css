@@ -1,28 +1,28 @@
 :root {
-  --bg: #141815;
-  --surface: #1c211d;
-  --surface-alt: #283029;
-  --ink: #ecebe3;
-  --muted: #a3aca4;
-  --line: #323a34;
-  --line-strong: #4a544c;
-  --accent: #8fc2a5;
-  --accent-ink: #10201a;
-  --danger: #ef9a94;
-  --empty-cell: #2a312c;
-  --future-cell: #212722;
+  --bg: #070b14;
+  --surface: #14233d;
+  --surface-alt: #1e3254;
+  --ink: #eaf3fc;
+  --muted: #a3b5cd;
+  --line: #263b5e;
+  --line-strong: #3d5680;
+  --accent: #7cc4ff;
+  --accent-ink: #06182a;
+  --danger: #ff9d9d;
+  --empty-cell: #0c1628;
+  --future-cell: #101c33;
 
-  /* Muted botanical 5-color mood scale (distinct hue + luminance) */
-  --m1: #5f7099;
+  /* Mood scale: one blue, from dark for Rough to almost white for Great. */
+  --m1: #33476a;
   --m1-ink: #ffffff;
-  --m2: #7b93a6;
-  --m2-ink: #1b242b;
-  --m3: #cdc6b6;
-  --m3-ink: #243028;
-  --m4: #79a385;
-  --m4-ink: #16241b;
-  --m5: #d99a3e;
-  --m5-ink: #261c0c;
+  --m2: #3f74a8;
+  --m2-ink: #ffffff;
+  --m3: #59a6dc;
+  --m3-ink: #06182a;
+  --m4: #98d5fb;
+  --m4-ink: #06182a;
+  --m5: #e6f6ff;
+  --m5-ink: #06182a;
 
   --radius: 14px;
   --radius-sm: 10px;

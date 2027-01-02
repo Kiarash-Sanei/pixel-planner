@@ -33,6 +33,7 @@ Live at https://pixel-planner-app.vercel.app (login required).
 | `backend/planner/api/` | The site's JSON API and the agents' login |
 | `backend/planner/mcp/` | The MCP server and its tools |
 | `docs/mcp.md` | How to connect an AI agent |
+| `scripts/`, `docker/`, `compose.yaml` | Run the site, API and database on your computer with Docker |
 | `vercel.json` | Runs both as one Vercel project on one domain |
 | `old-site/` | Forwards the old GitHub Pages address to the live site |
 

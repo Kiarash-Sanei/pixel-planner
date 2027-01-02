@@ -1,7 +1,7 @@
 import ConfirmButton from '@/shared/ui/ConfirmButton';
 import Dialog from '@/shared/ui/Dialog';
 
-const REPO_URL = 'https://github.com/Kiarash-Sanei/pixel';
+const REPO_URL = 'https://github.com/Kiarash-Sanei/pixel-planner';
 
 export default function HelpDialog({ onClose, onClearAll }: { onClose: () => void; onClearAll: () => void }) {
   return (

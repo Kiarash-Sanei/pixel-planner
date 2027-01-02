@@ -1,6 +1,6 @@
 # Pixel
 
-The app was called Pixel Planner, and Mood Pixels before that. The live address and the calendar event IDs keep the old names, because links and calendars depend on them.
+The app was called Pixel Planner, and Mood Pixels before that. The GitHub repository, the live address and the calendar event IDs keep older names.
 
 Next.js app in `frontend/`, Django and Postgres API in `backend/`, deployed together on Vercel through `vercel.json`.
 
